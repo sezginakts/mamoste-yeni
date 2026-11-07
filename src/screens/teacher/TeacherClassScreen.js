@@ -328,16 +328,9 @@ function TekrarKarti({ cls, t, colors }) {
     <Card style={{ marginTop: spacing.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <Text style={{ color: colors.text, fontWeight: '800', flex: 1 }}>🔁 Otomatik tekrar soruları</Text>
-        <Chip small label={r.on ? 'Açık' : 'Kapalı'} active={r.on} onPress={() => t.setReview(cls.id, !r.on, r.n)} />
+        <Chip small label={r.on ? 'Açık' : 'Kapalı'} active={r.on} onPress={() => t.setReview(cls.id, !r.on, 10)} />
       </View>
-      {r.on ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginTop: spacing.sm, alignItems: 'center' }}>
-          <Text style={{ color: colors.textMuted, fontSize: font.small }}>Her dersten sonra:</Text>
-          {[3, 5, 10].map((n) => (
-            <Chip key={n} small label={`${n} soru`} active={r.n === n} onPress={() => t.setReview(cls.id, true, n)} />
-          ))}
-        </View>
-      ) : null}
+      {r.on ? <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: spacing.xs }}>Haftada bir, haftanın son dersinden sonra 10 soru: 3 kolay · 4 orta · 2 zor · 1 çok zor</Text> : null}
       {r.on && !t.cloudOn ? <Text style={{ color: colors.warning, fontSize: font.small, marginTop: spacing.xs }}>Çalışması için giriş yapmış olmalısın.</Text> : null}
     </Card>
   );

@@ -1,8 +1,10 @@
 // Otomatik tekrar soruları için ders takvimi (öğretmen uygulaması, görünmez bileşen).
 // Ders programı ve yıllık plan cihazdadır; sunucu bunları bilmez. Bu bileşen otomatik tekrarı açık her sınıf için
-// önümüzdeki 14 günün derslerini (bitiş anı + o dersin öğrenme çıktıları) sunucuya yazar (review_schedule).
-// Ders bitince sunucu (run_review_schedule, 10 dakikada bir) havuzdan bu çıktıların sorularını seçip ödev açar.
-// Tatil günleri atlanır; ders saatleri girilmemiş derse tekrar gönderilemez (bitiş anı bilinmiyor).
+// HAFTADA BİR tekrar testi yazar: o haftanın son dersinin bitiş anı + haftanın bütün öğrenme çıktıları (review_schedule).
+// Son ders bitince sunucu (run_review_schedule, 10 dakikada bir) tekrar havuzundan 10 soru seçip ödev açar
+// (3 kolay + 4 orta + 2 zor + 1 çok zor, kolaydan zora). Tatil günleri atlanır; ders saatleri girilmemişse
+// gönderilemez (bitiş anı bilinmiyor). Kullanıcı kararı (2026-11-07): tekrar haftalık otomatik; test ve aylık
+// deneme öğretmenin elinde.
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { useRole } from '../context/RoleContext';
@@ -11,7 +13,6 @@ import { useDesk } from './DeskContext';
 import { usePlans } from './PlanContext';
 import { mebPlans } from '../data/yearPlans';
 import { weekForDay } from './yearPlan';
-import { outcomesForLesson } from './planUi';
 import { ciktilarOf, uniteNo } from './konuAgaci';
 import { BANK_DERSLER } from './bank';
 import { cloudSetReviewSchedule } from './cloud';
@@ -30,9 +31,12 @@ export function reviewRows(cls, desk, weeks, now = new Date()) {
     .filter((l) => (l.label && String(l.label).trim() === String(cls.name).trim()) || (!l.label && l.classId === cls.id));
   if (!dersleri.length || !weeks || !weeks.length) return [];
   const grade = sinifNo(cls) || dersleri[0].grade;
-  const rows = [];
-  for (let i = 0; i < GUN; i++) {
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+  // HAFTALIK: haftanın (plandaki hafta) bütün öğrenme çıktılarından tek tekrar testi, sınıfın o haftaki SON dersi
+  // bitince gider. Bu haftanın pazartesisinden başlanır (haftanın geçmiş dersleri de son dersin anını belirler).
+  const pzt = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+  const haftalar = {};
+  for (let i = 0; i < GUN + 7; i++) {
+    const d = new Date(pzt.getFullYear(), pzt.getMonth(), pzt.getDate() + i);
     const wd = d.getDay();
     if (wd === 0 || wd === 6 || tatilBilgisi(d)) continue;
     const wf = weekForDay(weeks, dayKey(d));
@@ -43,19 +47,23 @@ export function reviewRows(cls, desk, weeks, now = new Date()) {
       .forEach((l) => {
         const [h, m] = String(l.end).split(':').map(Number);
         const at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m);
-        if (!(at > now)) return;
-        const { lines } = outcomesForLesson(w, l.idx, l.count);
-        let kodlar = [...new Set(lines.flatMap((x) => ciktilarOf(x).map((c) => c.kod)))];
-        if (!kodlar.length) {
-          const no = uniteNo(w.unit);
-          if (no) kodlar = [`u:${no}`];
-        }
-        if (!kodlar.length) return;
-        const ilk = ciktilarOf(lines[0] || '')[0];
-        const konu = ilk ? ilk.ad.split(/[.;]/)[0] : String(w.unit || '').replace(/^\s*\d+\s*\.?\s*(ÜNİTE\s*:?)?\s*/i, '');
-        rows.push({ at: at.toISOString(), ders, sinif: grade, ciktilar: kodlar.slice(0, 20), baslik: `Tekrar: ${konu}`.slice(0, 80) });
+        const k = w.start || dayKey(d);
+        if (!haftalar[k] || at > haftalar[k].at) haftalar[k] = { at, w };
       });
   }
+  const rows = [];
+  Object.values(haftalar).forEach(({ at, w }) => {
+    if (!(at > now)) return;
+    const ciktilar = ciktilarOf(w.outcomes);
+    let kodlar = ciktilar.map((c) => c.kod);
+    if (!kodlar.length) {
+      const no = uniteNo(w.unit);
+      if (no) kodlar = [`u:${no}`];
+    }
+    if (!kodlar.length) return;
+    const konu = ciktilar[0] ? ciktilar[0].ad.split(/[.;]/)[0] : String(w.unit || '').replace(/^\s*\d+\s*\.?\s*(ÜNİTE\s*:?)?\s*/i, '');
+    rows.push({ at: at.toISOString(), ders, sinif: grade, ciktilar: kodlar.slice(0, 20), baslik: `Haftalık tekrar: ${konu}`.slice(0, 80) });
+  });
   return rows;
 }
 

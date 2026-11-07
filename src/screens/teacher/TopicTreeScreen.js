@@ -48,7 +48,7 @@ export default function TopicTreeScreen({ route, navigation }) {
   useEffect(() => {
     let live = true;
     setDurum('yukleniyor');
-    havuzYukle(ders, sinif)
+    havuzYukle(ders, sinif, 'test')
       .then((list) => live && (setHavuz(list), setDurum('tamam')))
       .catch(() => live && (setHavuz([]), setDurum('hata')));
     setSecim(new Set());

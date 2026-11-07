@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../lib/supabase';
 import { shortId } from '../utils/codec';
 import { shuffle } from '../utils/helpers';
-import { soruAnahtari } from './konuAgaci';
+import { soruAnahtari, ciktilarOf, uniteNo } from './konuAgaci';
 
 // Havuzu olan dersler (LGS dersleri). Kimlikler branches.js ile aynı.
 export const BANK_DERSLER = ['turkce', 'matematik', 'fen', 'inkilap', 'din', 'ingilizce'];
@@ -41,14 +41,16 @@ const uygulama = (r) => ({
   cikti: r.cikti,
   zorluk: r.zorluk,
 });
-export async function havuzYukle(ders, sinif, { yenile = false } = {}) {
-  const k = `${ders}|${sinif}`;
+// amac: 'deneme' (aylık LGS denemesi) · 'test' (haftalık / konu testi) · 'tekrar' (ders sonrası). Havuzlar karışmaz.
+export async function havuzYukle(ders, sinif, amac = 'test', { yenile = false } = {}) {
+  const k = `${ders}|${sinif}|${amac}`;
   if (!yenile && cache[k] && Date.now() - cache[k].at < 10 * 60 * 1000) return cache[k].list;
   const { data, error } = await supabase
     .from('questions')
     .select('id, ders, sinif, unite, cikti, zorluk, metin, soru, siklar, cevap')
     .eq('ders', ders)
-    .eq('sinif', sinif);
+    .eq('sinif', sinif)
+    .eq('amac', amac);
   if (error) throw new Error(error.message);
   const list = (data || []).map(uygulama);
   cache[k] = { at: Date.now(), list };
@@ -80,6 +82,37 @@ export function dengeliSec(list, n) {
       if (g.length) out.push(g.shift());
     }
   }
+  return out;
+}
+
+// Deneme seçimi: LGS'nin resmî zorluk oranı YAYIMLANMIYOR; başlangıç varsayımı %25 kolay, %45 orta, %25 zor, %5 çok zor
+// (öğrenci sonuçlarındaki doğru oranıyla düzeltilecek). Sıra LGS'deki gibi karışık (kolaydan zora DİZİLMEZ).
+export const DENEME_ORAN = { 1: 0.25, 2: 0.45, 3: 0.25, 4: 0.05 };
+export function denemeSec(list, n) {
+  const kota = {};
+  let toplam = 0;
+  [1, 2, 3, 4].forEach((z) => {
+    kota[z] = Math.round(n * DENEME_ORAN[z]);
+    toplam += kota[z];
+  });
+  kota[2] += n - toplam; // yuvarlama farkı ortaya
+  const secilen = [];
+  [1, 2, 3, 4].forEach((z) => secilen.push(...dengeliSec(list.filter((q) => (q.zorluk || 2) === z), kota[z])));
+  const kalan = list.filter((q) => !secilen.includes(q));
+  secilen.push(...dengeliSec(kalan, n - secilen.length)); // bir düzeyde soru yetmezse diğerlerinden
+  return shuffle(secilen);
+}
+
+// Bugüne kadar İŞLENEN konular (yıllık planda başlamış haftalar): soru anahtarları kümesi (kod ve 'u:n').
+// Aylık deneme yalnız bunlardan seçilir; kasımda işlenmemiş ünite denemede çıkmaz.
+export function islenenAnahtarlar(weeks, bugun) {
+  const out = new Set();
+  (weeks || []).forEach((w) => {
+    if (!w || !w.start || w.start > bugun) return;
+    ciktilarOf(w.outcomes).forEach((c) => out.add(c.kod));
+    const no = uniteNo(w.unit);
+    if (no) out.add(`u:${no}`);
+  });
   return out;
 }
 

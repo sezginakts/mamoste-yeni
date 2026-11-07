@@ -6,8 +6,12 @@ import fs from 'node:fs';
 const items = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const tr = (s) => s.toLocaleLowerCase('tr');
 const kelimeler = (s) => tr(s).replace(/[^a-zçğıöşüâîû\s]/g, ' ').split(/\s+/).filter(Boolean);
-const MUTLAK = new Set(['yalnız', 'yalnızca', 'sadece', 'asla', 'hiçbir', 'hiç', 'kesinlikle', 'tamamen', 'tamamını',
-  'tamamı', 'bütünüyle', 'daima', 'mutlaka', 'tüm', 'bütün', 'her', 'hepsi', 'hiçbiri', 'tümüyle']);
+// İngilizce sorularda İngilizce kesin ifadeler aranır ("her" = onun; Türkçe "her" sanılmasın).
+const INGILIZCE = items[0] && items[0].ders === 'ingilizce';
+const MUTLAK = new Set(INGILIZCE
+  ? ['only', 'always', 'never', 'all', 'none', 'every', 'everyone', 'nothing', 'definitely']
+  : ['yalnız', 'yalnızca', 'sadece', 'asla', 'hiçbir', 'hiç', 'kesinlikle', 'tamamen', 'tamamını',
+    'tamamı', 'bütünüyle', 'daima', 'mutlaka', 'tüm', 'bütün', 'her', 'hepsi', 'hiçbiri', 'tümüyle']);
 const DUR = new Set(['için', 'olarak', 'olan', 'göre', 'aşağıdakilerden', 'hangisi', 'hangisidir', 'söylenebilir',
   'bilgilere', 'bilgiler', 'yukarıdaki', 'tablodaki', 'tabloya', 'hangileri', 'hangilerine', 'yargılarından']);
 const OLUMSUZ = /(ulaşılamaz|söylenemez|değildir|gösterilemez|çıkarılamaz|olamaz|yer almaz|değinilmemiştir|biri değil)/;
@@ -81,9 +85,11 @@ const yuzde = (x) => Math.round((100 * x) / N);
 const HEDEF = { inkilap: [25, 55, 20], din: [20, 50, 20], fen: [15, 50, 15], turkce: [0, 25, 20], matematik: [0, 20, 5], ingilizce: [0, 20, 40] };
 const ders = items[0] && items[0].ders;
 const [onA, onB, olA] = HEDEF[ders] || HEDEF.inkilap;
+// LGS oranları (öncül, olumsuz kök) yalnız DENEME havuzu için; tekrar ve test öğrenmeye dönüktür.
+const denemeMi = !items[0] || !items[0].amac || items[0].amac === 'deneme';
 if (N >= 8) {
-  if (yuzde(oncul) < onA || yuzde(oncul) > onB) set.push(`öncüllü oranı %${yuzde(oncul)} (${ders || 'genel'} hedefi %${onA}–${onB})`);
-  if (yuzde(olumsuz) < olA) set.push(`olumsuz kök oranı %${yuzde(olumsuz)} (${ders || 'genel'} için en az %${olA})`);
+  if (denemeMi && (yuzde(oncul) < onA || yuzde(oncul) > onB)) set.push(`öncüllü oranı %${yuzde(oncul)} (${ders || 'genel'} hedefi %${onA}–${onB})`);
+  if (denemeMi && yuzde(olumsuz) < olA) set.push(`olumsuz kök oranı %${yuzde(olumsuz)} (${ders || 'genel'} için en az %${olA})`);
   if (ucluOncul >= 3 && (hepsiVar === 0 || hepsiVar === ucluOncul)) set.push(`üç öncüllü ${ucluOncul} sorunun ${hepsiVar}'inde "I, II ve III" var — hep ya da hiç olması ipucu`);
   const enAz = Math.min(...Object.values(konum)), enCok = Math.max(...Object.values(konum));
   if (enCok - enAz > Math.ceil(N / 4)) set.push('doğru şık harfleri dengesiz');

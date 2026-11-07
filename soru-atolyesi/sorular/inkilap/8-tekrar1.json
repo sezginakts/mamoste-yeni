@@ -1,0 +1,574 @@
+[
+ {
+  "no": 1,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.5",
+  "zorluk": 1,
+  "amac": "tekrar",
+  "stem": "Mustafa Kemal, Millî Mücadele'yi başlatmak için İstanbul'dan Bandırma Vapuru ile yola çıkmış ve Anadolu'ya ayak basmıştır.",
+  "q": "Mustafa Kemal'in Samsun'a çıktığı tarih aşağıdakilerden hangisidir?",
+  "opts": [
+   "23 Nisan 1920",
+   "30 Ağustos 1922",
+   "29 Ekim 1923",
+   "19 Mayıs 1919"
+  ],
+  "a": 3
+ },
+ {
+  "no": 2,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.5",
+  "zorluk": 1,
+  "amac": "tekrar",
+  "stem": "Mustafa Kemal'in yayımladığı bir genelgede şu ifadeler yer almıştır: \"Vatanın bütünlüğü, milletin bağımsızlığı tehlikededir. Milletin bağımsızlığını yine milletin azim ve kararı kurtaracaktır.\"",
+  "q": "Bu ifadeler hangi belgede yer almaktadır?",
+  "opts": [
+   "Amasya Genelgesi",
+   "Havza Genelgesi",
+   "Mondros Ateşkes Antlaşması",
+   "Misak-ı Millî"
+  ],
+  "a": 0
+ },
+ {
+  "no": 3,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.5",
+  "zorluk": 1,
+  "amac": "tekrar",
+  "stem": "Havza Genelgesi'nde, İzmir'in işgali başta olmak üzere yaşanan işgallerin halk tarafından protesto edilmesi istenmiştir.",
+  "q": "Buna göre Havza Genelgesi'nin amacı aşağıdakilerden hangisidir?",
+  "opts": [
+   "Saltanatı ve hilafeti kaldırmak",
+   "Halkta millî bilinç uyandırmak",
+   "Düzenli orduyu hemen kurmak",
+   "Ankara'da yeni bir meclis açmak"
+  ],
+  "a": 1
+ },
+ {
+  "no": 4,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.5",
+  "zorluk": 1,
+  "amac": "tekrar",
+  "stem": "Erzurum Kongresi'ne yalnızca Doğu Anadolu'daki illerden delegeler katılmıştır.",
+  "q": "Bu bilgiye göre Erzurum Kongresi için aşağıdakilerden hangisi söylenebilir?",
+  "opts": [
+   "İtilaf Devletleri tarafından düzenlenmiştir.",
+   "Osmanlı Mebusan Meclisi'nde yapılmıştır.",
+   "Toplanış biçimi bakımından bölgeseldir.",
+   "Kurtuluş Savaşı'ndan sonra toplanmıştır."
+  ],
+  "a": 2
+ },
+ {
+  "no": 5,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.5",
+  "zorluk": 1,
+  "amac": "tekrar",
+  "stem": "Sivas Kongresi'nde yurttaki bütün millî cemiyetler \"Anadolu ve Rumeli Müdafaa-i Hukuk Cemiyeti\" adı altında birleştirilmiştir.",
+  "q": "Bu karar ile aşağıdakilerden hangisi sağlanmıştır?",
+  "opts": [
+   "Saltanatın sona erdirilmesi",
+   "Kapitülasyonların kaldırılması",
+   "Düzenli bir ordunun kurulması",
+   "Direnişin tek elden yönetilmesi"
+  ],
+  "a": 3
+ },
+ {
+  "no": 6,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.5",
+  "zorluk": 1,
+  "amac": "tekrar",
+  "stem": "Amasya Görüşmeleri'nde Temsil Heyeti ile İstanbul Hükûmeti bir araya gelmiş, İstanbul Hükûmeti Temsil Heyeti'ni muhatap kabul etmiştir.",
+  "q": "Bu bilgiye göre Amasya Görüşmeleri ile aşağıdakilerden hangisi gerçekleşmiştir?",
+  "opts": [
+   "Misak-ı Millî kararları alınmıştır.",
+   "Millî önderlik resmen tanınmıştır.",
+   "Lozan Antlaşması imzalanmıştır.",
+   "Türkiye Büyük Millet Meclisi açılmıştır."
+  ],
+  "a": 1
+ },
+ {
+  "no": 7,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.5",
+  "zorluk": 2,
+  "amac": "tekrar",
+  "stem": "Erzurum Kongresi'nde alınan \"Manda ve himaye kabul edilemez.\" kararı, Sivas Kongresi'nde de tekrarlanmıştır.",
+  "q": "Bu karar aşağıdaki ilkelerden hangisiyle doğrudan ilgilidir?",
+  "opts": [
+   "Devletçilik",
+   "Halkçılık",
+   "Tam bağımsızlık",
+   "Laiklik"
+  ],
+  "a": 2
+ },
+ {
+  "no": 8,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.5",
+  "zorluk": 2,
+  "amac": "tekrar",
+  "stem": "Amasya Genelgesi'nde \"Sivas'ta bir kongre toplanacaktır.\" ve \"Her sancaktan üç delege seçilerek gönderilecektir.\" kararları yer almıştır.",
+  "q": "Bu kararlardan hareketle aşağıdakilerden hangisine ulaşılabilir?",
+  "opts": [
+   "Millî Mücadele'ye halkın katılımı sağlanmak istenmiştir.",
+   "Delegeler ordu komutanları arasından seçilmiştir.",
+   "İstanbul Hükûmeti ile iş birliği yapılmıştır.",
+   "Kongre kararları İtilaf Devletlerine onaylatılmıştır."
+  ],
+  "a": 0
+ },
+ {
+  "no": 9,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.5",
+  "zorluk": 2,
+  "amac": "tekrar",
+  "stem": "Erzurum Kongresi'nde dokuz kişilik bir Temsil Heyeti seçilmiştir. Sivas Kongresi'nde bu heyet genişletilmiş ve bütün yurdu temsil eder hâle getirilmiştir.",
+  "q": "Bu değişiklik aşağıdakilerden hangisini gösterir?",
+  "opts": [
+   "Millî Mücadele'nin yönetimi ülke geneline yayılmıştır.",
+   "Doğu illeri Millî Mücadele'den ayrılmıştır.",
+   "Temsil Heyeti'nin yetkileri azaltılmıştır.",
+   "Kongreler İstanbul Hükûmeti'nin isteğiyle yapılmıştır."
+  ],
+  "a": 0
+ },
+ {
+  "no": 10,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.5",
+  "zorluk": 2,
+  "amac": "tekrar",
+  "stem": "Mustafa Kemal, Amasya Genelgesi'ni yayımladıktan sonra İstanbul Hükûmeti tarafından görevinden alınmak istenmiş; o da askerlik görevinden istifa ederek mücadeleye sivil olarak devam etmiştir.",
+  "q": "Mustafa Kemal'in bu davranışı onun hangi özelliğini gösterir?",
+  "opts": [
+   "Öğretmenliğini",
+   "Diplomatlığını",
+   "Kararlılığını",
+   "Sanatçı yönünü"
+  ],
+  "a": 2
+ },
+ {
+  "no": 11,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.5",
+  "zorluk": 2,
+  "amac": "tekrar",
+  "stem": "Sivas Kongresi'nde \"İrade-i Millîye\" adlı bir gazete çıkarılmasına karar verilmiştir.",
+  "q": "Bu kararın amacı aşağıdakilerden hangisi olabilir?",
+  "opts": [
+   "Osmanlı padişahını desteklemek",
+   "Mücadeleyi halka doğru biçimde anlatmak",
+   "Yabancı devletlerle ticaret yapmak",
+   "Okuma yazma seferberliği başlatmak"
+  ],
+  "a": 1
+ },
+ {
+  "no": 12,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.5",
+  "zorluk": 2,
+  "amac": "tekrar",
+  "stem": "Erzurum Kongresi'nde \"Her türlü yabancı işgaline ve müdahalesine karşı millet hep birlikte direnecektir.\" kararı alınmıştır.",
+  "q": "Bu kararla aşağıdakilerden hangisi vurgulanmıştır?",
+  "opts": [
+   "Laik eğitim",
+   "Kadın hakları",
+   "Ekonomik kalkınma",
+   "Vatanın bütünlüğü"
+  ],
+  "a": 3
+ },
+ {
+  "no": 13,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.5",
+  "zorluk": 2,
+  "amac": "tekrar",
+  "stem": "Mustafa Kemal, Samsun'dan sonra Havza'ya, oradan Amasya'ya geçmiş; ardından Erzurum ve Sivas'ta kongrelere katılmıştır.",
+  "q": "Bu yolculuğun sırası aşağıdakilerin hangisinde doğru verilmiştir?",
+  "opts": [
+   "Samsun – Erzurum – Havza – Amasya – Sivas",
+   "Samsun – Amasya – Havza – Sivas – Erzurum",
+   "Havza – Samsun – Erzurum – Amasya – Sivas",
+   "Samsun – Havza – Amasya – Erzurum – Sivas"
+  ],
+  "a": 3
+ },
+ {
+  "no": 14,
+  "tur": "normal",
+  "olumsuz": true,
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.5",
+  "zorluk": 2,
+  "amac": "tekrar",
+  "stem": "Sivas Kongresi'nde manda ve himaye reddedilmiş, cemiyetler birleştirilmiş, Temsil Heyeti genişletilmiş ve İrade-i Millîye gazetesinin çıkarılmasına karar verilmiştir.",
+  "q": "Bu bilgilere göre Sivas Kongresi ile ilgili aşağıdakilerden hangisi SÖYLENEMEZ?",
+  "opts": [
+   "Millî güçler tek çatı altında toplanmıştır.",
+   "Yeni bir anayasa kabul edilmiştir.",
+   "Tam bağımsızlık kararlılığı sürdürülmüştür.",
+   "Kamuoyu oluşturmaya önem verilmiştir."
+  ],
+  "a": 1
+ },
+ {
+  "no": 15,
+  "tur": "oncul",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.5",
+  "zorluk": 3,
+  "amac": "tekrar",
+  "stem": "Amasya Genelgesi'nde \"İstanbul Hükûmeti üzerine aldığı sorumluluğu yerine getirememektedir.\" ve \"Milletin bağımsızlığını yine milletin azim ve kararı kurtaracaktır.\" ifadeleri yer alır. I. İstanbul Hükûmeti'ne güven kalmamıştır. II. Mücadelenin halkın gücüyle yürütüleceği belirtilmiştir. III. İtilaf Devletleriyle barış görüşmelerine başlanmıştır.",
+  "q": "Bu ifadelerden hangilerine ulaşılabilir?",
+  "opts": [
+   "Yalnız I",
+   "I ve II",
+   "II ve III",
+   "I, II ve III"
+  ],
+  "a": 1
+ },
+ {
+  "no": 16,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.5",
+  "zorluk": 3,
+  "amac": "tekrar",
+  "stem": "Erzurum Kongresi bölgesel olarak toplanmasına rağmen \"Millî sınırlar içinde vatan bir bütündür, parçalanamaz.\" gibi bütün yurdu ilgilendiren kararlar almıştır.",
+  "q": "Bu durum aşağıdakilerden hangisini gösterir?",
+  "opts": [
+   "Kongrenin toplanışı bölgesel, aldığı kararlar ulusaldır.",
+   "Kongre kararları İstanbul Hükûmeti tarafından hazırlanmıştır.",
+   "Kongre, Sivas Kongresi'nden sonra toplanmıştır.",
+   "Kongre kararları Doğu Anadolu ile sınırlı kalmıştır."
+  ],
+  "a": 0
+ },
+ {
+  "no": 17,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.5",
+  "zorluk": 3,
+  "amac": "tekrar",
+  "stem": "Sivas Kongresi'nde bazı delegeler ABD mandasını savunmuş, Mustafa Kemal ise \"Ya istiklal ya ölüm!\" diyerek mandaya karşı çıkmıştır. Sonunda manda ve himaye reddedilmiştir.",
+  "q": "Bu bilgilere göre aşağıdakilerden hangisi söylenebilir?",
+  "opts": [
+   "Mustafa Kemal kongre kararlarına uymamıştır.",
+   "Delegeler ABD mandasında uzlaşmıştır.",
+   "Farklı görüşler tartışılıp karara bağlanmıştır.",
+   "Kongrede ABD ile antlaşma imzalanmıştır."
+  ],
+  "a": 2
+ },
+ {
+  "no": 18,
+  "tur": "oncul",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.5",
+  "zorluk": 4,
+  "amac": "tekrar",
+  "stem": "Havza Genelgesi'nde mitingler istenmiş, Amasya Genelgesi'nde kongre çağrısı yapılmış, Erzurum ve Sivas kongrelerinde kararlar alınmış ve Temsil Heyeti oluşturulmuştur. I. Millî Mücadele aşama aşama örgütlenmiştir. II. Halkın iradesi bu süreçte belirleyici tutulmuştur. III. Mücadele başından beri silahlı ve düzenli bir orduyla yürütülmüştür.",
+  "q": "Bu gelişmelere bakılarak yargılardan hangilerine ulaşılabilir?",
+  "opts": [
+   "Yalnız I",
+   "I ve II",
+   "I ve III",
+   "II ve III"
+  ],
+  "a": 1
+ },
+ {
+  "no": 19,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.5",
+  "zorluk": 3,
+  "amac": "tekrar",
+  "stem": "Mustafa Kemal, Samsun'a ordu müfettişi olarak, geniş yetkilerle gönderilmişti. Bu yetkiler, onun bölgedeki askerî ve sivil yöneticilerle haberleşmesini ve emir vermesini kolaylaştırıyordu.",
+  "q": "Buna göre Mustafa Kemal'in müfettişlik yetkileri Millî Mücadele'ye nasıl katkı sağlamıştır?",
+  "opts": [
+   "Osmanlı ordusunun terhisini kolaylaştırmıştır.",
+   "İtilaf Devletlerinin işgallerini meşrulaştırmıştır.",
+   "Anadolu'daki teşkilatlanmayı hızlandırmıştır.",
+   "Mebusan Meclisi'nin kapatılmasını sağlamıştır."
+  ],
+  "a": 2
+ },
+ {
+  "no": 20,
+  "tur": "normal",
+  "olumsuz": true,
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.5",
+  "zorluk": 4,
+  "amac": "tekrar",
+  "stem": "Mustafa Kemal'in Samsun'a çıkışından Sivas Kongresi'ne kadar geçen sürede yaptığı çalışmalar; halkı bilinçlendirme, teşkilatlanma, ortak karar alma ve İstanbul Hükûmeti'nden bağımsız bir yönetim oluşturma yönündedir.",
+  "q": "Aşağıdakilerden hangisi bu döneme ait çalışmalara örnek GÖSTERİLEMEZ?",
+  "opts": [
+   "Kongrelerde ortak kararlar alınması",
+   "Mitinglerle işgallerin protesto edilmesi",
+   "Bölgesel cemiyetlerin birleştirilmesi",
+   "Saltanatın kaldırılarak cumhuriyetin ilanı"
+  ],
+  "a": 3
+ },
+ {
+  "no": 21,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.6",
+  "zorluk": 1,
+  "amac": "tekrar",
+  "stem": "Son Osmanlı Mebusan Meclisi 28 Ocak 1920'de bir dizi kararı kabul ederek Türk milletinin bağımsızlık şartlarını ilan etmiştir.",
+  "q": "Bu kararların adı aşağıdakilerden hangisidir?",
+  "opts": [
+   "Misak-ı Millî",
+   "Tekâlif-i Millîye",
+   "Amasya Genelgesi",
+   "Teşkilat-ı Esasiye"
+  ],
+  "a": 0
+ },
+ {
+  "no": 22,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.6",
+  "zorluk": 1,
+  "amac": "tekrar",
+  "stem": "Türkiye Büyük Millet Meclisi Ankara'da açılmıştır.",
+  "q": "TBMM'nin açıldığı tarih aşağıdakilerden hangisidir?",
+  "opts": [
+   "19 Mayıs 1919",
+   "29 Ekim 1923",
+   "30 Ağustos 1922",
+   "23 Nisan 1920"
+  ],
+  "a": 3
+ },
+ {
+  "no": 23,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.6",
+  "zorluk": 1,
+  "amac": "tekrar",
+  "stem": "Misak-ı Millî kararları kabul edildikten sonra İtilaf Devletleri İstanbul'u resmen işgal etmiş ve Mebusan Meclisi'ni dağıtmıştır.",
+  "q": "Bu gelişme üzerine Ankara'da aşağıdakilerden hangisi gerçekleşmiştir?",
+  "opts": [
+   "Mebusan Meclisi yeniden toplanmıştır.",
+   "Saltanat kaldırılmıştır.",
+   "Yeni bir meclis açılmıştır.",
+   "Cumhuriyet ilan edilmiştir."
+  ],
+  "a": 2
+ },
+ {
+  "no": 24,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.6",
+  "zorluk": 2,
+  "amac": "tekrar",
+  "stem": "Misak-ı Millî'de \"Siyasi, adli ve mali gelişmemizi engelleyen sınırlamalar kaldırılmalıdır.\" kararı yer alır.",
+  "q": "Bu karar ile aşağıdakilerden hangisine karşı çıkıldığı söylenebilir?",
+  "opts": [
+   "Kapitülasyonlara",
+   "Halkın oy hakkına",
+   "Vatanın bütünlüğüne",
+   "Millî egemenliğe"
+  ],
+  "a": 0
+ },
+ {
+  "no": 25,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.6",
+  "zorluk": 2,
+  "amac": "tekrar",
+  "stem": "Misak-ı Millî'de Kars, Ardahan ve Batum ile Batı Trakya'nın geleceğinin, orada yaşayan halkın serbestçe vereceği oyla belirlenmesi istenmiştir.",
+  "q": "Bu kararlar aşağıdakilerden hangisine önem verildiğini gösterir?",
+  "opts": [
+   "Halkın iradesine",
+   "Ekonomik çıkarlara",
+   "Dinî birliğe",
+   "Askerî üstünlüğe"
+  ],
+  "a": 0
+ },
+ {
+  "no": 26,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.6",
+  "zorluk": 2,
+  "amac": "tekrar",
+  "stem": "TBMM, açıldığı günlerde yasama, yürütme ve yargı yetkilerinin hepsini kendinde toplamıştır.",
+  "q": "Bu durum TBMM'nin hangi özelliğini gösterir?",
+  "opts": [
+   "Çok partili bir meclis olduğunu",
+   "Güçler ayrılığı ilkesini benimsediğini",
+   "Güçler birliği ilkesini benimsediğini",
+   "Padişaha bağlı çalıştığını"
+  ],
+  "a": 2
+ },
+ {
+  "no": 27,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.6",
+  "zorluk": 2,
+  "amac": "tekrar",
+  "stem": "TBMM'nin açılışında Mustafa Kemal, meclisin üstünde bir güç bulunmadığını ve milletin kaderini milletin kendisinin belirleyeceğini vurgulamıştır.",
+  "q": "Bu görüş aşağıdaki ilkelerden hangisiyle ilgilidir?",
+  "opts": [
+   "İnkılapçılık",
+   "Millî egemenlik",
+   "Laiklik",
+   "Devletçilik"
+  ],
+  "a": 1
+ },
+ {
+  "no": 28,
+  "tur": "oncul",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.6",
+  "zorluk": 3,
+  "amac": "tekrar",
+  "stem": "Misak-ı Millî kararları: Mondros Ateşkes Antlaşması imzalandığı sırada işgal edilmemiş, Türklerin çoğunlukta olduğu yerler bölünmez bir bütündür. İstanbul ve Marmara'nın güvenliği sağlandıktan sonra Boğazların ticarete açılması konusunda ilgili devletlerle anlaşılacaktır. Azınlık hakları, komşu ülkelerdeki Müslümanlara tanınan haklar ölçüsünde korunacaktır. I. Vatanın sınırları belirlenmiştir. II. Boğazlar konusunda uluslararası anlaşmaya açık olunmuştur. III. Azınlıklara ayrıcalık tanınmıştır.",
+  "q": "Bu kararlardan yargılardan hangilerine ulaşılabilir?",
+  "opts": [
+   "Yalnız I",
+   "I ve II",
+   "II ve III",
+   "I, II ve III"
+  ],
+  "a": 1
+ },
+ {
+  "no": 29,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.6",
+  "zorluk": 3,
+  "amac": "tekrar",
+  "stem": "Misak-ı Millî, Osmanlı Mebusan Meclisi'nde kabul edilmiştir. İtilaf Devletleri bu meclisi dağıttıktan sonra açılan TBMM ise Misak-ı Millî'yi Millî Mücadele'nin hedefi olarak benimsemiştir.",
+  "q": "Bu bilgilere göre aşağıdakilerden hangisi söylenebilir?",
+  "opts": [
+   "Mebusan Meclisi TBMM'den sonra toplanmıştır.",
+   "Misak-ı Millî'yi İtilaf Devletleri hazırlamıştır.",
+   "TBMM, Misak-ı Millî'yi geçersiz saymıştır.",
+   "Misak-ı Millî, TBMM'nin çalışmalarına yön vermiştir."
+  ],
+  "a": 3
+ },
+ {
+  "no": 30,
+  "tur": "normal",
+  "ders": "inkilap",
+  "sinif": 8,
+  "unite": 2,
+  "cikti": "İTA.8.2.6",
+  "zorluk": 4,
+  "amac": "tekrar",
+  "stem": "İstanbul'un resmen işgali ve Mebusan Meclisi'nin dağıtılması üzerine Mustafa Kemal, Ankara'da \"olağanüstü yetkilere sahip\" bir meclis toplanması için seçim yapılmasını istemiş; İstanbul'dan kaçabilen milletvekilleri de bu meclise katılmıştır.",
+  "q": "Bu gelişmelerden hareketle aşağıdakilerden hangisine ulaşılabilir?",
+  "opts": [
+   "İstanbul'daki meclisin kararları yok sayılmıştır.",
+   "Yeni meclis padişahın izniyle açılmıştır.",
+   "Millî irade Ankara'da temsil edilmiştir.",
+   "Ankara'daki meclis askerlerden oluşmuştur."
+  ],
+  "a": 2
+ }
+]

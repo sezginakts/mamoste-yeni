@@ -67,6 +67,13 @@ Uygulamaya giden test biçimi `{id, q, opts, a, not?}` (yalnızca yazı). Görse
 - Doğru şık A/B/C/D'ye dengeli; aynı harf art arda en çok 2 kez.
 - Soru türleri karışık olmalı: çıkarım · amaç · neden · sonuç · ortak özellik · ilişkilendirme (ilke/kavram) · kişilik özelliği · en uygun başlık · değinilmeyen alan (siyasi/sosyal/dinî/askerî/ekonomik) · tablo karşılaştırma · kronoloji · harita · alıntıdan yargı.
 
+## Havuzlar ve zorluk (kullanıcı kararı, 2026-11-07)
+- **Üç ayrı havuz** (`amac`): `deneme` (aylık LGS denemesi) · `test` (haftalık / konu testi) · `tekrar` (ders sonrası). Bir soru yalnız bir havuzdadır; deneme sorusu teste ya da tekrara çıkmaz. Üretirken havuzu baştan belirle.
+- **Zorluk 4 düzey:** 1 kolay (doğrudan bilgi/tek adım) · 2 orta (iki adım, çıkarım) · 3 zor (çok adım, dikkat isteyen çeldirici) · 4 çok zor (yeni durum, birleştirme; derste öğretmenle çözülecek düzey).
+- **Tekrar testi (haftalık, 10 soru):** 3 kolay + 4 orta + 2 zor + 1 çok zor, KOLAYDAN ZORA sıralı. Amaç öğrenmeyi pekiştirmek ve motive etmek; kolaylar gerçekten kolay olmalı. Tekrar havuzunda her öğrenme çıktısına bu dağılımın en az iki katı soru gerekir.
+- **Deneme:** LGS biçimi, sıra KARIŞIK. MEB resmî zorluk oranı yayımlamıyor; başlangıç varsayımı %25 kolay, %45 orta, %25 zor, %5 çok zor (`bank.js → DENEME_ORAN`). Öğrenci sonuçlarındaki doğru oranıyla (madde güçlüğü p) düzeltilecek; düzeltince bu satırı güncelle.
+- **Kim gönderir (kullanıcı kararı, 2026-11-07):** tekrar testi HAFTALIK OTOMATİK (haftanın son dersinden sonra, haftanın öğrenme çıktılarından) · test öğretmen istediğinde (konu ağacı) · aylık deneme öğretmen gönderir, yalnız İŞLENEN konulardan.
+
 ## Elle kontrol (denetleyicinin göremediği)
 - Kök–şık dil bilgisi uyumu; her çeldiricinin hangi yanılgıya dayandığı söylenebiliyor mu?
 - Kök "metne göre" diyor da dış bilgi mi istiyor?

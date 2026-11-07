@@ -10,7 +10,11 @@ import { useTeacher } from '../../teacher/TeacherContext';
 import { useRole } from '../../context/RoleContext';
 import DuePicker, { nextWeekDue } from '../../teacher/DuePicker';
 import { Header, Card, SectionTitle, Field, SmallButton, Chip, Empty } from '../../teacher/ui';
-import { BANK_DERSLER, DERS_ADI, LGS_BOLUMLER, lgsDersTesti, havuzYukle, dengeliSec, odevSorusu } from '../../teacher/bank';
+import { BANK_DERSLER, DERS_ADI, LGS_BOLUMLER, lgsDersTesti, havuzYukle, denemeSec, odevSorusu, islenenAnahtarlar } from '../../teacher/bank';
+import { soruAnahtari } from '../../teacher/konuAgaci';
+import { usePlans } from '../../teacher/PlanContext';
+import { mebPlans } from '../../data/yearPlans';
+import { dayKey } from '../../utils/helpers';
 
 const sinifNo = (cls) => +((String((cls && cls.name) || '').match(/^\s*(\d{1,2})/) || [])[1] || 0);
 
@@ -28,6 +32,8 @@ export default function ExamCreateScreen({ route, navigation }) {
   const [durum, setDurum] = useState('yukleniyor');
   const [due, setDue] = useState(nextWeekDue);
   const [title, setTitle] = useState('');
+  const plans = usePlans();
+  const [islenen, setIslenen] = useState(true);
 
   // Biçim: bölümler → testler.
   const bicim = useMemo(() => (tur === 'ders' && dersVar ? [lgsDersTesti(ders)] : LGS_BOLUMLER), [tur, dersVar, ders]);
@@ -36,7 +42,7 @@ export default function ExamCreateScreen({ route, navigation }) {
   useEffect(() => {
     let live = true;
     setDurum('yukleniyor');
-    Promise.all(gereken.map((d) => havuzYukle(d, sinif).then((l) => [d, l]).catch(() => [d, null])))
+    Promise.all(gereken.map((d) => havuzYukle(d, sinif, 'deneme').then((l) => [d, l]).catch(() => [d, null])))
       .then((rows) => {
         if (!live) return;
         setHavuz(Object.fromEntries(rows.map(([d, l]) => [d, l || []])));
@@ -47,11 +53,24 @@ export default function ExamCreateScreen({ route, navigation }) {
     };
   }, [gereken, sinif]);
 
+  // Yalnız işlenen konular: dersin planında bugüne kadar başlamış haftaların öğrenme çıktıları.
+  const kullan = useMemo(() => {
+    const out = {};
+    Object.entries(havuz).forEach(([d, list]) => {
+      if (!islenen) return (out[d] = list);
+      const p = d === branchId ? plans.planForGrade(sinif) : null;
+      const weeks = (p && p.weeks) || (mebPlans(d) || {})[sinif] || [];
+      const set = islenenAnahtarlar(weeks, dayKey());
+      out[d] = list.filter((q) => set.has(soruAnahtari(q)));
+    });
+    return out;
+  }, [havuz, islenen, branchId, plans, sinif]);
+
   if (!cls) return <View style={{ flex: 1, backgroundColor: colors.bg }}><Header title="Sınıf bulunamadı" onBack={() => navigation.goBack()} /></View>;
 
   const testler = bicim.flatMap((b) => b.testler);
-  const eksik = testler.filter((x) => (havuz[x.ders] || []).length < x.n);
-  const toplamSoru = testler.reduce((s, x) => s + Math.min(x.n, (havuz[x.ders] || []).length), 0);
+  const eksik = testler.filter((x) => (kullan[x.ders] || []).length < x.n);
+  const toplamSoru = testler.reduce((s, x) => s + Math.min(x.n, (kullan[x.ders] || []).length), 0);
   const toplamDk = bicim.reduce((s, b) => s + b.dk, 0);
   const otoBaslik = tur === 'ders' && dersVar ? `${DERS_ADI[ders]} denemesi · ${toplamSoru} soru` : `LGS denemesi · ${toplamSoru} soru`;
 
@@ -61,7 +80,7 @@ export default function ExamCreateScreen({ route, navigation }) {
       ad: b.ad,
       dk: b.dk,
       testler: b.testler.map((x) => {
-        const secilen = dengeliSec(havuz[x.ders] || [], x.n).map(odevSorusu);
+        const secilen = denemeSec(kullan[x.ders] || [], x.n).map(odevSorusu);
         qs.push(...secilen);
         return { ders: x.ders, ad: DERS_ADI[x.ders], n: secilen.length };
       }),
@@ -83,16 +102,22 @@ export default function ExamCreateScreen({ route, navigation }) {
         </View>
         {!dersVar ? <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: spacing.xs }}>Bu dersin LGS'de testi yok; tam LGS denemesi gönderebilirsin.</Text> : null}
 
+        <SectionTitle>KONULAR</SectionTitle>
+        <View style={st.wrap}>
+          <Chip label="Yalnız işlenen konular" active={islenen} onPress={() => setIslenen(true)} />
+          <Chip label="Bütün yıl" active={!islenen} onPress={() => setIslenen(false)} />
+        </View>
+
         <SectionTitle>İÇERİK</SectionTitle>
         {durum === 'yukleniyor' ? <ActivityIndicator color={colors.accent} /> : null}
         {bicim.map((b) => (
           <Card key={b.ad} style={{ paddingVertical: spacing.sm }}>
             <Text style={{ color: colors.text, fontWeight: '800' }}>{b.ad} · {b.dk} dakika</Text>
             {b.testler.map((x) => {
-              const var_ = (havuz[x.ders] || []).length;
+              const var_ = (kullan[x.ders] || []).length;
               return (
                 <Text key={x.ders} style={{ color: var_ >= x.n ? colors.textMuted : colors.danger || '#C0392B', fontSize: font.small, marginTop: 2 }}>
-                  {DERS_ADI[x.ders]}: {x.n} soru {var_ >= x.n ? '✓' : `— havuzda ${var_} soru var`}
+                  {DERS_ADI[x.ders]}: {x.n} soru {var_ >= x.n ? '✓' : `— uygun ${var_} soru var`}
                 </Text>
               );
             })}

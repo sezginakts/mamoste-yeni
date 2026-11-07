@@ -1,0 +1,572 @@
+[
+ {
+  "no": 1,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 3,
+  "cikti": null,
+  "zorluk": 1,
+  "amac": "tekrar",
+  "stem": "You need this to cut vegetables.",
+  "q": "Which kitchen tool is it?",
+  "opts": [
+   "cup",
+   "plate",
+   "spoon",
+   "knife"
+  ],
+  "a": 3
+ },
+ {
+  "no": 2,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 3,
+  "cikti": null,
+  "zorluk": 1,
+  "amac": "tekrar",
+  "stem": "Put the eggs in hot water and wait for ten minutes.",
+  "q": "Which cooking method is this?",
+  "opts": [
+   "bake",
+   "boil",
+   "fry",
+   "grill"
+  ],
+  "a": 1
+ },
+ {
+  "no": 3,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 3,
+  "cikti": null,
+  "zorluk": 1,
+  "amac": "tekrar",
+  "stem": "First, wash the apples. - - - -, cut them into small pieces. Finally, put them in a bowl.",
+  "q": "Which word fills in the blank?",
+  "opts": [
+   "Finally",
+   "First",
+   "Then",
+   "Yesterday"
+  ],
+  "a": 2
+ },
+ {
+  "no": 4,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 3,
+  "cikti": null,
+  "zorluk": 1,
+  "amac": "tekrar",
+  "stem": "We use an oven to - - - - a cake.",
+  "q": "Which word fills in the blank?",
+  "opts": [
+   "bake",
+   "boil",
+   "peel",
+   "pour"
+  ],
+  "a": 0
+ },
+ {
+  "no": 5,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 3,
+  "cikti": null,
+  "zorluk": 1,
+  "amac": "tekrar",
+  "stem": "Remove the skin of the potatoes before you cook them.",
+  "q": "Which verb means \"remove the skin\"?",
+  "opts": [
+   "stir",
+   "mix",
+   "peel",
+   "add"
+  ],
+  "a": 2
+ },
+ {
+  "no": 6,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 3,
+  "cikti": null,
+  "zorluk": 1,
+  "amac": "tekrar",
+  "stem": "Ayşe: What do you need for a cheese sandwich? Mert: Bread, cheese and some tomatoes.",
+  "q": "Which one does Mert NOT need?",
+  "opts": [
+   "rice",
+   "bread",
+   "cheese",
+   "tomatoes"
+  ],
+  "a": 0
+ },
+ {
+  "no": 7,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 3,
+  "cikti": null,
+  "zorluk": 2,
+  "amac": "tekrar",
+  "stem": "MENEMEN — Chop the onions and peppers. Fry them in a pan with some oil. Add the tomatoes and cook for five minutes. Then break the eggs into the pan and stir.",
+  "q": "What should you do just before you add the tomatoes?",
+  "opts": [
+   "Chop the onions and peppers",
+   "Break the eggs into the pan",
+   "Stir the eggs in the pan",
+   "Fry the onions and peppers"
+  ],
+  "a": 3
+ },
+ {
+  "no": 8,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 3,
+  "cikti": null,
+  "zorluk": 2,
+  "amac": "tekrar",
+  "stem": "To make lemonade, you need lemons, water, sugar and ice. You squeeze the lemons, add water and sugar, and stir well.",
+  "q": "Which of the following is NOT a step in the recipe?",
+  "opts": [
+   "Add sugar",
+   "Boil the water",
+   "Stir well",
+   "Squeeze the lemons"
+  ],
+  "a": 1
+ },
+ {
+  "no": 9,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 3,
+  "cikti": null,
+  "zorluk": 2,
+  "amac": "tekrar",
+  "stem": "Elif: How much flour do we need? Can: Two cups. And a pinch of salt.",
+  "q": "What does \"a pinch of salt\" mean?",
+  "opts": [
+   "a big bag",
+   "a tiny amount",
+   "no salt",
+   "two cups"
+  ],
+  "a": 1
+ },
+ {
+  "no": 10,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 3,
+  "cikti": null,
+  "zorluk": 2,
+  "amac": "tekrar",
+  "stem": "Grandma's tip: \"Don't open the oven door while the cake is baking. It can sink.\"",
+  "q": "According to Grandma, what should you NOT do?",
+  "opts": [
+   "Wait for the cake to bake",
+   "Let the cake bake in the oven",
+   "Use an oven to bake the cake",
+   "Open the oven while baking"
+  ],
+  "a": 3
+ },
+ {
+  "no": 11,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 3,
+  "cikti": null,
+  "zorluk": 2,
+  "amac": "tekrar",
+  "stem": "Kerem: I don't eat meat. Do you have a recipe without meat? Chef: Sure, try our vegetable soup.",
+  "q": "Why does the chef suggest vegetable soup?",
+  "opts": [
+   "Kerem is very hungry.",
+   "Kerem wants dessert.",
+   "Kerem doesn't eat meat.",
+   "The soup is cheap."
+  ],
+  "a": 2
+ },
+ {
+  "no": 12,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 3,
+  "cikti": null,
+  "zorluk": 2,
+  "amac": "tekrar",
+  "stem": "Group A: slice, chop, grate. Group B: pan, pot, bowl.",
+  "q": "Which word can go in Group B?",
+  "opts": [
+   "oven",
+   "fry",
+   "peel",
+   "boil"
+  ],
+  "a": 0
+ },
+ {
+  "no": 13,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 3,
+  "cikti": null,
+  "zorluk": 2,
+  "amac": "tekrar",
+  "stem": "Pancakes: Mix the flour, milk and eggs in a bowl. Heat a pan and pour some of the mixture into it. Cook both sides until golden.",
+  "q": "Where do you mix the ingredients?",
+  "opts": [
+   "in a pan",
+   "in a bowl",
+   "in the oven",
+   "in a pot"
+  ],
+  "a": 1
+ },
+ {
+  "no": 14,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 3,
+  "cikti": null,
+  "zorluk": 2,
+  "amac": "tekrar",
+  "stem": "Lara: The pasta is ready! Ali: Great. Can you - - - - the water out?",
+  "q": "Which word fills in the blank?",
+  "opts": [
+   "peel",
+   "bake",
+   "pour",
+   "grate"
+  ],
+  "a": 2
+ },
+ {
+  "no": 15,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 3,
+  "cikti": null,
+  "zorluk": 3,
+  "amac": "tekrar",
+  "stem": "Fruit salad: First, peel the bananas and oranges. Next, slice the strawberries. After that, mix all the fruit in a bowl. Finally, add some yogurt on top.",
+  "q": "Which of the following is true?",
+  "opts": [
+   "You add yogurt at the end.",
+   "You don't need a bowl.",
+   "You slice the bananas first.",
+   "You cook the fruit in a pan."
+  ],
+  "a": 0
+ },
+ {
+  "no": 16,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 3,
+  "cikti": null,
+  "zorluk": 3,
+  "amac": "tekrar",
+  "stem": "Deniz: I'd like to make cookies, but we don't have any butter. Mom: Then you can use olive oil instead.",
+  "q": "What does Mom suggest?",
+  "opts": [
+   "not cooking anything today",
+   "buying cookies from a shop",
+   "making a cake instead of cookies",
+   "using oil instead of butter"
+  ],
+  "a": 3
+ },
+ {
+  "no": 17,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 3,
+  "cikti": null,
+  "zorluk": 3,
+  "amac": "tekrar",
+  "stem": "Recipe note: \"Fry the potatoes until they are brown. Don't put them in cold oil, or they get soft.\"",
+  "q": "What happens if you put the potatoes in cold oil?",
+  "opts": [
+   "They get brown quickly.",
+   "They become crispy.",
+   "They get soft.",
+   "They burn."
+  ],
+  "a": 2
+ },
+ {
+  "no": 18,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 3,
+  "cikti": null,
+  "zorluk": 4,
+  "amac": "tekrar",
+  "stem": "Four friends talk about cooking. Ece: I always follow the recipe step by step. Burak: I never measure; I add everything by eye. Sena: I sometimes change the recipe. Okan: I can't cook, so I order food.",
+  "q": "Who is the most careful cook?",
+  "opts": [
+   "Burak",
+   "Ece",
+   "Okan",
+   "Sena"
+  ],
+  "a": 1
+ },
+ {
+  "no": 19,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 3,
+  "cikti": null,
+  "zorluk": 3,
+  "amac": "tekrar",
+  "stem": "Rice pilaf: Wash the rice. Melt some butter in a pot and fry the rice for two minutes. Add hot water and salt. Cook on low heat for fifteen minutes.",
+  "q": "How long do you cook the rice on low heat?",
+  "opts": [
+   "fifteen minutes",
+   "two minutes",
+   "five minutes",
+   "fifty minutes"
+  ],
+  "a": 0
+ },
+ {
+  "no": 20,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 3,
+  "cikti": null,
+  "zorluk": 4,
+  "amac": "tekrar",
+  "stem": "Chef Ali's advice: \"A good cook tastes the food while cooking. If it needs more salt, add a little at a time. You can always add more, but you can't take it out.\"",
+  "q": "What is the main idea of Chef Ali's advice?",
+  "opts": [
+   "Don't taste food while cooking.",
+   "Don't use salt in food.",
+   "Add a lot of salt at the start.",
+   "Add salt slowly and carefully."
+  ],
+  "a": 3
+ },
+ {
+  "no": 21,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 4,
+  "cikti": null,
+  "zorluk": 1,
+  "amac": "tekrar",
+  "stem": "Receptionist: Good morning. How can I help you? Can: Can I speak to Mr Demir, please?",
+  "q": "What does Can want?",
+  "opts": [
+   "to book a hotel room",
+   "to send Mr Demir a letter",
+   "to leave the office",
+   "to talk to Mr Demir"
+  ],
+  "a": 3
+ },
+ {
+  "no": 22,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 4,
+  "cikti": null,
+  "zorluk": 1,
+  "amac": "tekrar",
+  "stem": "\"Hold on, please. I'll put you through.\"",
+  "q": "What does \"hold on\" mean?",
+  "opts": [
+   "hang up",
+   "wait",
+   "speak louder",
+   "call again"
+  ],
+  "a": 1
+ },
+ {
+  "no": 23,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 4,
+  "cikti": null,
+  "zorluk": 1,
+  "amac": "tekrar",
+  "stem": "Selin calls her friend, but nobody answers. She hears: \"Please leave your message after the beep.\"",
+  "q": "What can Selin do now?",
+  "opts": [
+   "leave a short message",
+   "wait for the beep again",
+   "speak to her friend",
+   "send her friend a letter"
+  ],
+  "a": 0
+ },
+ {
+  "no": 24,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 4,
+  "cikti": null,
+  "zorluk": 2,
+  "amac": "tekrar",
+  "stem": "Secretary: I'm sorry, Ms Arslan is in a meeting. Can I take a message? Mert: Yes, please. Can you ask her to call me back?",
+  "q": "What does Mert want Ms Arslan to do?",
+  "opts": [
+   "come to a meeting",
+   "send an e-mail",
+   "call him back",
+   "hold on"
+  ],
+  "a": 2
+ },
+ {
+  "no": 25,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 4,
+  "cikti": null,
+  "zorluk": 2,
+  "amac": "tekrar",
+  "stem": "Ali: Hello, is this Bora's house? Woman: No, I think you have the wrong number.",
+  "q": "What is the problem?",
+  "opts": [
+   "Bora is busy at the moment.",
+   "Ali reached another person.",
+   "Ali's phone is broken.",
+   "The line to Bora's house is noisy."
+  ],
+  "a": 1
+ },
+ {
+  "no": 26,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 4,
+  "cikti": null,
+  "zorluk": 2,
+  "amac": "tekrar",
+  "stem": "Ece: Can I speak to Deniz? Mother: She isn't at home now. She'll be back at six. Ece: OK, I'll call again later.",
+  "q": "When can Ece speak to Deniz?",
+  "opts": [
+   "in the morning",
+   "right now",
+   "next week",
+   "after six o'clock"
+  ],
+  "a": 3
+ },
+ {
+  "no": 27,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 4,
+  "cikti": null,
+  "zorluk": 2,
+  "amac": "tekrar",
+  "stem": "Kaan: Sorry, I can't hear you. The line is very bad. Melis: OK, I'll call you back in a minute.",
+  "q": "Why will Melis call back?",
+  "opts": [
+   "Melis is busy.",
+   "Kaan has the wrong number.",
+   "The connection is bad.",
+   "Kaan is in a meeting."
+  ],
+  "a": 2
+ },
+ {
+  "no": 28,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 4,
+  "cikti": null,
+  "zorluk": 3,
+  "amac": "tekrar",
+  "stem": "Receptionist: City Hospital. How can I help you? Murat: I'd like to make an appointment with Dr Kaya. Receptionist: She's available on Tuesday at 10 a.m. or Thursday at 3 p.m. Murat: Thursday is better for me.",
+  "q": "When will Murat see Dr Kaya?",
+  "opts": [
+   "on Thursday at 3 p.m.",
+   "on Tuesday at 10 a.m.",
+   "on Thursday at 10 a.m.",
+   "on Tuesday at 3 p.m."
+  ],
+  "a": 0
+ },
+ {
+  "no": 29,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 4,
+  "cikti": null,
+  "zorluk": 3,
+  "amac": "tekrar",
+  "stem": "Zeynep: Hi, can I speak to Ahmet? Ahmet's brother: Who's calling, please? Zeynep: It's Zeynep, his classmate. Ahmet's brother: Just a moment, I'll get him.",
+  "q": "Which of the following is true?",
+  "opts": [
+   "Ahmet's brother answers the phone.",
+   "Zeynep leaves a message for Ahmet.",
+   "Zeynep is Ahmet's younger sister.",
+   "Ahmet is not at home right now."
+  ],
+  "a": 0
+ },
+ {
+  "no": 30,
+  "tur": "normal",
+  "ders": "ingilizce",
+  "sinif": 8,
+  "unite": 4,
+  "cikti": null,
+  "zorluk": 4,
+  "amac": "tekrar",
+  "stem": "Four messages: Tuna: \"Call me when you get this.\" Defne: \"I'm in class now, I'll call you at lunch.\" Berk: \"My phone battery is low, text me instead.\" Arda: \"I can't talk right now, I'm driving.\"",
+  "q": "Who will call back without being asked again?",
+  "opts": [
+   "Arda",
+   "Berk",
+   "Defne",
+   "Tuna"
+  ],
+  "a": 2
+ }
+]
