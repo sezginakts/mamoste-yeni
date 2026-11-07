@@ -231,7 +231,8 @@ export function ProgressProvider({ children }) {
           if (hidden[r.id]) return;
           const server = {
             // Test ödevi sunucuda görev türüyle durur; soruları (qs) varsa test olarak açılır.
-            type: r.payload && Array.isArray(r.payload.qs) && r.payload.qs.length ? 'quiz' : r.kind,
+            // Deneme sınavı da aynı yolla gelir, payload.exam taşır.
+            type: r.payload && Array.isArray(r.payload.qs) && r.payload.qs.length ? (r.payload.exam ? 'exam' : 'quiz') : r.kind,
             body: r.body || '',
             att: r.attachments || [],
             branch: r.branch,
@@ -411,6 +412,31 @@ export function ProgressProvider({ children }) {
       flushResults().catch(() => {});
     }
     return hw.cloud ? null : resultCode({ ...hw, result });
+  };
+
+  // Deneme sınavı: işaretlenen şıklar ve başlama anı cihazda tutulur (uygulama kapanırsa kaldığı yerden; süre
+  // işlemeye devam eder). examState = { ans: { soruId: şıkİndeksi }, startedAt }.
+  const saveExamState = (id, examState) => {
+    setState((prev) => (prev.homeworks[id] ? { ...prev, homeworks: { ...prev.homeworks, [id]: { ...prev.homeworks[id], examState } } } : prev));
+    const hw = stateRef.current.homeworks[id];
+    if (hw) stateRef.current = { ...stateRef.current, homeworks: { ...stateRef.current.homeworks, [id]: { ...hw, examState } } };
+  };
+  // Deneme bitti: res = { soruId: 1|0 } yalnız işaretlenenler (boş bırakılan yazılmaz). Önceki ilerlemeyle
+  // BİRLEŞTİRİLMEZ (öğrenci cevabını silmiş olabilir). ozet = { [ders]: { d, y, b, net } }.
+  const completeExam = (id, res, ozet) => {
+    const hw = stateRef.current.homeworks[id];
+    if (!hw || hw.result) return;
+    const at = Date.now();
+    const startedAt = (hw.examState && hw.examState.startedAt) || hw.startedAt;
+    const durS = startedAt ? Math.min(86400, Math.round((at - startedAt) / 1000)) : null;
+    const progress = { res, total: (hw.qs || []).length, at, sent: !hw.cloud };
+    const result = { res, at, durS, dur: durS != null ? Math.max(1, Math.round(durS / 60)) : null, sent: false, ozet };
+    setState((prev) => ({ ...prev, homeworks: { ...prev.homeworks, [id]: { ...prev.homeworks[id], progress, result } } }));
+    stateRef.current = { ...stateRef.current, homeworks: { ...stateRef.current.homeworks, [id]: { ...hw, progress, result } } };
+    if (hw.cloud) {
+      flushProgress().catch(() => {});
+      flushResults().catch(() => {});
+    }
   };
 
   // Görev ödevi: öğrenci "Tamamladım" der, isterse kısa not ekler (dosya gönderemez).
@@ -704,6 +730,8 @@ export function ProgressProvider({ children }) {
     startHomework,
     saveHomeworkProgress,
     completeHomework,
+    saveExamState,
+    completeExam,
     refreshStars,
     resultCode,
     removeStudentHomework,

@@ -1,0 +1,112 @@
+[
+  {
+    "no": 1, "tur": "normal",
+    "stem": "Mustafa Kemal'in doğup büyüdüğü Selanik, 19. yüzyılın sonlarında Osmanlı Devleti'nin en önemli liman kentlerinden biriydi. Şehirde farklı din ve dillerden insanlar bir arada yaşıyor; Avrupa'da çıkan gazete, dergi ve kitaplar buraya kısa sürede ulaşıyordu.",
+    "q": "Bu bilgiler dikkate alındığında Selanik'te geçen yılların Mustafa Kemal'e etkisi hakkında aşağıdakilerden hangisi söylenebilir?",
+    "opts": [
+      "Ailesinin ticaret işini sürdürebilmesi için gerekli bilgi ve deneyimi kazandırmıştır.",
+      "Askerlik yerine sivil bir mesleğe yönelmesinde belirleyici olmuştur.",
+      "Çok kültürlü bir ortamda yetişip yeni düşüncelerle erken tanışmasını sağlamıştır.",
+      "Osmanlı'nın doğu illerindeki sorunları yakından tanımasını sağlamıştır."
+    ],
+    "a": 2
+  },
+  {
+    "no": 2, "tur": "normal",
+    "stem": "Mondros Ateşkes Antlaşması'nın iki maddesi şöyledir: 7. madde: Müttefikler, güvenliklerini tehdit edecek bir durum ortaya çıkarsa herhangi bir stratejik noktayı işgal hakkına sahip olacaktır. 24. madde: Altı ilde (Vilâyât-ı Sitte) karışıklık çıkması hâlinde bu illerin herhangi bir bölümü işgal edilebilecektir.",
+    "q": "Bu iki maddenin ortak amacı aşağıdakilerden hangisidir?",
+    "opts": [
+      "Osmanlı ordusunu terhis ederek savunmasız bırakmak",
+      "Anadolu'ya asker gönderilmesine yasal bir dayanak oluşturmak",
+      "Doğu Anadolu'da yeni bir devletin kurulmasına zemin hazırlamak",
+      "Boğazların yönetimini uluslararası bir kurula vermek"
+    ],
+    "a": 1
+  },
+  {
+    "no": 3, "tur": "normal",
+    "stem": "Tablo — Katılan delegeler: Erzurum Kongresi → Doğu Anadolu'daki vilayetlerden; Sivas Kongresi → Yurdun pek çok bölgesinden. Alınan kararlardan biri: Erzurum → Manda ve himaye kabul edilemez; Sivas → Manda ve himaye kabul edilemez. Cemiyetler: Erzurum → Şarki Anadolu Müdafaa-i Hukuk Cemiyeti kuruldu; Sivas → Bütün cemiyetler Anadolu ve Rumeli Müdafaa-i Hukuk Cemiyeti adı altında birleştirildi.",
+    "q": "Tablodaki bilgilere göre aşağıdakilerden hangisine ulaşılabilir?",
+    "opts": [
+      "Sivas Kongresi'nde alınan kararlar ulusal bir nitelik kazanmıştır.",
+      "Erzurum Kongresi'nde alınan kararlar Sivas'ta büyük ölçüde değiştirilmiştir.",
+      "İki kongreye katılan delegeler aynı bölgelerden gelmiştir.",
+      "Sivas Kongresi'nde bölgesel cemiyetlerin sayısı artırılmıştır."
+    ],
+    "a": 0
+  },
+  {
+    "no": 4, "tur": "normal",
+    "stem": "Doğu Cephesi'nde Kâzım Karabekir Paşa komutasındaki ordu Ermenilere karşı başarı kazanmış, 3 Aralık 1920'de Gümrü Antlaşması imzalanmıştır. Antlaşmanın ardından doğu sınırı güvenceye alınmış; bölgedeki silah, cephane ve askerlerin bir kısmı Batı Cephesi'ne gönderilmiştir.",
+    "q": "Bu bilgilere göre Doğu Cephesi'nde kazanılan başarının aşağıdakilerden hangisine katkı sağladığı söylenebilir?",
+    "opts": [
+      "Güney illerinin Fransız işgalinden kurtarılması",
+      "Kapitülasyonların kaldırılmasının kabul edilmesi",
+      "Musul sorununun Türkiye lehine çözülmesi",
+      "Yunan ordusuyla yapılan savaşların desteklenmesi"
+    ],
+    "a": 3
+  },
+  {
+    "no": 5, "tur": "normal",
+    "stem": "Sakarya Meydan Muharebesi sırasında Mustafa Kemal şöyle demiştir: \"Hattı müdafaa yoktur, sathı müdafaa vardır. O satıh bütün vatandır. Vatanın her karış toprağı, vatandaşın kanıyla ıslanmadıkça terk olunamaz.\" (hat: çizgi; satıh: yüzey, alan; müdafaa: savunma)",
+    "q": "Mustafa Kemal'in bu sözüyle aşağıdakilerden hangisini amaçladığı söylenebilir?",
+    "opts": [
+      "Halkı Kuvâ-yı Milliye birlikleri kurmaya yönlendirmek",
+      "Bir bölge kaybedilse de direnişin sürdürülmesini sağlamak",
+      "Savunmanın belirlenen bir çizgide toplanmasını sağlamak",
+      "Ordunun düşman topraklarına doğru ilerlemesini kolaylaştırmak"
+    ],
+    "a": 1
+  },
+  {
+    "no": 6, "tur": "oncul",
+    "stem": "1 Kasım 1928'de yeni Türk harflerinin kabul edilmesinden sonra Millet Mektepleri açılmıştır. Bu okullarda okuma yazma bilmeyen yetişkinlere yeni harfler öğretilmiştir. Atatürk de yurt gezilerinde halka yeni harfleri bizzat tanıtmıştır. I. Toplumda okuma yazma bilenlerin sayısının artırılması amaçlanmıştır. II. Eğitim çalışmaları okul çağındaki çocuklarla sınırlı tutulmuştur. III. Yapılan yeniliğin halk tarafından benimsenmesine önem verilmiştir.",
+    "q": "Bu bilgilere göre yukarıdaki yargılardan hangilerine ulaşılabilir?",
+    "opts": ["Yalnız I", "I ve II", "I ve III", "II ve III"],
+    "a": 2
+  },
+  {
+    "no": 7, "tur": "oncul",
+    "stem": "Hatay, 1921'de Fransa ile imzalanan Ankara Antlaşması'yla Türkiye sınırları dışında kalmıştır. Antlaşmaya göre bölgede Türkçe resmî dil olacak ve Türkler kültürel haklarını koruyabilecekti. Atatürk Hatay meselesini \"şahsi meselem\" olarak nitelendirmiş, sorun diplomasi yoluyla ele alınmıştır. Hatay 1938'de bağımsız bir devlet olmuş, 29 Haziran 1939'da Türkiye'ye katılmıştır. I. Hatay sorunu askerî bir mücadeleyle çözüme kavuşturulmuştur. II. Ankara Antlaşması bölgedeki Türk nüfusunu ilgilendiren düzenlemeler içermektedir. III. Hatay'ın Türkiye'ye katılması Atatürk'ün sağlığında gerçekleşmiştir.",
+    "q": "Bu bilgilere göre yargılardan hangileri doğrudur?",
+    "opts": ["Yalnız I", "Yalnız II", "I ve III", "II ve III"],
+    "a": 1
+  },
+  {
+    "no": 8, "tur": "normal",
+    "stem": "Tablo — Boğazların yönetimi: Lozan (1923) → Uluslararası bir komisyon; Montrö (1936) → Türkiye. Boğaz kıyılarında asker: Lozan → Bulundurulamaz; Montrö → Bulundurulabilir.",
+    "q": "Bu tabloya göre Montrö Boğazlar Sözleşmesi ile ilgili aşağıdakilerden hangisi söylenebilir?",
+    "opts": [
+      "Boğazlarda ülkemizin egemenlik haklarını genişletmiştir.",
+      "Boğaz kıyılarında askerî tahkimat yapılmasını yasaklamıştır.",
+      "Boğazlardan ticaret gemilerinin geçişini kapatmıştır.",
+      "Boğazların yönetimini Milletler Cemiyetine bırakmıştır."
+    ],
+    "a": 0
+  },
+  {
+    "no": 9, "tur": "normal",
+    "stem": "1 Temmuz 1926'da yürürlüğe giren Kabotaj Kanunu ile Türk limanları arasında yük ve yolcu taşıma hakkı Türk gemilerine verilmiştir. Osmanlı Devleti döneminde kapitülasyonlar nedeniyle bu alanda yabancı şirketler etkiliydi.",
+    "q": "Bu kanunla aşağıdakilerden hangisinin amaçlandığı söylenebilir?",
+    "opts": [
+      "Yabancı sermayenin ülkeye çekilmesinin kolaylaştırılması",
+      "Dış ticarette gümrük vergilerinin kaldırılması",
+      "Limanların uluslararası bir kurula bağlanması",
+      "Denizcilikte ekonomik bağımsızlığın güçlendirilmesi"
+    ],
+    "a": 3
+  },
+  {
+    "no": 10, "tur": "normal", "olumsuz": true,
+    "stem": "Çanakkale Boğazı, Ege Denizi'ni Marmara Denizi'ne bağlar. Bu boğazı geçen bir donanma İstanbul'a ulaşabilir; oradan da İstanbul Boğazı ve Karadeniz yoluyla Rusya'ya gidebilirdi.",
+    "q": "Aşağıdakilerden hangisi İtilaf Devletlerinin Çanakkale Cephesi'ni açma amaçları arasında GÖSTERİLEMEZ?",
+    "opts": [
+      "Rusya'ya deniz yoluyla yardım ulaştırmak",
+      "Osmanlı Devleti'ni savaşın dışında bırakmak",
+      "Süveyş Kanalı'nın denetimini ele geçirmek",
+      "Tarafsız Balkan devletlerini yanlarına çekmek"
+    ],
+    "a": 2
+  }
+]

@@ -84,7 +84,7 @@ export default function StudentHomeworkScreen({ navigation, route }) {
         {todo.map((hw) => {
           const late = hw.due && hw.due < today;
           const pr = progressOf(hw);
-          const kind = hw.type === 'task' ? `Görev${(hw.att || []).length ? ` · ${(hw.att || []).length} ek` : ''}` : hw.type === 'quiz' ? `Test · ${(hw.qs || []).length} soru` : hwSummary(hw);
+          const kind = hw.type === 'task' ? `Görev${(hw.att || []).length ? ` · ${(hw.att || []).length} ek` : ''}` : hwSummary(hw);
           return (
             <Card key={hw.id}>
               <Text style={[st.t, { color: colors.text }]}>{branchOf(hw.branch).emoji} {hw.title}</Text>

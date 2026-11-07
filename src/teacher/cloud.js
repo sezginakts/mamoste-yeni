@@ -73,10 +73,25 @@ export async function syncClass(cls, userId, branch = 'ingilizce') {
           // Test ödevi sunucuda GÖREV türüyle durur, sorular payload'da (qs): yeni öğrenci uygulaması qs'yi görüp
           // test olarak açar; eski sürüm (1.0.x) onu görev olarak gösterir ve açıklamada güncelleme notunu okur.
           // Böylece sunucudaki ödev türü kısıtına dokunulmaz.
-          kind: hw.type === 'task' || hw.type === 'quiz' ? 'task' : 'sentences',
-          body: hw.type === 'task' ? String(hw.body || '').slice(0, 4000) : hw.type === 'quiz' ? `🧪 ${(hw.qs || []).length} soruluk test ödevi. Çözmek için uygulamayı güncelle (App Store / Google Play).` : null,
+          // Deneme sınavı da test gibi görev türüyle durur (payload.exam ile ayrılır).
+          kind: hw.type === 'task' || hw.type === 'quiz' || hw.type === 'exam' ? 'task' : 'sentences',
+          body:
+            hw.type === 'task'
+              ? String(hw.body || '').slice(0, 4000)
+              : hw.type === 'quiz'
+                ? `🧪 ${(hw.qs || []).length} soruluk test ödevi. Çözmek için uygulamayı güncelle (App Store / Google Play).`
+                : hw.type === 'exam'
+                  ? `📝 ${(hw.qs || []).length} soruluk deneme sınavı. Çözmek için uygulamayı güncelle (App Store / Google Play).`
+                  : null,
           attachments: hw.type === 'task' ? (hw.att || []).map((a) => ({ path: a.path, url: a.url, type: a.type, name: a.name || '' })) : [],
-          payload: hw.type === 'task' ? {} : hw.type === 'quiz' ? { qs: hw.qs, src: hw.src } : { kind: hw.kind, p: hw.p, n: hw.n, r: hw.r, ids: hw.ids },
+          payload:
+            hw.type === 'task'
+              ? {}
+              : hw.type === 'quiz'
+                ? { qs: hw.qs, src: hw.src }
+                : hw.type === 'exam'
+                  ? { qs: hw.qs, src: 'deneme', exam: hw.exam }
+                  : { kind: hw.kind, p: hw.p, n: hw.n, r: hw.r, ids: hw.ids },
           due_date: hw.due || null,
           target_student_id: to,
         })
@@ -86,8 +101,22 @@ export async function syncClass(cls, userId, branch = 'ingilizce') {
     hwSids[hw.id] = row.id;
   }
 
+  // Sunucunun kendisinin açtığı tekrar testleri (otomatik tekrar): cihazda yoksa eklenecek.
+  // Sunucuda sütun/fonksiyon yoksa (migration uygulanmamış) sessizce geçilir.
+  let autoHw = [];
+  {
+    const known = new Set((cls.homeworks || []).map((h) => h.rid).filter(Boolean));
+    let aq = supabase.from('homeworks').select('id, title, payload, due_date, created_at').eq('class_id', sid).contains('payload', { auto: true }).order('created_at', { ascending: true });
+    aq = aq.gte('created_at', cls.autoSince || new Date(Date.now() - 30 * 86400000).toISOString());
+    const ar = await aq;
+    if (!ar.error) autoHw = (ar.data || []).filter((h) => !known.has(h.id));
+  }
+  // Sınıfın otomatik tekrar ayarı (öğretmen başka cihazda değiştirmiş olabilir).
+  const rv = await supabase.from('classes').select('review_auto, review_count').eq('id', sid).maybeSingle();
+  const review = !rv.error && rv.data ? { on: !!rv.data.review_auto, n: rv.data.review_count } : null;
+
   // Yeni sonuçlar (son eşitlemeden sonra gelenler).
-  const allHw = (cls.homeworks || []).map((h) => hwSids[h.id] || h.rid).filter(Boolean);
+  const allHw = [...(cls.homeworks || []).map((h) => hwSids[h.id] || h.rid), ...autoHw.map((h) => h.id)].filter(Boolean);
   let subs = [];
   if (allHw.length) {
     let q = supabase
@@ -108,7 +137,7 @@ export async function syncClass(cls, userId, branch = 'ingilizce') {
     const pr = await pq;
     if (!pr.error) progress = pr.data || [];
   }
-  return { rid: sid, cc, code: join.invite_code || null, branch: join.branch || null, students, hwSids, subs, progress, leaderboard, pointsUp, syncedName: cls.name };
+  return { rid: sid, cc, code: join.invite_code || null, branch: join.branch || null, students, hwSids, subs, progress, leaderboard, pointsUp, syncedName: cls.name, autoHw, review };
 }
 
 // syncClass sonucunu cihazdaki sınıf kopyasına uygula (mutate içinde çağrılır).
@@ -137,6 +166,15 @@ export function applySync(c, r, { newId, emptyStudent }) {
   (c.homeworks || []).forEach((h) => {
     if (r.hwSids[h.id]) h.rid = r.hwSids[h.id];
   });
+  // Sunucunun açtığı tekrar testleri cihaza da eklenir (sonuçları öğretmende görünsün).
+  (r.autoHw || []).forEach((a) => {
+    if ((c.homeworks || []).some((h) => h.rid === a.id)) return;
+    const p = a.payload || {};
+    c.homeworks = c.homeworks || [];
+    c.homeworks.unshift({ id: newId(), rid: a.id, type: 'quiz', title: a.title, qs: p.qs || [], src: 'tekrar', auto: true, ciktilar: p.ciktilar || [], due: a.due_date, createdAt: new Date(a.created_at).getTime() });
+    if (!c.autoSince || a.created_at > c.autoSince) c.autoSince = a.created_at;
+  });
+  if (r.review) c.review = r.review;
   const stBySid = {};
   Object.values(c.students).forEach((s) => s.rid && (stBySid[s.rid] = s));
   const hwBySid = {};
@@ -148,7 +186,7 @@ export function applySync(c, r, { newId, emptyStudent }) {
     const at = new Date(sub.submitted_at).getTime();
     const entries = Object.entries(sub.results || {});
     // Cümle denemeleri (kalıp istatistiği) yalnız cümle ödevinden; test soruları ayrı sayılır (submission c/t).
-    if (h.type !== 'quiz') {
+    if (h.type !== 'quiz' && h.type !== 'exam') {
       entries.forEach(([id, v]) => {
         const a = s.attempts[id] || { p: 0, f: 0, last: 0 };
         if (v === 1) a.p += 1;
@@ -168,6 +206,9 @@ export function applySync(c, r, { newId, emptyStudent }) {
       ...(h.type === 'task' ? { task: true, note: sub.note || '' } : {}),
       // Eski öğrenci sürümü testi görev sanıp "Tamamladım" derse sonuç boş gelir: çözülmemiş sayılır.
       ...(h.type === 'quiz' ? { quiz: true, ...(entries.length ? {} : { eski: true, note: sub.note || '' }) } : {}),
+      // Deneme ve testte soru bazında sonuç tutulur (sıralama, ders netleri, soru analizi).
+      ...(h.type === 'exam' ? { exam: true, res: sub.results || {}, ...(entries.length ? {} : { eski: true }) } : {}),
+      ...(h.type === 'quiz' && entries.length ? { res: sub.results || {} } : {}),
     });
     if (!c.subsSince || sub.submitted_at > c.subsSince) c.subsSince = sub.submitted_at;
   });
@@ -203,6 +244,13 @@ export const cloudSetPoint = async (classRid, studentRid, day, tag, delta) => {
       .upsert({ class_id: classRid, student_id: studentRid, day, tag: tg, delta: d, updated_at: new Date().toISOString() }, { onConflict: 'student_id,day,tag' })
   );
 };
+// Otomatik tekrar soruları: aç/kapat + soru sayısı.
+export const cloudSetReview = async (classRid, on, n) => must(await supabase.from('classes').update({ review_auto: !!on, review_count: n }).eq('id', classRid));
+// Yaklaşan derslerin tekrar takvimi: gelecekteki bekleyenler silinip yenileri yazılır.
+export async function cloudSetReviewSchedule(classRid, rows) {
+  must(await supabase.from('review_schedule').delete().eq('class_id', classRid).eq('durum', 'bekliyor').gt('at', new Date().toISOString()));
+  if (rows.length) must(await supabase.from('review_schedule').upsert(rows.map((r) => ({ ...r, class_id: classRid })), { onConflict: 'class_id,at', ignoreDuplicates: true }));
+}
 // Haftalık sınıf sıralaması öğrencilere açık / kapalı.
 export const cloudSetLeaderboard = async (classRid, on) => must(await supabase.from('classes').update({ leaderboard: on }).eq('id', classRid));
 // Görev sonucuna geri bildirim + puan (0–100, boş bırakılabilir).

@@ -1,0 +1,147 @@
+[
+  { "no": 1, "tur": "normal", "ders": "turkce", "sinif": 8, "unite": null, "cikti": "T.8.3.14", "zorluk": 1,
+    "stem": "Usta, yıllardır aynı tezgâhın başında çalışıyordu. Elleri yorulsa da işine duyduğu sevgi hiç - - - -. Her yeni çömleği, ilk yaptığı gün kadar - - - - bir özenle biçimlendiriyordu.",
+    "q": "Bu metinde boş bırakılan yerlere düşüncenin akışına göre sırasıyla aşağıdakilerden hangisi getirilmelidir?",
+    "opts": ["azalmıştı – titiz", "azalmamıştı – titiz", "azalmamıştı – aceleci", "artmıştı – sabırsız"], "a": 1 },
+  { "no": 2, "tur": "normal", "ders": "turkce", "sinif": 8, "unite": null, "cikti": "T.8.3.5", "zorluk": 1,
+    "stem": "Yeni mahallemize taşındığımızda komşularımız bize \"kucak açtı\"; daha ilk günden kendimizi yabancı hissetmedik.",
+    "q": "Bu cümlede tırnak içindeki sözle anlatılmak istenen aşağıdakilerden hangisidir?",
+    "opts": ["İçtenlikle karşılayıp benimsemek", "Yardım için para toplamak", "Kalabalık bir topluluk oluşturmak", "Yeni gelenleri dikkatle izlemek"], "a": 0 },
+  { "no": 3, "tur": "normal", "ders": "turkce", "sinif": 8, "unite": null, "cikti": "T.8.3.25", "zorluk": 2,
+    "stem": "\"Bu kitabı okuduktan sonra şiire bakışım değişti.\" diyen bir okur için",
+    "q": "aşağıdakilerden hangisi kesinlikle söylenir?",
+    "opts": [
+      "Okuduğu kitap bir şiir kitabıdır.",
+      "Okurun şiire olan ilgisi artmıştır.",
+      "Kitabın yazarı aynı zamanda bir şairdir.",
+      "Okumadan önce şiire dair bir görüşü vardı."
+    ], "a": 3 },
+  { "no": 4, "tur": "normal", "ders": "turkce", "sinif": 8, "unite": null, "cikti": "T.8.3.17", "zorluk": 2,
+    "stem": "Bir mucide, ampulü bulana kadar yüzlerce kez başarısız olduğu hatırlatıldığında bunun başarısızlık olmadığını, işe yaramayan yüzlerce yolu öğrendiğini söylediği anlatılır. Gerçekten de yanlışlar, doğruya giden yolun basamaklarıdır. Hata yapmaktan korkan kişi denemekten de vazgeçer; denemeyen ise ilerleyemez.",
+    "q": "Bu metinde asıl anlatılmak istenen aşağıdakilerden hangisidir?",
+    "opts": [
+      "Büyük buluşlar uzun yıllar süren çalışmalarla ortaya çıkar.",
+      "Başarı için başkalarının deneyimlerinden yararlanılmalıdır.",
+      "Yanılgılar, bilgiye ulaşma sürecinin doğal bir parçasıdır.",
+      "Bilimsel çalışmalarda sabırlı olmak gerekir."
+    ], "a": 2 },
+  { "no": 5, "tur": "normal", "ders": "turkce", "sinif": 8, "unite": null, "cikti": "T.8.3.34", "zorluk": 2,
+    "stem": "Düşünceyi geliştirme yollarından tanık gösterme, düşünceyi güçlendirmek için başkasının sözüne başvurmaktır.",
+    "q": "Aşağıdakilerin hangisinde tanık gösterme yoluna başvurulmuştur?",
+    "opts": [
+      "Kitap okumak, zihnin spor yapmasıdır.",
+      "Öğretmenimin dediği gibi \"Kitap, cepte taşınan bahçedir.\"",
+      "Araştırmaya katılan 200 öğrenciden 150'si düzenli kitap okuyor.",
+      "Roman, olaylar çevresinde gelişen uzun anlatı türüdür."
+    ], "a": 1 },
+  { "no": 6, "tur": "normal", "olumsuz": true, "ders": "turkce", "sinif": 8, "unite": null, "cikti": "T.8.3.7", "zorluk": 2,
+    "stem": "Kişileştirme, insana ait özelliklerin insan dışındaki varlıklara verilmesidir.",
+    "q": "Aşağıdakilerin hangisinde kişileştirme YOKTUR?",
+    "opts": [
+      "Rüzgâr pencereme dokunup türküler mırıldandı.",
+      "Yorgun sokaklar akşamı sessizce bekliyordu.",
+      "Gözleri deniz gibi mavi ve derindi.",
+      "Dağlar, sabahın ilk ışığıyla uyandı."
+    ], "a": 2 },
+  { "no": 7, "tur": "normal", "olumsuz": true, "ders": "turkce", "sinif": 8, "unite": null, "cikti": "T.8.3.20", "zorluk": 1,
+    "stem": "Hikâye edici metinlerde olayın geçtiği yer, mekân unsurunu oluşturur.",
+    "q": "Aşağıdaki cümlelerin hangisinde mekân unsuru YOKTUR?",
+    "opts": [
+      "Sabahın erken saatlerinde köy meydanı kalabalıklaştı.",
+      "Dedem, bahçedeki cevizin altında bize masal anlatırdı.",
+      "O gün herkes heyecanla beklenen haberi konuşuyordu.",
+      "Kalabalık istasyonda trenin gelişini sabırla bekledik."
+    ], "a": 2 },
+  { "no": 8, "tur": "normal", "ders": "turkce", "sinif": 8, "unite": null, "cikti": "T.8.3.26", "zorluk": 2,
+    "stem": "Anı (hatıra), yazarın kendi yaşadığı olayları üzerinden zaman geçtikten sonra anlattığı yazı türüdür.",
+    "q": "Aşağıdakilerden hangisi bir anı metninden alınmış olabilir?",
+    "opts": [
+      "Ejderha kralın kızını kaçırınca ülkeyi büyük bir korku sardı.",
+      "1998 yazında babamla vapura bindiğimiz o sabah hâlâ gözümün önünde.",
+      "Uzmanlar düzenli uykunun öğrenmeyi kolaylaştırdığını açıkladı.",
+      "Ey güzel yurdum, dağların ve ovaların gönlümdedir."
+    ], "a": 1 },
+  { "no": 9, "tur": "normal", "ders": "turkce", "sinif": 8, "unite": null, "cikti": "T.8.3.21", "zorluk": 1,
+    "stem": "Sınav sonucunu öğrenmek için sayfayı yeniledi, bir daha yeniledi. Parmakları titriyor, kalbi yerinden çıkacakmış gibi atıyordu.",
+    "q": "Bu metindeki kahramanın duygu durumu aşağıdakilerden hangisidir?",
+    "opts": ["Öfke", "Özlem", "Pişmanlık", "Heyecan"], "a": 3 },
+  { "no": 10, "tur": "normal", "ders": "turkce", "sinif": 8, "unite": null, "cikti": "T.8.3.19", "zorluk": 2,
+    "stem": "Arılar yalnızca bal üretmekle kalmaz; çiçekten çiçeğe taşıdıkları polenlerle bitkilerin döllenmesini sağlar. Yediğimiz meyve ve sebzelerin önemli bir kısmı bu taşıma sayesinde var olur. Arıların azalması bu nedenle yalnızca arıcıları değil, hepimizi ilgilendirir.",
+    "q": "Bu metne en uygun başlık aşağıdakilerden hangisidir?",
+    "opts": ["Balın İnsan Sağlığına Yararları", "Geçmişten Günümüze Arıcılık", "Sofralarımızın Görünmeyen İşçileri", "Çiçeklerin Renkleri ve Kokuları"], "a": 2 },
+  { "no": 11, "tur": "oncul", "ders": "turkce", "sinif": 8, "unite": null, "cikti": "T.8.3.25", "zorluk": 2,
+    "stem": "Şehir kütüphanesi geçen yıl e-kitap hizmetini başlattı. Üyeler artık kütüphaneye gitmeden kitap ödünç alabiliyor. Kütüphane yönetimi, e-kitap ödünç alma sayısının basılı kitapları henüz geçmediğini ancak gençler arasında hızla arttığını açıkladı. Yönetim, gelecek yıl kaynaklarının bir kısmını e-kitaba ayırmayı planlıyor. I. E-kitap hizmeti üyelere kolaylık sağlamaktadır. II. Basılı kitaplar artık ödünç alınmamaktadır. III. Gençler e-kitaba ilgi göstermektedir. IV. Kütüphanenin bütçesi geçen yıla göre azalmıştır.",
+    "q": "Bu metinden yargılardan hangilerine ulaşılabilir?",
+    "opts": ["I ve II", "I ve III", "II ve IV", "III ve IV"], "a": 1 },
+  { "no": 12, "tur": "normal", "olumsuz": true, "ders": "turkce", "sinif": 8, "unite": null, "cikti": "T.8.3.32", "zorluk": 2,
+    "stem": "Bir okulda yapılan kitap okuma kampanyasında aylara göre okunan kitap sayıları şöyledir: Ekim 120, Kasım 150, Aralık 150, Ocak 90, Şubat 180.",
+    "q": "Bu verilere göre aşağıdakilerden hangisi SÖYLENEMEZ?",
+    "opts": [
+      "En çok kitap şubat ayında okunmuştur.",
+      "Aralıkta okunan kitap kasımdakinden fazladır.",
+      "Ocak ayında bir önceki aya göre düşüş yaşanmıştır.",
+      "Ekimde okunan kitap ocaktakinden fazladır."
+    ], "a": 1 },
+  { "no": 13, "tur": "normal", "ders": "turkce", "sinif": 8, "unite": null, "cikti": "T.8.3.25", "zorluk": 3,
+    "stem": "Ayşe, Bora, Cem ve Duru bir koşu yarışmasında ilk dört sırayı paylaşmıştır. Bilinenler şunlardır: Ayşe, Bora'dan önce bitirmiştir. Cem birinci olmamıştır. Duru, Cem'den hemen sonra gelmiştir. Bora sonuncu olmamıştır.",
+    "q": "Buna göre yarışmada üçüncü olan kimdir?",
+    "opts": ["Ayşe", "Bora", "Cem", "Duru"], "a": 2 },
+  { "no": 14, "tur": "normal", "ders": "turkce", "sinif": 8, "unite": null, "cikti": "T.8.3.8", "zorluk": 1,
+    "stem": "Bir cümlede aynı anlamı karşılayan sözcüklerin birlikte kullanılması anlatım bozukluğuna yol açar.",
+    "q": "Aşağıdaki cümlelerin hangisinde gereksiz sözcük kullanımından kaynaklanan bir anlatım bozukluğu vardır?",
+    "opts": [
+      "Toplantıya yaklaşık otuz kadar kişi katıldı.",
+      "Kitabı bitirince arkadaşına ödünç verdi.",
+      "Yağmur başlayınca maç bir saat ertelendi.",
+      "Bu yıl okulumuzda yeni bir kulüp kuruldu."
+    ], "a": 0 },
+  { "no": 15, "tur": "normal", "ders": "turkce", "sinif": 8, "unite": null, "cikti": "T.8.4.20", "zorluk": 2,
+    "stem": "Öznesi belli olmayan, eylemi kimin yaptığı söylenmeyen fiiller edilgen çatılıdır.",
+    "q": "Aşağıdaki cümlelerin hangisinde yüklem edilgen çatılıdır?",
+    "opts": [
+      "Çocuklar parkta saatlerce oynadı.",
+      "Annem bize sıcak bir çorba hazırladı.",
+      "Kardeşim akşama kadar odasında çalıştı.",
+      "Okulun bahçesine yeni fidanlar dikildi."
+    ], "a": 3 },
+  { "no": 16, "tur": "normal", "ders": "turkce", "sinif": 8, "unite": null, "cikti": "T.8.4.18", "zorluk": 2,
+    "stem": "Akşamüstü dedem bahçedeki elma ağaçlarını budadı.",
+    "q": "Bu cümlenin ögeleri sırasıyla aşağıdakilerin hangisinde doğru verilmiştir?",
+    "opts": [
+      "Zarf tümleci – Özne – Nesne – Yüklem",
+      "Özne – Zarf tümleci – Nesne – Yüklem",
+      "Zarf tümleci – Özne – Dolaylı tümleç – Yüklem",
+      "Zarf tümleci – Nesne – Özne – Yüklem"
+    ], "a": 0 },
+  { "no": 17, "tur": "normal", "olumsuz": true, "ders": "turkce", "sinif": 8, "unite": null, "cikti": "T.8.3.9", "zorluk": 2,
+    "stem": "Fiilimsiler; isim-fiil, sıfat-fiil ve zarf-fiil olmak üzere üç türlüdür.",
+    "q": "Aşağıdaki cümlelerin hangisinde fiilimsi YOKTUR?",
+    "opts": [
+      "Koşarak gelen çocuk nefes nefese kaldı.",
+      "Okumayı çok seven bir arkadaşım var.",
+      "Bu sabah erkenden kalkıp işe gittim.",
+      "Annem pazardan taze sebzeler aldı."
+    ], "a": 3 },
+  { "no": 18, "tur": "normal", "ders": "turkce", "sinif": 8, "unite": null, "cikti": "T.8.4.16", "zorluk": 1,
+    "stem": "(I) Herşeyi zamanında yapmaya çalışırım. (II) Yazın Karadeniz'e gideceğiz. (III) Türkçe dersinde Yunus Emre'nin şiirlerini okuduk. (IV) Kardeşim de bizimle gelecek.",
+    "q": "Bu numaralanmış cümlelerin hangisinde yazım yanlışı vardır?",
+    "opts": ["I", "II", "III", "IV"], "a": 0 },
+  { "no": 19, "tur": "normal", "ders": "turkce", "sinif": 8, "unite": null, "cikti": "T.8.4.16", "zorluk": 2,
+    "stem": "Virgül; eş görevli sözcükleri ayırmak, hitaplardan ve cümle başındaki cevap sözcüklerinden sonra kullanılır.",
+    "q": "Aşağıdaki cümlelerin hangisinde virgül yanlış kullanılmıştır?",
+    "opts": [
+      "Kitap, defter ve kalem aldım.",
+      "Ahmet, yarın bize gelir misin?",
+      "Evet, bu konuda haklısın.",
+      "Annemle, babam yarın gelecek."
+    ], "a": 3 },
+  { "no": 20, "tur": "normal", "ders": "turkce", "sinif": 8, "unite": null, "cikti": "T.8.4.19", "zorluk": 1,
+    "stem": "Yüklemi isim ya da isim soylu bir sözcük olan cümlelere isim cümlesi denir.",
+    "q": "Aşağıdakilerden hangisi isim cümlesidir?",
+    "opts": [
+      "Bu kitap gerçekten sürükleyici.",
+      "Yarın sabah erkenden yola çıkacağız.",
+      "Öğretmenimiz bize bir hikâye anlattı.",
+      "Kardeşim resim yapmayı çok sever."
+    ], "a": 0 }
+]

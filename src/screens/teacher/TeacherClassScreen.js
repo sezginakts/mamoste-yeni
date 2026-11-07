@@ -15,6 +15,7 @@ import { weekForDay } from '../../teacher/yearPlan';
 import { outcomeLines, splitOutcome, outcomeParts } from '../../teacher/planUi';
 import { tatilBilgisi } from '../../teacher/evrak/takvim';
 import { useRole } from '../../context/RoleContext';
+import { BANK_DERSLER } from '../../teacher/bank';
 
 const CELL = 34;
 
@@ -269,6 +270,15 @@ export default function TeacherClassScreen({ route, navigation }) {
               <SmallButton title="🧪 Test" filled={!drills} style={{ flex: 1 }} onPress={() => navigation.navigate('QuizCreate', { classId })} />
               <SmallButton title="📋 Görev" style={{ flex: 1 }} onPress={() => navigation.navigate('TaskCreate', { classId })} />
             </View>
+            {BANK_DERSLER.includes(cls.branch || (branch && branch.id)) ? (
+              <>
+                <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm }}>
+                  <SmallButton title="📝 Deneme" style={{ flex: 1 }} onPress={() => navigation.navigate('ExamCreate', { classId })} />
+                  <SmallButton title="📚 Soru havuzu" style={{ flex: 1 }} onPress={() => navigation.navigate('TopicTree', { classId })} />
+                </View>
+                <TekrarKarti cls={cls} t={t} colors={colors} />
+              </>
+            ) : null}
             <SectionTitle>VERİLEN ÖDEVLER</SectionTitle>
             {cls.homeworks.length === 0 ? <Empty text="Henüz ödev yok." /> : null}
             {cls.homeworks.map((hw) => {
@@ -282,7 +292,7 @@ export default function TeacherClassScreen({ route, navigation }) {
                   <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm }}>
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: colors.text, fontWeight: '800' }}>{hw.title}{to ? ` · 👤 ${to.no} ${to.nk || to.nick || ''}` : ''}</Text>
-                      <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 3 }}>{hw.type === 'task' ? 'Görev' : hw.type === 'quiz' ? `Test · ${(hw.qs || []).length} soru` : hwSummary(hw)}</Text>
+                      <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 3 }}>{hw.type === 'task' ? 'Görev' : hwSummary(hw)}</Text>
                       <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 3 }}>
                         📅 Verildi {hw.createdAt ? formatDate(dayKey(new Date(hw.createdAt))) : '—'} · Son gün{' '}
                         <Text style={{ color: late ? colors.danger : colors.textMuted, fontWeight: late ? '800' : '400' }}>
@@ -311,6 +321,28 @@ const ask = (title, message, ok, onOk) => confirmAction({ title, message, ok, on
 
 // Davet kodu: öğretmen tahtaya yazar, öğrenci evde Okul uygulamasında "Derse katıl"a kod + okul numarasıyla girer.
 // Yenileyince eski kod çalışmaz; sınıftakiler kalır. Sonradan gelen öğrenciye güncel kod gönderilir (Paylaş).
+// Otomatik tekrar soruları: ders bitince sunucu, dersin öğrenme çıktısına göre havuzdan test gönderir.
+function TekrarKarti({ cls, t, colors }) {
+  const r = cls.review || { on: false, n: 5 };
+  return (
+    <Card style={{ marginTop: spacing.sm }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Text style={{ color: colors.text, fontWeight: '800', flex: 1 }}>🔁 Otomatik tekrar soruları</Text>
+        <Chip small label={r.on ? 'Açık' : 'Kapalı'} active={r.on} onPress={() => t.setReview(cls.id, !r.on, r.n)} />
+      </View>
+      {r.on ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginTop: spacing.sm, alignItems: 'center' }}>
+          <Text style={{ color: colors.textMuted, fontSize: font.small }}>Her dersten sonra:</Text>
+          {[3, 5, 10].map((n) => (
+            <Chip key={n} small label={`${n} soru`} active={r.n === n} onPress={() => t.setReview(cls.id, true, n)} />
+          ))}
+        </View>
+      ) : null}
+      {r.on && !t.cloudOn ? <Text style={{ color: colors.warning, fontSize: font.small, marginTop: spacing.xs }}>Çalışması için giriş yapmış olmalısın.</Text> : null}
+    </Card>
+  );
+}
+
 function JoinCodeCard({ cls, total }) {
   const { colors } = useTheme();
   const t = useTeacher();

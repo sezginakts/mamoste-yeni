@@ -62,8 +62,16 @@ export default function HomeworkShareScreen({ route, navigation }) {
           return (
             <View key={hw.id}>
               <SectionTitle>{hw.title.toUpperCase()}</SectionTitle>
-              <Text style={{ color: colors.textMuted, fontSize: font.small }}>{hw.type === 'task' ? 'Görev' : hw.type === 'quiz' ? `Test · ${(hw.qs || []).length} soru` : hwSummary(hw)} · son gün {formatDate(hw.due)}</Text>
+              <Text style={{ color: colors.textMuted, fontSize: font.small }}>{hw.type === 'task' ? 'Görev' : hwSummary(hw)} · son gün {formatDate(hw.due)}</Text>
               <Text style={{ color: colors.text, marginTop: 6, fontWeight: '800' }}>Bitiren: {s.done}/{s.expected}</Text>
+              {hw.type === 'exam' || hw.type === 'quiz' ? (
+                <SmallButton
+                  title={hw.type === 'exam' ? '📊 Sonuçlar ve sıralama' : '📊 Sonuçlar'}
+                  filled
+                  style={{ alignSelf: 'flex-start', marginTop: spacing.sm }}
+                  onPress={() => navigation.navigate('ExamResults', { classId: cls.id, hwId: hw.id })}
+                />
+              ) : null}
               {s.partial.length ? (
                 <Text style={{ color: colors.text, fontSize: font.small, marginTop: 4 }}>
                   ◐ Yarım bırakan:{' '}

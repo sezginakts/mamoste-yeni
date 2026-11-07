@@ -17,7 +17,7 @@ import { scheduleReminder, cancelReminder } from '../utils/notify';
 import { AppState } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { useRole } from '../context/RoleContext';
-import { syncClass, applySync, cloudDeleteClass, cloudDeleteHomework, cloudDeleteStudent, cloudUpdateStudentNo, cloudDeviceLink, cloudFeedback, cloudNewCode, cloudNewCodesAll, cloudSetPoint, cloudSetLeaderboard } from './cloud';
+import { syncClass, applySync, cloudDeleteClass, cloudDeleteHomework, cloudDeleteStudent, cloudUpdateStudentNo, cloudDeviceLink, cloudFeedback, cloudNewCode, cloudNewCodesAll, cloudSetPoint, cloudSetLeaderboard, cloudSetReview } from './cloud';
 import { dayKey } from '../utils/helpers';
 
 const emptyStudent = (id, no, nk) => ({ id, no: String(no), nk: nk || '', createdAt: Date.now(), attempts: {}, submissions: [], points: [], notes: [] });
@@ -341,6 +341,14 @@ export function TeacherProvider({ children }) {
     if (userId && cls && cls.rid) cloudSetLeaderboard(cls.rid, !!on).catch(() => {});
   };
 
+  // Otomatik tekrar soruları (sınıf başına): açık mı, kaç soru. Takvim ReviewScheduler'dan yüklenir.
+  const setReview = (classId, on, n) => {
+    const cls = classesRef.current[classId];
+    const count = Math.max(1, Math.min(20, n || (cls && cls.review && cls.review.n) || 5));
+    mutate(classId, (c) => (c.review = { on: !!on, n: count }));
+    if (userId && cls && cls.rid) cloudSetReview(cls.rid, !!on, count).catch(() => {});
+  };
+
   // ---- Not + hatırlatıcı ----
   const addNote = async (classId, sid, text, remind) => {
     const cls = classes[classId];
@@ -471,6 +479,8 @@ export function TeacherProvider({ children }) {
     addPoint,
     removePoint,
     setLeaderboard,
+    setReview,
+    cloudOn: !!userId,
     addNote,
     toggleNote,
     removeNote,

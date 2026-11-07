@@ -87,7 +87,11 @@ export function sessionFromIds({ core = [], personal = [] }) {
 }
 
 export function hwSummary(hw) {
-  if (hw.type === 'quiz') return `🧪 Test · ${(hw.qs || []).length} soru`;
+  if (hw.type === 'exam') {
+    const dk = ((hw.exam && hw.exam.bolumler) || []).reduce((s, b) => s + (b.dk || 0), 0);
+    return `📝 Deneme · ${(hw.qs || []).length} soru${dk ? ` · ${dk} dk` : ''}`;
+  }
+  if (hw.type === 'quiz') return `${hw.src === 'tekrar' ? '🔁 Tekrar' : '🧪 Test'} · ${(hw.qs || []).length} soru`;
   if (hw.type === 'task') {
     const n = (hw.att || []).length;
     return `📋 Görev${n ? ` · ${n} ek` : ''}`;

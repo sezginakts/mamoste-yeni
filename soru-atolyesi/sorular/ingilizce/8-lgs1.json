@@ -1,0 +1,102 @@
+[
+  {
+    "no": 1, "tur": "normal", "ders": "ingilizce", "sinif": 8, "unite": 1, "cikti": null, "zorluk": 1,
+    "stem": "Emma is having a birthday party on Saturday. Here are her friends' replies to her invitation. Adam: \"Sorry, I can't. I have to visit my grandparents.\" Bella: \"I'd love to! What time does it start?\" Chris: \"I'm afraid I can't come. I have a piano lesson.\" Diana: \"Thanks, but I'm going to be at the dentist's.\"",
+    "q": "Who accepts Emma's invitation?",
+    "opts": ["Adam", "Bella", "Chris", "Diana"],
+    "a": 1
+  },
+  {
+    "no": 2, "tur": "normal", "olumsuz": true, "ders": "ingilizce", "sinif": 8, "unite": 2, "cikti": null, "zorluk": 1,
+    "stem": "Four teenagers talk about their free time. Kerem: \"I go cycling with my dad every weekend.\" Lara: \"I'm crazy about camping in the forest.\" Mert: \"I play volleyball on the beach in summer.\" Nil: \"I usually spend my free time reading novels in my room.\"",
+    "q": "Who does NOT prefer outdoor activities?",
+    "opts": ["Kerem", "Lara", "Mert", "Nil"],
+    "a": 3
+  },
+  {
+    "no": 3, "tur": "normal", "ders": "ingilizce", "sinif": 8, "unite": 3, "cikti": null, "zorluk": 1,
+    "stem": "HOMEMADE LEMONADE — First, wash the lemons and cut them in half. Next, squeeze the lemons into a jug. Then, add water and sugar, and stir well. Finally, put some ice in the glasses and serve.",
+    "q": "What should you do just after squeezing the lemons?",
+    "opts": ["Add water and sugar", "Cut the lemons in half", "Put ice in the glasses", "Wash the lemons"],
+    "a": 0
+  },
+  {
+    "no": 4, "tur": "normal", "olumsuz": true, "ders": "ingilizce", "sinif": 8, "unite": 4, "cikti": null, "zorluk": 2,
+    "stem": "Receptionist: Good morning, Star Language School. How can I help you? Jack: Hi, this is Jack Brown. Can I speak to Mrs Taylor, please? Receptionist: I'm sorry, she is in a class right now. Would you like to leave a message? Jack: Yes, please. Could you tell her that I can't come to the lesson tomorrow? Receptionist: Sure. Can you spell your surname, please? Jack: B-R-O-W-N.",
+    "q": "According to the conversation, which of the following is NOT true?",
+    "opts": [
+      "Jack is calling a language school.",
+      "Mrs Taylor is busy at the moment.",
+      "Jack leaves a message for Mrs Taylor.",
+      "Jack will attend the lesson tomorrow."
+    ],
+    "a": 3
+  },
+  {
+    "no": 5, "tur": "normal", "olumsuz": true, "ders": "ingilizce", "sinif": 8, "unite": 5, "cikti": null, "zorluk": 1,
+    "stem": "ONLINE SAFETY TIPS — Don't share your password with anyone. - - - -. Don't download files from unknown websites. Think twice before you post a photo.",
+    "q": "Which of the following does NOT fill in the blank above?",
+    "opts": [
+      "Use strong passwords with numbers",
+      "Don't accept requests from strangers",
+      "Share your home address on social media",
+      "Log out when you use a shared computer"
+    ],
+    "a": 2
+  },
+  {
+    "no": 6, "tur": "normal", "ders": "ingilizce", "sinif": 8, "unite": 6, "cikti": null, "zorluk": 2,
+    "stem": "Ali loves adventure sports. He thinks rafting is more dangerous than canoeing. He also says paragliding is the most dangerous activity he has ever tried. For him, hiking is the safest one.",
+    "q": "According to Ali, which of the following is true?",
+    "opts": [
+      "Canoeing is more dangerous than rafting.",
+      "Paragliding is more dangerous than hiking.",
+      "Hiking is the most dangerous activity.",
+      "Rafting is safer than hiking."
+    ],
+    "a": 1
+  },
+  {
+    "no": 7, "tur": "normal", "olumsuz": true, "ders": "ingilizce", "sinif": 8, "unite": 7, "cikti": null, "zorluk": 2,
+    "stem": "Last summer, my family and I visited Cappadocia. We stayed in a cave hotel for four nights. Early one morning, we went on a hot-air balloon tour. The view was amazing, but it was very cold.",
+    "q": "Which of the following questions does NOT have an answer in the text?",
+    "opts": [
+      "How long did they stay?",
+      "Where did they stay?",
+      "How much did the tour cost?",
+      "When did they go on the tour?"
+    ],
+    "a": 2
+  },
+  {
+    "no": 8, "tur": "normal", "ders": "ingilizce", "sinif": 8, "unite": 8, "cikti": null, "zorluk": 1,
+    "stem": "Mom: Can you all help me with the chores today? Tom: Sure. I can do the laundry and take out the trash. Amy: I hate ironing, but I can vacuum the carpets. Dad: Then I'll do the washing-up.",
+    "q": "Who is going to clean the floor of the living room?",
+    "opts": ["Amy", "Dad", "Mom", "Tom"],
+    "a": 0
+  },
+  {
+    "no": 9, "tur": "normal", "olumsuz": true, "ders": "ingilizce", "sinif": 8, "unite": 9, "cikti": null, "zorluk": 2,
+    "stem": "Aziz Sancar was born in Savur, Mardin, in 1946. He studied medicine at Istanbul University. Later, he moved to the USA and did research on how cells repair their DNA. In 2015, he won the Nobel Prize in Chemistry for his work.",
+    "q": "According to the text, which of the following is false?",
+    "opts": [
+      "He studied medicine in Türkiye.",
+      "He did his research in the USA.",
+      "He won the Nobel Prize in Physics.",
+      "He was born in the city of Mardin."
+    ],
+    "a": 2
+  },
+  {
+    "no": 10, "tur": "normal", "ders": "ingilizce", "sinif": 8, "unite": 10, "cikti": null, "zorluk": 1,
+    "stem": "EARTHQUAKE SAFETY — Before: Prepare an emergency kit with water, food and a torch. During: Drop, cover and hold on. Stay away from windows. After: Check yourself for injuries. Use the stairs, not the lift.",
+    "q": "Which of the following should you do DURING an earthquake?",
+    "opts": [
+      "Prepare an emergency kit",
+      "Keep away from windows",
+      "Check yourself for injuries",
+      "Use the stairs, not the lift"
+    ],
+    "a": 1
+  }
+]

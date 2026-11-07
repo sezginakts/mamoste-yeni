@@ -19,6 +19,10 @@ export function openHomework(navigation, hw, startHomework) {
     navigation.navigate('Quiz', { id: hw.id });
     return;
   }
+  if (hw.type === 'exam') {
+    navigation.navigate('Exam', { id: hw.id });
+    return;
+  }
   const all = startHomework(hw.id);
   if (!all.length) return;
   const done = (hw.progress && hw.progress.res) || {};

@@ -1,0 +1,97 @@
+[
+  {
+    "no": 1, "tur": "oncul", "ders": "din", "sinif": 8, "unite": 1, "cikti": null, "zorluk": 1,
+    "stem": "Kader ve kaza ile ilgili, I. Evrendeki varlık ve olaylar Allah'ın belirlediği bir ölçü ve düzene göre gerçekleşir. II. İnsan, irade sahibi olduğu için yaptıklarından sorumludur. III. Kader inancı, insanın çalışmadan sonucu beklemesini gerektirir.",
+    "q": "ifadelerinden hangileri doğrudur?",
+    "opts": ["Yalnız I", "Yalnız III", "I ve II", "II ve III"],
+    "a": 2
+  },
+  {
+    "no": 2, "tur": "normal", "ders": "din", "sinif": 8, "unite": 1, "cikti": null, "zorluk": 1,
+    "stem": "Dört öğrencinin yaklaşan sınav hakkındaki düşünceleri şöyledir: Ayşe: \"Nasıl olsa olacak olan olur; çalışsam da çalışmasam da sonuç değişmez.\" Burak: \"Konuları düzenli tekrar ettim, deneme çözdüm; şimdi sonucu Allah'a bırakıyorum.\" Ceren: \"Şansım yaver giderse hiç hazırlanmadan da iyi bir sonuç alırım.\" Deniz: \"Başarıyı kendi zekâma borçluyum; dua etmeye gerek görmüyorum.\"",
+    "q": "Bu öğrencilerden hangisinin düşüncesi tevekkül anlayışına uygundur?",
+    "opts": ["Ayşe", "Burak", "Ceren", "Deniz"],
+    "a": 1
+  },
+  {
+    "no": 3, "tur": "oncul", "ders": "din", "sinif": 8, "unite": 2, "cikti": null, "zorluk": 2,
+    "stem": "Zekât ve sadaka ile ilgili, I. Zekât, nisap miktarı mala sahip olan Müslümanın yerine getirmesi gereken bir ibadettir. II. Zekât, kişinin anne-babasına ve çocuklarına verilebilir. III. Zekâtın verilebileceği kişiler Kur'an-ı Kerim'de belirtilmiştir. IV. Fıtır sadakası Kurban Bayramı'nda verilir.",
+    "q": "numaralanmış bilgilerden hangileri doğrudur?",
+    "opts": ["I ve II", "I ve III", "II ve IV", "III ve IV"],
+    "a": 1
+  },
+  {
+    "no": 4, "tur": "normal", "ders": "din", "sinif": 8, "unite": 2, "cikti": null, "zorluk": 1,
+    "stem": "Hz. Peygamber bir hadisinde, kardeşine gülümsemenin, iyiliği öğütleyip kötülükten sakındırmanın ve yoldan insanlara eziyet veren bir şeyi kaldırmanın sadaka olduğunu bildirmiştir.",
+    "q": "Bu hadisten çıkarılabilecek en kapsamlı yargı aşağıdakilerden hangisidir?",
+    "opts": [
+      "Sadaka verirken gizliliğe dikkat edilmelidir.",
+      "Zekât, sadakadan önce yerine getirilmelidir.",
+      "Yardımlara en yakınlardan başlanmalıdır.",
+      "Sadaka, güzel söz ve davranışlarla da yapılabilir."
+    ],
+    "a": 3
+  },
+  {
+    "no": 5, "tur": "normal", "ders": "din", "sinif": 8, "unite": 3, "cikti": null, "zorluk": 2,
+    "stem": "\"Ey insanlar! Şüphesiz biz sizi bir erkek ile bir dişiden yarattık. Birbirinizle tanışmanız için sizi milletlere ve kabilelere ayırdık. Allah katında en değerli olanınız, O'na karşı gelmekten en çok sakınanınızdır...\" (Hucurât suresi, 13. ayet)",
+    "q": "Bu ayette asıl vurgulanan aşağıdakilerden hangisidir?",
+    "opts": [
+      "Üstünlük soyla değil, sorumluluk bilinciyledir.",
+      "Farklı milletler bir arada yaşayamaz.",
+      "İnsanlar önce kendi kabileleriyle tanışmalıdır.",
+      "Aile, toplumun temel yapı taşıdır."
+    ],
+    "a": 0
+  },
+  {
+    "no": 6, "tur": "normal", "olumsuz": true, "ders": "din", "sinif": 8, "unite": 3, "cikti": null, "zorluk": 1,
+    "stem": "Hz. Peygamber, akan bir nehirden abdest alınırken bile suyun gereğinden fazla kullanılmamasını öğütlemiştir. Kur'an-ı Kerim'de de \"...Yiyiniz, içiniz fakat israf etmeyiniz...\" (A'râf suresi, 31. ayet) buyrulur.",
+    "q": "Bu bilgilere göre aşağıdakilerden hangisi SÖYLENEMEZ?",
+    "opts": [
+      "İslam, kaynakların bilinçli kullanılmasını öğütler.",
+      "İsraftan kaçınmak dinî bir sorumluluktur.",
+      "Kaynaklar bol olduğunda tüketim sınırlanmamalıdır.",
+      "Su gibi nimetlerin korunmasına önem verilmelidir."
+    ],
+    "a": 2
+  },
+  {
+    "no": 7, "tur": "normal", "ders": "din", "sinif": 8, "unite": 4, "cikti": null, "zorluk": 2,
+    "stem": "Kâbe onarılırken Hacerülesved'i yerine kimin koyacağı konusunda Mekkeli kabileler arasında anlaşmazlık çıktı. Gerginlik büyürken Hz. Muhammed taşı bir örtünün üzerine koydu, her kabileden bir temsilcinin örtünün bir ucundan tutmasını istedi. Taş bu şekilde taşındıktan sonra onu kendi eliyle yerine yerleştirdi.",
+    "q": "Bu olay Hz. Muhammed'in aşağıdaki özelliklerinden hangisini öne çıkarır?",
+    "opts": [
+      "Sorunu herkesi gözeterek barışla çözmesini",
+      "Cömert davranarak yardımlaşmayı yaygınlaştırmasını",
+      "Zorluklar karşısında sabırla beklemesini",
+      "Cesaretiyle toplumun önüne geçmesini"
+    ],
+    "a": 0
+  },
+  {
+    "no": 8, "tur": "normal", "ders": "din", "sinif": 8, "unite": 4, "cikti": null, "zorluk": 1,
+    "stem": "Mekkeli müşrikler, Hz. Muhammed'in peygamberliğini kabul etmedikleri hâlde değerli eşyalarını ona bırakmaya devam ediyorlardı. Hicret gecesi Hz. Muhammed, bu eşyaları sahiplerine teslim etmesi için Hz. Ali'yi Mekke'de bıraktı.",
+    "q": "Bu olay Hz. Muhammed'in hangi özelliğine örnektir?",
+    "opts": ["Cesaretine", "Cömertliğine", "Güvenilirliğine", "Merhametine"],
+    "a": 2
+  },
+  {
+    "no": 9, "tur": "oncul", "ders": "din", "sinif": 8, "unite": 5, "cikti": null, "zorluk": 2,
+    "stem": "Kur'an-ı Kerim ile ilgili, I. Yaklaşık yirmi üç yılda, ihtiyaçlara ve olaylara göre parça parça indirilmiştir. II. İlk inen ayetlerde okumaya ve öğrenmeye vurgu yapılmıştır. III. Hz. Ebubekir döneminde bir araya getirilerek kitap hâline getirilmiştir.",
+    "q": "ifadelerinden hangileri doğrudur?",
+    "opts": ["Yalnız I", "I ve II", "II ve III", "I, II ve III"],
+    "a": 3
+  },
+  {
+    "no": 10, "tur": "normal", "olumsuz": true, "ders": "din", "sinif": 8, "unite": 5, "cikti": null, "zorluk": 2,
+    "stem": "Kur'an-ı Kerim'de geçmiş peygamberlerin ve toplumların kıssaları anlatılır. Bu kıssalarda olayların tarihi ve ayrıntıları üzerinde pek durulmaz; insanların ibret alması ve doğru davranışa yönelmesi amaçlanır.",
+    "q": "Buna göre Kur'an'daki kıssalarla ilgili aşağıdakilerden hangisi SÖYLENEMEZ?",
+    "opts": [
+      "Yaşananların sırasını öğretmeye odaklanır.",
+      "İnsanların geçmişten ders çıkarmasını sağlar.",
+      "Okuyanı doğru davranışa yönlendirir.",
+      "Geçmişten günümüze mesajlar taşır."
+    ],
+    "a": 0
+  }
+]

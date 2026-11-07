@@ -1,0 +1,139 @@
+{
+ "id": "lgs-deneme-1",
+ "ad": "LGS Deneme 1 (8. sınıf)",
+ "net": "dogru-yanlis/3",
+ "bolumler": [
+  {
+   "ad": "Sözel",
+   "dk": 75,
+   "testler": [
+    {
+     "ders": "turkce",
+     "sorular": [
+      "turkce-8-lgs1-01",
+      "turkce-8-lgs1-02",
+      "turkce-8-lgs1-03",
+      "turkce-8-lgs1-04",
+      "turkce-8-lgs1-05",
+      "turkce-8-lgs1-06",
+      "turkce-8-lgs1-07",
+      "turkce-8-lgs1-08",
+      "turkce-8-lgs1-09",
+      "turkce-8-lgs1-10",
+      "turkce-8-lgs1-11",
+      "turkce-8-lgs1-12",
+      "turkce-8-lgs1-13",
+      "turkce-8-lgs1-14",
+      "turkce-8-lgs1-15",
+      "turkce-8-lgs1-16",
+      "turkce-8-lgs1-17",
+      "turkce-8-lgs1-18",
+      "turkce-8-lgs1-19",
+      "turkce-8-lgs1-20"
+     ]
+    },
+    {
+     "ders": "inkilap",
+     "sorular": [
+      "inkilap-8-lgs1-01",
+      "inkilap-8-lgs1-02",
+      "inkilap-8-lgs1-03",
+      "inkilap-8-lgs1-04",
+      "inkilap-8-lgs1-05",
+      "inkilap-8-lgs1-06",
+      "inkilap-8-lgs1-07",
+      "inkilap-8-lgs1-08",
+      "inkilap-8-lgs1-09",
+      "inkilap-8-lgs1-10"
+     ]
+    },
+    {
+     "ders": "din",
+     "sorular": [
+      "din-8-lgs1-01",
+      "din-8-lgs1-02",
+      "din-8-lgs1-03",
+      "din-8-lgs1-04",
+      "din-8-lgs1-05",
+      "din-8-lgs1-06",
+      "din-8-lgs1-07",
+      "din-8-lgs1-08",
+      "din-8-lgs1-09",
+      "din-8-lgs1-10"
+     ]
+    },
+    {
+     "ders": "ingilizce",
+     "sorular": [
+      "ingilizce-8-lgs1-01",
+      "ingilizce-8-lgs1-02",
+      "ingilizce-8-lgs1-03",
+      "ingilizce-8-lgs1-04",
+      "ingilizce-8-lgs1-05",
+      "ingilizce-8-lgs1-06",
+      "ingilizce-8-lgs1-07",
+      "ingilizce-8-lgs1-08",
+      "ingilizce-8-lgs1-09",
+      "ingilizce-8-lgs1-10"
+     ]
+    }
+   ]
+  },
+  {
+   "ad": "Sayısal",
+   "dk": 80,
+   "testler": [
+    {
+     "ders": "matematik",
+     "sorular": [
+      "matematik-8-lgs1-01",
+      "matematik-8-lgs1-02",
+      "matematik-8-lgs1-03",
+      "matematik-8-lgs1-04",
+      "matematik-8-lgs1-05",
+      "matematik-8-lgs1-06",
+      "matematik-8-lgs1-07",
+      "matematik-8-lgs1-08",
+      "matematik-8-lgs1-09",
+      "matematik-8-lgs1-10",
+      "matematik-8-lgs1-11",
+      "matematik-8-lgs1-12",
+      "matematik-8-lgs1-13",
+      "matematik-8-lgs1-14",
+      "matematik-8-lgs1-15",
+      "matematik-8-lgs1-16",
+      "matematik-8-lgs1-17",
+      "matematik-8-lgs1-18",
+      "matematik-8-lgs1-19",
+      "matematik-8-lgs1-20"
+     ]
+    },
+    {
+     "ders": "fen",
+     "sorular": [
+      "fen-8-lgs1-01",
+      "fen-8-lgs1-02",
+      "fen-8-lgs1-03",
+      "fen-8-lgs1-04",
+      "fen-8-lgs1-05",
+      "fen-8-lgs1-06",
+      "fen-8-lgs1-07",
+      "fen-8-lgs1-08",
+      "fen-8-lgs1-09",
+      "fen-8-lgs1-10",
+      "fen-8-lgs1-11",
+      "fen-8-lgs1-12",
+      "fen-8-lgs1-13",
+      "fen-8-lgs1-14",
+      "fen-8-lgs1-15",
+      "fen-8-lgs1-16",
+      "fen-8-lgs1-17",
+      "fen-8-lgs1-18",
+      "fen-8-lgs1-19",
+      "fen-8-lgs1-20"
+     ]
+    }
+   ]
+  }
+ ]
+}

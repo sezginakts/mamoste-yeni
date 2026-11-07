@@ -69,6 +69,12 @@ import TaskCreateScreen from './src/screens/teacher/TaskCreateScreen';
 import ClassPointsScreen from './src/screens/teacher/ClassPointsScreen';
 import QuizCreateScreen from './src/screens/teacher/QuizCreateScreen';
 import QuizScreen from './src/screens/QuizScreen';
+import ExamScreen from './src/screens/ExamScreen';
+import TopicTreeScreen from './src/screens/teacher/TopicTreeScreen';
+import OwnQuestionScreen from './src/screens/teacher/OwnQuestionScreen';
+import ExamCreateScreen from './src/screens/teacher/ExamCreateScreen';
+import ExamResultsScreen from './src/screens/teacher/ExamResultsScreen';
+import ReviewScheduler from './src/teacher/ReviewScheduler';
 import { onHomeworkNotification } from './src/utils/push';
 import { takvimiYenile } from './src/teacher/takvimYukle';
 import TakvimScreen from './src/screens/teacher/TakvimScreen';
@@ -220,6 +226,10 @@ function RootNavigator() {
             <Stack.Screen name="TaskCreate" component={TaskCreateScreen} />
             <Stack.Screen name="ClassPoints" component={ClassPointsScreen} />
             <Stack.Screen name="QuizCreate" component={QuizCreateScreen} />
+            <Stack.Screen name="TopicTree" component={TopicTreeScreen} />
+            <Stack.Screen name="OwnQuestion" component={OwnQuestionScreen} />
+            <Stack.Screen name="ExamCreate" component={ExamCreateScreen} />
+            <Stack.Screen name="ExamResults" component={ExamResultsScreen} />
             <Stack.Screen name="HomeworkShare" component={HomeworkShareScreen} />
             <Stack.Screen name="TeacherBackup" component={TeacherBackupScreen} />
             <Stack.Screen name="Board" component={BoardScreen} />
@@ -236,6 +246,7 @@ function RootNavigator() {
             <Stack.Screen name="StudentJoin" component={StudentJoinScreen} />
             <Stack.Screen name="Task" component={TaskScreen} />
             <Stack.Screen name="Quiz" component={QuizScreen} options={{ gestureEnabled: false }} />
+            <Stack.Screen name="Exam" component={ExamScreen} options={{ gestureEnabled: false }} />
             <Stack.Screen name="HomeworkDone" component={HomeworkDoneScreen} options={{ gestureEnabled: false }} />
           </>
         )}
@@ -288,6 +299,7 @@ export default function App() {
                           </KeyboardAvoidingView>
                           <ConfirmHost />
                           <BellOverlay />
+                          <ReviewScheduler />
                         </BoardLinkProvider>
                       </DeskProvider>
                     </PlanProvider>
