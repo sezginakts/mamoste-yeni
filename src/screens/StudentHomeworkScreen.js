@@ -7,6 +7,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useProgress } from '../context/ProgressContext';
 import { Header, Card, SmallButton, Empty, formatDate, SectionTitle, confirmAction } from '../teacher/ui';
 import { hwSummary } from '../utils/homework';
+import { openHomework, hwProgress } from '../utils/openHomework';
 import { dayKey } from '../utils/helpers';
 import { branchOf } from '../data/branches';
 
@@ -31,15 +32,9 @@ export default function StudentHomeworkScreen({ navigation, route }) {
   const done = all.filter((h) => h.result).sort((a, b) => b.result.at - a.result.at);
   const today = dayKey();
 
-  const start = (hw) => {
-    if (hw.type === 'task') {
-      navigation.navigate('Task', { id: hw.id });
-      return;
-    }
-    const sentences = startHomework(hw.id);
-    if (!sentences.length) return;
-    navigation.navigate('Study', { sentences, title: hw.title, homeworkId: hw.id });
-  };
+  // Yarım kalan ödev kaldığı yerden açılır (utils/openHomework).
+  const start = (hw) => openHomework(navigation, hw, startHomework);
+  const progressOf = hwProgress;
 
   // Yalnızca bitmiş ödev silinir (sonucu öğretmene gittiyse); listeden kalkar, öğretmendeki sonuç kalır.
   const canRemove = (hw) => !hw.cloud || (hw.result && hw.result.sent);
@@ -88,16 +83,28 @@ export default function StudentHomeworkScreen({ navigation, route }) {
         {todo.length === 0 ? <Empty text={joined ? 'Bekleyen ödevin yok. Öğretmenin ödev verince bildirim gelir.' : 'Henüz ödev yok.'} /> : null}
         {todo.map((hw) => {
           const late = hw.due && hw.due < today;
+          const pr = progressOf(hw);
+          const kind = hw.type === 'task' ? `Görev${(hw.att || []).length ? ` · ${(hw.att || []).length} ek` : ''}` : hw.type === 'quiz' ? `Test · ${(hw.qs || []).length} soru` : hwSummary(hw);
           return (
             <Card key={hw.id}>
               <Text style={[st.t, { color: colors.text }]}>{branchOf(hw.branch).emoji} {hw.title}</Text>
-              <Text style={[st.m, { color: colors.textMuted }]}>{hw.cn} · {hw.type === 'task' ? `Görev${(hw.att || []).length ? ` · ${(hw.att || []).length} ek` : ''}` : hwSummary(hw)}</Text>
+              <Text style={[st.m, { color: colors.textMuted }]}>{hw.cn} · {kind}</Text>
               <Text style={[st.m, { color: late ? colors.danger : colors.textMuted }]}>
                 {dates(hw) || 'Son gün yok'}{late ? ' (geçti)' : ''}
               </Text>
-              {hw.r ? <Text style={[st.m, { color: colors.accent }]}>➕ Daha önce zorlandığın cümleler varsa en fazla {hw.r} tanesi de eklenecek.</Text> : null}
+              {hw.r && !pr ? <Text style={[st.m, { color: colors.accent }]}>➕ Daha önce zorlandığın cümleler varsa en fazla {hw.r} tanesi de eklenecek.</Text> : null}
+              {pr ? (
+                <View style={{ marginTop: spacing.sm }}>
+                  <View style={[st.bar, { backgroundColor: colors.border }]}>
+                    <View style={[st.barFill, { backgroundColor: colors.primary, width: `${Math.round((pr.done / pr.total) * 100)}%` }]} />
+                  </View>
+                  <Text style={[st.m, { color: colors.primary, fontWeight: '800' }]}>
+                    {pr.done}/{pr.total} tamam · kaldığın yerden devam edebilirsin, yaptıkların öğretmenine görünür
+                  </Text>
+                </View>
+              ) : null}
               <View style={st.row}>
-                <SmallButton title={hw.type === 'task' ? 'Aç' : hw.sessionIds ? 'Devam et / baştan' : 'Başla'} filled onPress={() => start(hw)} style={{ flex: 1 }} />
+                <SmallButton title={hw.type === 'task' ? 'Aç' : pr ? `Devam et (${pr.done}/${pr.total})` : 'Başla'} filled onPress={() => start(hw)} style={{ flex: 1 }} />
                 {canRemove(hw) ? <SmallButton title="Sil" color={colors.textMuted} onPress={() => remove(hw)} /> : null}
               </View>
             </Card>
@@ -149,4 +156,6 @@ const st = StyleSheet.create({
   m: { fontSize: font.small, marginTop: 3 },
   row: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  bar: { height: 8, borderRadius: 4, overflow: 'hidden' },
+  barFill: { height: 8, borderRadius: 4 },
 });

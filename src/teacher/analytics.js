@@ -50,11 +50,12 @@ export function studentTotals(student) {
     f += a.f || 0;
   });
   const points = (student.points || []).reduce((s, x) => s + x.d, 0);
-  // Son çalışma: cümle cevabı ya da ödev teslimi (görev derslerinde yalnız teslim olur).
+  // Son çalışma: cümle cevabı, ödev teslimi ya da yarım bırakılan ödevdeki son cevap.
   const last = Math.max(
     0,
     ...Object.values(student.attempts || {}).map((a) => a.last || 0),
-    ...(student.submissions || []).map((x) => x.at || 0)
+    ...(student.submissions || []).map((x) => x.at || 0),
+    ...Object.values(student.progress || {}).map((p) => (p && p.at) || 0)
   );
   return { p, f, t: p + f, acc: p + f ? p / (p + f) : null, points, last };
 }
@@ -173,11 +174,23 @@ export function weakSuggestion(cls, n = 10) {
   return { patterns: pats, ids };
 }
 
+// Ödev durumu: bitti / yarım (en az bir soru çalışılmış) / başlamadı. missing = bitirmeyenler (yarım + başlamadı).
 export function homeworkStatus(cls, hw) {
   const students = Object.values(cls.students || {});
   const expected = hw.to ? students.filter((s) => s.id === hw.to) : students;
-  const done = expected.filter((s) => (s.submissions || []).some((x) => x.h === hw.id));
-  return { expected: expected.length, done: done.length, missing: expected.filter((s) => !done.includes(s)) };
+  // Eski sürümden testi çözmeden "Tamamladım" diyen (sonuç boş) bitmiş sayılmaz, ayrıca gösterilir.
+  const done = expected.filter((s) => (s.submissions || []).some((x) => x.h === hw.id && !x.eski));
+  const missing = expected.filter((s) => !done.includes(s));
+  const stale = missing.filter((s) => (s.submissions || []).some((x) => x.h === hw.id && x.eski));
+  const partial = missing.filter((s) => !stale.includes(s) && progressOf(s, hw) != null);
+  const notStarted = missing.filter((s) => !partial.includes(s) && !stale.includes(s));
+  return { expected: expected.length, done: done.length, missing, partial, notStarted, stale };
+}
+
+// Öğrencinin bu ödevdeki yarım ilerlemesi: { done, total, c, at } ya da null.
+export function progressOf(student, hw) {
+  const p = student && student.progress && student.progress[hw.id];
+  return p && p.done > 0 ? p : null;
 }
 
 // Dikkat şeridi: hatırlatmalar, teslim edilmeyen ödevler, uzun süredir çalışmayanlar.
@@ -195,7 +208,8 @@ export function attentionItems(classes, today = dayKey()) {
       if (hw.due && hw.due < today && daysBetween(hw.due, today) <= 7) {
         const s = homeworkStatus(cls, hw);
         if (s.missing.length > 0) {
-          items.push({ kind: 'late', cls, hw, label: `📭 ${cls.name} · "${hw.title}" — ${s.missing.length}/${s.expected} öğrenci teslim etmedi` });
+          const yarim = s.partial.length ? ` (${s.partial.length} yarım)` : '';
+          items.push({ kind: 'late', cls, hw, label: `📭 ${cls.name} · "${hw.title}" — ${s.missing.length}/${s.expected} öğrenci bitirmedi${yarim}` });
         }
       }
     });
@@ -211,20 +225,30 @@ export function attentionItems(classes, today = dayKey()) {
   return items;
 }
 
-// Performans kategorileri (öğrenci paneli). Eski kayıtlar aşağıdaki haritayla yeni kategoriye taşınır.
-export const POINT_TAGS = ['Katılım', 'Ödev', 'Hazırlıklı', 'Sosyal ve Saygı'];
-const ESKI_ETIKET = {
-  'Doğru cevap': 'Katılım',
-  'Yardımlaşma': 'Sosyal ve Saygı',
-  'Hazırlıksız': 'Hazırlıklı',
-  'Ödev yok': 'Ödev',
-  'Dikkat': 'Sosyal ve Saygı',
-};
-export function pointTag(tag) {
+// Ders içi puan (⭐): sabit, az kategori. Artılar öğrencinin yıldızına eklenir ve öğrenci görür;
+// eksiler yalnız öğretmende kalır (öğrenciye ve sıralamaya yansımaz). Ödevle ilgili puan elle verilmez,
+// ödev durumundan (bitti / yarım / başlamadı) otomatik gelir.
+export const POINT_PLUS = [
+  { tag: 'Katılım', e: '✋' },
+  { tag: 'Hazırlıklı', e: '🎒' },
+  { tag: 'Yardımlaşma', e: '🤝' },
+];
+export const POINT_MINUS = [
+  { tag: 'Hazırlıksız', e: '📕' },
+  { tag: 'Kurala uymama', e: '⚠️' },
+];
+export const POINT_TAGS = [...POINT_PLUS, ...POINT_MINUS].map((x) => x.tag);
+export const POINT_EMOJI = Object.fromEntries([...POINT_PLUS, ...POINT_MINUS].map((x) => [x.tag, x.e]));
+// Eski etiketler (önceki sürümün 4 kategorisi ve daha eskileri) işaretine göre yeni kategoriye düşer.
+const ESKI_ARTI = { 'Doğru cevap': 'Katılım', 'Ödev': 'Hazırlıklı', 'Sosyal ve Saygı': 'Yardımlaşma', 'Dikkat': 'Katılım' };
+const ESKI_EKSI = { 'Katılım': 'Kurala uymama', 'Hazırlıklı': 'Hazırlıksız', 'Ödev': 'Hazırlıksız', 'Ödev yok': 'Hazırlıksız', 'Sosyal ve Saygı': 'Kurala uymama', 'Dikkat': 'Kurala uymama', 'Yardımlaşma': 'Kurala uymama' };
+export function pointTag(tag, d = 1) {
   const t = String(tag || '').trim();
-  if (POINT_TAGS.includes(t)) return t;
-  if (ESKI_ETIKET[t]) return ESKI_ETIKET[t];
-  return 'Katılım'; // tanınmayan eski etiketler katılıma sayılır
+  const arti = POINT_PLUS.some((x) => x.tag === t);
+  const eksi = POINT_MINUS.some((x) => x.tag === t);
+  if (d >= 0 ? arti : eksi) return t;
+  if (d >= 0) return ESKI_ARTI[t] || 'Katılım';
+  return ESKI_EKSI[t] || 'Kurala uymama';
 }
 
 // Bir günün puan dökümü: { toplam, etiketler: { 'Katılım': 3, ... } }
@@ -235,7 +259,7 @@ export function pointsOnDay(student, zaman) {
   let toplam = 0;
   (student.points || []).forEach((p) => {
     if (!p || !p.at || new Date(p.at).toDateString() !== gun) return;
-    const k = pointTag(p.tag);
+    const k = pointTag(p.tag, p.d);
     etiketler[k] = (etiketler[k] || 0) + p.d;
     toplam += p.d;
   });
@@ -248,10 +272,25 @@ export function pointsByTag(student) {
   POINT_TAGS.forEach((t) => (out[t] = 0));
   (student.points || []).forEach((p) => {
     if (!p || !p.at) return;
-    const k = pointTag(p.tag);
+    const k = pointTag(p.tag, p.d);
     out[k] = (out[k] || 0) + p.d;
   });
   return out;
+}
+
+// Bir haftanın (pazartesi başlar) artı/eksi toplamı: { arti, eksi }
+export function pointsThisWeek(student, bugun = new Date()) {
+  const d = new Date(bugun);
+  const fark = (d.getDay() + 6) % 7; // pazartesi = 0
+  const bas = new Date(d.getFullYear(), d.getMonth(), d.getDate() - fark).getTime();
+  let arti = 0;
+  let eksi = 0;
+  (student.points || []).forEach((p) => {
+    if (!p || !p.at || p.at < bas) return;
+    if (p.d > 0) arti += p.d;
+    else eksi += p.d;
+  });
+  return { arti, eksi };
 }
 
 // Yıl içinde gelişim: eylülden hazirana aylık net puan ve kümülatif toplam.

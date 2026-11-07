@@ -4,7 +4,7 @@ import { View, Text, ScrollView, Platform, Alert } from 'react-native';
 import { spacing, font } from '../../theme';
 import { useTheme } from '../../context/ThemeContext';
 import { useTeacher } from '../../teacher/TeacherContext';
-import { homeworkStatus } from '../../teacher/analytics';
+import { homeworkStatus, progressOf } from '../../teacher/analytics';
 import { hwSummary } from '../../utils/homework';
 import { Header, Card, SmallButton, SectionTitle, formatDate, confirmAction, HW_DELETE_MSG } from '../../teacher/ui';
 
@@ -62,11 +62,27 @@ export default function HomeworkShareScreen({ route, navigation }) {
           return (
             <View key={hw.id}>
               <SectionTitle>{hw.title.toUpperCase()}</SectionTitle>
-              <Text style={{ color: colors.textMuted, fontSize: font.small }}>{hwSummary(hw)} · son gün {formatDate(hw.due)}</Text>
-              <Text style={{ color: colors.text, marginTop: 6, fontWeight: '800' }}>Teslim: {s.done}/{s.expected}</Text>
-              {s.missing.length ? (
+              <Text style={{ color: colors.textMuted, fontSize: font.small }}>{hw.type === 'task' ? 'Görev' : hw.type === 'quiz' ? `Test · ${(hw.qs || []).length} soru` : hwSummary(hw)} · son gün {formatDate(hw.due)}</Text>
+              <Text style={{ color: colors.text, marginTop: 6, fontWeight: '800' }}>Bitiren: {s.done}/{s.expected}</Text>
+              {s.partial.length ? (
+                <Text style={{ color: colors.text, fontSize: font.small, marginTop: 4 }}>
+                  ◐ Yarım bırakan:{' '}
+                  {s.partial
+                    .map((m) => {
+                      const p = progressOf(m, hw);
+                      return `${m.no}${m.nk ? ' ' + m.nk : ''} (${p.done}/${p.total}${p.total ? `, ${p.c} doğru` : ''})`;
+                    })
+                    .join(', ')}
+                </Text>
+              ) : null}
+              {s.stale && s.stale.length ? (
+                <Text style={{ color: colors.danger, fontSize: font.small, marginTop: 4 }}>
+                  ⚠️ Eski sürümde, testi çözmeden "Tamamladım" dedi (uygulamasını güncellemeli): {s.stale.map((m) => `${m.no}${m.nk ? ' ' + m.nk : ''}`).join(', ')}
+                </Text>
+              ) : null}
+              {s.notStarted.length ? (
                 <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 4 }}>
-                  Bekleyen: {s.missing.map((m) => `${m.no}${m.nk ? ' ' + m.nk : ''}`).join(', ')}
+                  ○ Başlamadı: {s.notStarted.map((m) => `${m.no}${m.nk ? ' ' + m.nk : ''}`).join(', ')}
                 </Text>
               ) : null}
             </View>

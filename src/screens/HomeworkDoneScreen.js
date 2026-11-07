@@ -22,6 +22,9 @@ export default function HomeworkDoneScreen({ route, navigation }) {
   const entries = Object.entries(hw.result.res);
   const c = entries.filter(([, v]) => v === 1).length;
   const wrong = entries.filter(([, v]) => v !== 1).map(([id]) => SENTENCE_BY_ID[id]).filter(Boolean);
+  // Test ödevinde yanlışlar sorunun kendisinden (doğru cevabıyla).
+  const quizWrong = hw.type === 'quiz' ? (hw.qs || []).filter((q) => hw.result.res[q.id] === 0) : [];
+  const yildiz = entries.length + c + 5;
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Header title="Ödev bitti 🎉" subtitle={hw.title} onBack={() => goTo(navigation, 'StudentHomework')} />
@@ -29,6 +32,7 @@ export default function HomeworkDoneScreen({ route, navigation }) {
         <View style={{ flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md }}>
           <Stat value={`${c}/${entries.length}`} label="doğru" color={colors.success} />
           <Stat value={hw.result.dur != null ? `${hw.result.dur} dk` : '—'} label="süre" />
+          <Stat value={`+${yildiz}`} label="⭐ kazandın" color={colors.warning} />
         </View>
         {hw.cloud ? (
           <Card style={{ alignItems: 'center', paddingVertical: spacing.lg }}>
@@ -46,6 +50,16 @@ export default function HomeworkDoneScreen({ route, navigation }) {
           </Text>
         </Card>
         )}
+        {quizWrong.length ? (
+          <Card>
+            <Text style={[st.h, { color: colors.text }]}>Tekrar etmen gerekenler</Text>
+            {quizWrong.map((q) => (
+              <Text key={q.id} style={[st.p, { color: colors.text }]}>
+                • {q.q.split('\n')[0]} — <Text style={{ color: colors.success, fontWeight: '800' }}>{q.opts[q.a]}</Text>
+              </Text>
+            ))}
+          </Card>
+        ) : null}
         {wrong.length ? (
           <Card>
             <Text style={[st.h, { color: colors.text }]}>Tekrar etmen gerekenler</Text>

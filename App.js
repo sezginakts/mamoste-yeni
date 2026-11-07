@@ -66,6 +66,9 @@ import TeacherProfileScreen from './src/screens/teacher/TeacherProfileScreen';
 import BranchSelectScreen from './src/screens/BranchSelectScreen';
 import TaskScreen from './src/screens/TaskScreen';
 import TaskCreateScreen from './src/screens/teacher/TaskCreateScreen';
+import ClassPointsScreen from './src/screens/teacher/ClassPointsScreen';
+import QuizCreateScreen from './src/screens/teacher/QuizCreateScreen';
+import QuizScreen from './src/screens/QuizScreen';
 import { onHomeworkNotification } from './src/utils/push';
 import { takvimiYenile } from './src/teacher/takvimYukle';
 import TakvimScreen from './src/screens/teacher/TakvimScreen';
@@ -215,6 +218,8 @@ function RootNavigator() {
             <Stack.Screen name="Notes" component={NotesScreen} />
             <Stack.Screen name="HomeworkCreate" component={HomeworkCreateScreen} />
             <Stack.Screen name="TaskCreate" component={TaskCreateScreen} />
+            <Stack.Screen name="ClassPoints" component={ClassPointsScreen} />
+            <Stack.Screen name="QuizCreate" component={QuizCreateScreen} />
             <Stack.Screen name="HomeworkShare" component={HomeworkShareScreen} />
             <Stack.Screen name="TeacherBackup" component={TeacherBackupScreen} />
             <Stack.Screen name="Board" component={BoardScreen} />
@@ -230,6 +235,7 @@ function RootNavigator() {
             <Stack.Screen name="StudentHomework" component={StudentHomeworkScreen} />
             <Stack.Screen name="StudentJoin" component={StudentJoinScreen} />
             <Stack.Screen name="Task" component={TaskScreen} />
+            <Stack.Screen name="Quiz" component={QuizScreen} options={{ gestureEnabled: false }} />
             <Stack.Screen name="HomeworkDone" component={HomeworkDoneScreen} options={{ gestureEnabled: false }} />
           </>
         )}

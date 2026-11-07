@@ -2,6 +2,8 @@
 // Cihazdaki veri asıl kaynaktır; burada sınıf/öğrenci/ödev sunucuya yazılır, öğrenci katılımları ve sonuçlar çekilir.
 // GİZLİLİK: öğrencinin cihazdaki adı (nk) sunucuya GÖNDERİLMEZ; yalnızca okul numarası gider.
 import { supabase } from '../lib/supabase';
+import { pointTag } from './analytics';
+import { dayKey } from '../utils/helpers';
 
 const must = ({ data, error }) => {
   if (error) throw new Error(error.message);
@@ -29,8 +31,31 @@ export async function syncClass(cls, userId, branch = 'ingilizce') {
     .filter((s) => !s.rid && validNo(s.no))
     .map((s) => ({ class_id: sid, number: String(s.no) }));
   if (nums.length) must(await supabase.from('students').upsert(nums, { onConflict: 'class_id,number', ignoreDuplicates: true }));
-  const students = must(await supabase.from('students').select('id, number, nickname, joined_at').eq('class_id', sid));
+  const students = must(await supabase.from('students').select('id, number, nickname, avatar, joined_at').eq('class_id', sid));
   const byNo = Object.fromEntries(students.map((s) => [s.number, s.id]));
+
+  // Sıralama ayarı ve eski puanların ilk yüklemesi (yeni sunucu tablosu yoksa ikisi de sessizce geçilir).
+  const lb = await supabase.from('classes').select('leaderboard').eq('id', sid).maybeSingle();
+  const leaderboard = !lb.error && lb.data ? lb.data.leaderboard : null;
+  let pointsUp = !!cls.pointsUp;
+  if (!pointsUp && leaderboard != null) {
+    const rows = {};
+    Object.values(cls.students).forEach((s) => {
+      const rid = byNo[String(s.no)];
+      if (!rid) return;
+      (s.points || []).forEach((p) => {
+        if (!p || !p.at || !p.d) return;
+        const tag = pointTag(p.tag, p.d);
+        const day = dayKey(new Date(p.at));
+        const k = `${rid}|${day}|${tag}`;
+        rows[k] = rows[k] || { class_id: sid, student_id: rid, day, tag, delta: 0 };
+        rows[k].delta += p.d;
+      });
+    });
+    const list = Object.values(rows).filter((r) => r.delta).map((r) => ({ ...r, delta: Math.max(-50, Math.min(50, r.delta)) }));
+    const up = list.length ? await supabase.from('class_points').upsert(list, { onConflict: 'student_id,day,tag' }) : { error: null };
+    pointsUp = !up.error;
+  }
 
   // Henüz gönderilmemiş ödevler.
   const hwSids = {};
@@ -45,10 +70,13 @@ export async function syncClass(cls, userId, branch = 'ingilizce') {
           class_id: sid,
           title: String(hw.title || 'Ödev').slice(0, 80),
           // Görev ödevi: açıklama + öğretmenin foto/videoları; cümle ödevi: payload.
-          kind: hw.type === 'task' ? 'task' : 'sentences',
-          body: hw.type === 'task' ? String(hw.body || '').slice(0, 4000) : null,
+          // Test ödevi sunucuda GÖREV türüyle durur, sorular payload'da (qs): yeni öğrenci uygulaması qs'yi görüp
+          // test olarak açar; eski sürüm (1.0.x) onu görev olarak gösterir ve açıklamada güncelleme notunu okur.
+          // Böylece sunucudaki ödev türü kısıtına dokunulmaz.
+          kind: hw.type === 'task' || hw.type === 'quiz' ? 'task' : 'sentences',
+          body: hw.type === 'task' ? String(hw.body || '').slice(0, 4000) : hw.type === 'quiz' ? `🧪 ${(hw.qs || []).length} soruluk test ödevi. Çözmek için uygulamayı güncelle (App Store / Google Play).` : null,
           attachments: hw.type === 'task' ? (hw.att || []).map((a) => ({ path: a.path, url: a.url, type: a.type, name: a.name || '' })) : [],
-          payload: hw.type === 'task' ? {} : { kind: hw.kind, p: hw.p, n: hw.n, r: hw.r, ids: hw.ids },
+          payload: hw.type === 'task' ? {} : hw.type === 'quiz' ? { qs: hw.qs, src: hw.src } : { kind: hw.kind, p: hw.p, n: hw.n, r: hw.r, ids: hw.ids },
           due_date: hw.due || null,
           target_student_id: to,
         })
@@ -70,7 +98,17 @@ export async function syncClass(cls, userId, branch = 'ingilizce') {
     if (cls.subsSince) q = q.gt('submitted_at', cls.subsSince);
     subs = must(await q);
   }
-  return { rid: sid, cc, code: join.invite_code || null, branch: join.branch || null, students, hwSids, subs, syncedName: cls.name };
+  // Yarım kalan ödevlerin ilerlemesi: yalnız son eşitlemeden beri değişenler (cls.progSince = görülen en yeni
+  // updated_at; aynı an kaçmasın diye gte — aynı satır tekrar gelirse üzerine yazılır). Sunucuda tablo yoksa
+  // (migration uygulanmamış) boş geçilir.
+  let progress = [];
+  if (allHw.length) {
+    let pq = supabase.from('homework_progress').select('homework_id, student_id, results, done, total, updated_at').in('homework_id', allHw);
+    if (cls.progSince) pq = pq.gte('updated_at', cls.progSince);
+    const pr = await pq;
+    if (!pr.error) progress = pr.data || [];
+  }
+  return { rid: sid, cc, code: join.invite_code || null, branch: join.branch || null, students, hwSids, subs, progress, leaderboard, pointsUp, syncedName: cls.name };
 }
 
 // syncClass sonucunu cihazdaki sınıf kopyasına uygula (mutate içinde çağrılır).
@@ -79,6 +117,8 @@ export function applySync(c, r, { newId, emptyStudent }) {
   c.cc = r.cc;
   c.code = r.code;
   if (r.branch) c.branch = r.branch;
+  if (r.leaderboard != null) c.leaderboard = r.leaderboard;
+  if (r.pointsUp) c.pointsUp = true;
   c.syncedName = r.syncedName;
   const localByNo = {};
   Object.values(c.students).forEach((s) => (localByNo[String(s.no)] = s));
@@ -92,6 +132,7 @@ export function applySync(c, r, { newId, emptyStudent }) {
     s.rid = ss.id;
     s.joined = !!ss.joined_at;
     if (ss.nickname) s.nick = ss.nickname; // öğrencinin kendi yazdığı takma ad (ayrı alan; öğretmenin yazdığı adı ezmez)
+    s.avatar = ss.avatar || null; // öğrencinin seçtiği avatar (ders içi puan karolarında)
   });
   (c.homeworks || []).forEach((h) => {
     if (r.hwSids[h.id]) h.rid = r.hwSids[h.id];
@@ -106,13 +147,16 @@ export function applySync(c, r, { newId, emptyStudent }) {
     if (!s || !h || (s.submissions || []).some((x) => x.sub === sub.id)) return;
     const at = new Date(sub.submitted_at).getTime();
     const entries = Object.entries(sub.results || {});
-    entries.forEach(([id, v]) => {
-      const a = s.attempts[id] || { p: 0, f: 0, last: 0 };
-      if (v === 1) a.p += 1;
-      else a.f += 1;
-      a.last = Math.max(a.last, at);
-      s.attempts[id] = a;
-    });
+    // Cümle denemeleri (kalıp istatistiği) yalnız cümle ödevinden; test soruları ayrı sayılır (submission c/t).
+    if (h.type !== 'quiz') {
+      entries.forEach(([id, v]) => {
+        const a = s.attempts[id] || { p: 0, f: 0, last: 0 };
+        if (v === 1) a.p += 1;
+        else a.f += 1;
+        a.last = Math.max(a.last, at);
+        s.attempts[id] = a;
+      });
+    }
     s.submissions.unshift({
       sub: sub.id,
       h: h.id,
@@ -122,8 +166,24 @@ export function applySync(c, r, { newId, emptyStudent }) {
       dur: sub.duration_s != null ? Math.max(1, Math.round(sub.duration_s / 60)) : null,
       title: h.title,
       ...(h.type === 'task' ? { task: true, note: sub.note || '' } : {}),
+      // Eski öğrenci sürümü testi görev sanıp "Tamamladım" derse sonuç boş gelir: çözülmemiş sayılır.
+      ...(h.type === 'quiz' ? { quiz: true, ...(entries.length ? {} : { eski: true, note: sub.note || '' }) } : {}),
     });
     if (!c.subsSince || sub.submitted_at > c.subsSince) c.subsSince = sub.submitted_at;
+  });
+  // Kısmi ilerleme: öğrenci başına { [ödev yerel id]: { done, total, c (doğru), at } } — yalnız değişenler gelir.
+  (r.progress || []).forEach((p) => {
+    if (!c.progSince || p.updated_at > c.progSince) c.progSince = p.updated_at;
+    const s = stBySid[p.student_id];
+    const h = hwBySid[p.homework_id];
+    if (!s || !h) return;
+    s.progress = s.progress || {};
+    s.progress[h.id] = {
+      done: p.done,
+      total: p.total,
+      c: Object.values(p.results || {}).filter((v) => v === 1).length,
+      at: new Date(p.updated_at).getTime(),
+    };
   });
 }
 
@@ -132,6 +192,19 @@ export const cloudDeleteClass = (rid) => supabase.from('classes').delete().eq('i
 export const cloudDeleteHomework = (rid) => supabase.from('homeworks').delete().eq('id', rid);
 export const cloudUpdateStudentNo = (rid, no) => supabase.from('students').update({ number: String(no) }).eq('id', rid);
 export const cloudDeleteStudent = (rid) => supabase.from('students').delete().eq('id', rid);
+// Ders içi puan: gün + etiket başına net toplam (0 → satır silinir). Sunucuda tablo yoksa hata döner, çağıran yutar.
+export const cloudSetPoint = async (classRid, studentRid, day, tag, delta) => {
+  const tg = String(tag || 'Katılım').slice(0, 30);
+  if (!delta) return must(await supabase.from('class_points').delete().eq('student_id', studentRid).eq('day', day).eq('tag', tg));
+  const d = Math.max(-50, Math.min(50, delta));
+  return must(
+    await supabase
+      .from('class_points')
+      .upsert({ class_id: classRid, student_id: studentRid, day, tag: tg, delta: d, updated_at: new Date().toISOString() }, { onConflict: 'student_id,day,tag' })
+  );
+};
+// Haftalık sınıf sıralaması öğrencilere açık / kapalı.
+export const cloudSetLeaderboard = async (classRid, on) => must(await supabase.from('classes').update({ leaderboard: on }).eq('id', classRid));
 // Görev sonucuna geri bildirim + puan (0–100, boş bırakılabilir).
 export const cloudFeedback = async (subRid, text, score) =>
   must(await supabase.from('submissions').update({ feedback: text || null, score: score ?? null, feedback_at: new Date().toISOString() }).eq('id', subRid));

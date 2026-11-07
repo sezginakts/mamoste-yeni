@@ -19,9 +19,10 @@ import { speak } from '../utils/tts';
 //        b) İngilizcesi seslenir → Türkçesini YAZ
 //      İki yönü de doğru yazınca cümle "geçti" (tik aşaması atlar).
 export default function StudyScreen({ route, navigation }) {
-  const { sentences, title, homeworkId } = route.params;
+  // Ödevde offset: önceki oturumlarda cevaplanmış soru sayısı (yarım kalan ödev kaldığı yerden sürer); hwTotal: ödevin tamamı.
+  const { sentences, title, homeworkId, offset = 0, hwTotal } = route.params;
   const insets = useSafeAreaInsets();
-  const { state, gradeSentence, completeSession, cardFor, completeHomework } = useProgress();
+  const { state, gradeSentence, completeSession, cardFor, completeHomework, saveHomeworkProgress } = useProgress();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const autoSpeak = state.settings.autoSpeak;
@@ -60,6 +61,8 @@ export default function StudyScreen({ route, navigation }) {
     const grade = passed ? 'know' : 'forgot';
     const newResults = [...results, { id: current.id, en: current.en, tr: current.tr, grade }];
     setResults(newResults);
+    // Her cümleden sonra ilerleme kaydı: öğrenci yarıda çıksa da emeği öğretmene görünür.
+    if (homeworkId && index < sentences.length - 1) saveHomeworkProgress(homeworkId, { [current.id]: passed ? 1 : 0 }, hwTotal || offset + sentences.length);
     if (index < sentences.length - 1) {
       setIndex((i) => i + 1);
     } else {
@@ -73,7 +76,10 @@ export default function StudyScreen({ route, navigation }) {
     }
   };
 
-  const headerRatio = (index + 1) / total;
+  // Testte sayaç ödevin tamamına göre (kaldığı yerden devam ederken 8/12 gibi).
+  const shownOffset = phase === 'test' ? offset : 0;
+  const shownTotal = phase === 'test' ? offset + total : total;
+  const headerRatio = (shownOffset + index + 1) / shownTotal;
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top + spacing.sm, paddingBottom: insets.bottom + spacing.lg }]}>
@@ -84,7 +90,7 @@ export default function StudyScreen({ route, navigation }) {
         <View style={{ flex: 1, marginHorizontal: spacing.md }}>
           <ProgressBar ratio={headerRatio} color={phase === 'intro' ? colors.accent : colors.primary} />
         </View>
-        <Text style={styles.counter}>{index + 1}/{total}</Text>
+        <Text style={styles.counter}>{shownOffset + index + 1}/{shownTotal}</Text>
       </View>
 
       {phase === 'intro' ? (

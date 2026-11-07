@@ -413,6 +413,20 @@ export default function TeacherHomeScreen({ navigation }) {
                     </Text>
                   </Pressable>
                 ) : null}
+                {(() => {
+                  // Bugünkü dersin sınıfı uygulamada varsa: derste tek dokunuşla ders içi puan.
+                  const sinif = focusDay === today ? t.classes.find((x) => String(x.name).trim() === String(focus.label || '').trim()) : null;
+                  if (!sinif) return null;
+                  return (
+                    <Pressable
+                      onPress={() => navigation.navigate('ClassPoints', { classId: sinif.id })}
+                      style={({ pressed }) => [st.puanBtn, { backgroundColor: c, opacity: pressed ? 0.85 : 1 }]}
+                      accessibilityLabel={`${sinif.name} ders içi puan`}
+                    >
+                      <Text style={{ color: inkOn(c), fontWeight: '900', fontSize: font.small }}>⭐ Ders içi puan · {sinif.name}</Text>
+                    </Pressable>
+                  );
+                })()}
               </Pressable>
             );
           })()
@@ -726,6 +740,7 @@ const st = StyleSheet.create({
   gradeChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: spacing.sm },
   gradeChip: { borderWidth: 1.5, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 5 },
   timesHint: { borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 6, marginTop: spacing.sm },
+  puanBtn: { borderRadius: radius.pill, paddingVertical: 9, alignItems: 'center', marginTop: spacing.sm },
 
   sticky: { marginTop: spacing.lg, backgroundColor: '#C7EFEA', borderRadius: 4, padding: spacing.md, paddingTop: spacing.lg, transform: [{ rotate: '-0.8deg' }], shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 3 },
   tape: { position: 'absolute', top: -7, alignSelf: 'center', width: 64, height: 16, backgroundColor: 'rgba(255,255,255,0.6)', borderRadius: 2 },

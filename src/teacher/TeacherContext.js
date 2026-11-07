@@ -17,7 +17,8 @@ import { scheduleReminder, cancelReminder } from '../utils/notify';
 import { AppState } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { useRole } from '../context/RoleContext';
-import { syncClass, applySync, cloudDeleteClass, cloudDeleteHomework, cloudDeleteStudent, cloudUpdateStudentNo, cloudDeviceLink, cloudFeedback, cloudNewCode, cloudNewCodesAll } from './cloud';
+import { syncClass, applySync, cloudDeleteClass, cloudDeleteHomework, cloudDeleteStudent, cloudUpdateStudentNo, cloudDeviceLink, cloudFeedback, cloudNewCode, cloudNewCodesAll, cloudSetPoint, cloudSetLeaderboard } from './cloud';
+import { dayKey } from '../utils/helpers';
 
 const emptyStudent = (id, no, nk) => ({ id, no: String(no), nk: nk || '', createdAt: Date.now(), attempts: {}, submissions: [], points: [], notes: [] });
 
@@ -297,27 +298,48 @@ export function TeacherProvider({ children }) {
     });
   };
 
-  // ---- Artı / eksi ----
-  // Aynı gün + aynı etiket için TEK kayıt tutulur, puan orada birikir: +1 +1 → +2.
-  // at: puanın yazılacağı gün (varsayılan şimdi) — "yarın / 1 hafta sonra" için tarih verilebilir.
-  const addPoint = (classId, sid, d, tag, at) => {
-    const zaman = at || Date.now();
+  // ---- Ders içi puan (artı / eksi) ----
+  // Puan derste verilir: hep BUGÜNE yazılır (ileri tarihli puan yok). Aynı gün + aynı etiket TEK kayıtta birikir
+  // (+1 +1 → +2). per: dersin saati (programdan; isteğe bağlı). Giriş yapılmışsa sunucuya da yazılır (class_points);
+  // sunucuda tablo yoksa sessizce geçer, cihazdaki kayıt asıldır.
+  const pointSync = (cls, s, at, tag, total) => {
+    if (!userId || !cls || !cls.rid || !s || !s.rid) return;
+    cloudSetPoint(cls.rid, s.rid, dayKey(new Date(at)), tag, total).catch(() => {});
+  };
+  const addPoint = (classId, sid, d, tag, _at, per) => {
+    const zaman = Date.now();
     const gun = new Date(zaman).toDateString();
     const etiket = tag || null;
+    const cls = classesRef.current[classId];
+    const s0 = cls && cls.students[sid];
+    const once = s0 && (s0.points || []).find((p) => (p.tag || null) === etiket && new Date(p.at).toDateString() === gun);
+    pointSync(cls, s0, zaman, etiket, (once ? once.d : 0) + d);
     mutateStudent(classId, sid, (s) => {
       s.points = s.points || [];
       const ayni = s.points.find((p) => (p.tag || null) === etiket && new Date(p.at).toDateString() === gun);
       if (ayni) {
         ayni.d += d;
         ayni.at = zaman; // son işlem zamanı
+        if (per) ayni.per = per;
         if (ayni.d === 0) s.points = s.points.filter((p) => p.id !== ayni.id);
         return;
       }
-      s.points.push({ id: shortId(), d, tag: etiket, at: zaman });
+      s.points.push({ id: shortId(), d, tag: etiket, at: zaman, ...(per ? { per } : {}) });
     });
   };
-  const removePoint = (classId, sid, pid) =>
-    mutateStudent(classId, sid, (s) => (s.points = s.points.filter((p) => p.id !== pid)));
+  const removePoint = (classId, sid, pid) => {
+    const cls = classesRef.current[classId];
+    const s0 = cls && cls.students[sid];
+    const p = s0 && (s0.points || []).find((x) => x.id === pid);
+    if (p) pointSync(cls, s0, p.at, p.tag, 0);
+    mutateStudent(classId, sid, (s) => (s.points = s.points.filter((x) => x.id !== pid)));
+  };
+  // Haftalık sınıf sıralaması öğrencilere açık mı (varsayılan açık). Sunucuya yazılır; yoksa yalnız cihazda.
+  const setLeaderboard = (classId, on) => {
+    const cls = classesRef.current[classId];
+    mutate(classId, (c) => (c.leaderboard = !!on));
+    if (userId && cls && cls.rid) cloudSetLeaderboard(cls.rid, !!on).catch(() => {});
+  };
 
   // ---- Not + hatırlatıcı ----
   const addNote = async (classId, sid, text, remind) => {
@@ -448,6 +470,7 @@ export function TeacherProvider({ children }) {
     removeStudent,
     addPoint,
     removePoint,
+    setLeaderboard,
     addNote,
     toggleNote,
     removeNote,

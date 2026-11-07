@@ -43,6 +43,7 @@ const DEFAULT_STATE = {
   reminder: null, // { time: 'HH:MM', id } günlük çalışma hatırlatıcısı (yerel bildirim)
   homeworks: {}, // id -> { ...ödev, cc, cn, given (verildiği an), receivedAt, sessionIds, result: { res, at, dur } }
   hiddenHw: {}, // öğrencinin bitirip listeden sildiği sunucu ödevleri (yenilemede geri gelmesin)
+  stars: null, // { at, rows: [{ student_id, class_name, branch, week, total, plus: {etiket: n}, leaderboard, board, my_rank, class_size }] }
 };
 
 // Eski sürümde tek sınıf vardı (student.rid); ders listesine çevir.
@@ -229,7 +230,8 @@ export function ProgressProvider({ children }) {
         rows.forEach((r) => {
           if (hidden[r.id]) return;
           const server = {
-            type: r.kind,
+            // Test ödevi sunucuda görev türüyle durur; soruları (qs) varsa test olarak açılır.
+            type: r.payload && Array.isArray(r.payload.qs) && r.payload.qs.length ? 'quiz' : r.kind,
             body: r.body || '',
             att: r.attachments || [],
             branch: r.branch,
@@ -250,9 +252,22 @@ export function ProgressProvider({ children }) {
         return { ...prev, homeworks: hws, hiddenHw };
       });
       await flushResults();
+      flushProgress().catch(() => {});
+      refreshStars().catch(() => {});
     } finally {
       refreshing.current = false;
     }
+  };
+
+  // Yıldızlar (⭐): her dersin haftalık/toplam yıldızı, öğretmenden gelen artılar ve (açıksa) haftalık sınıf sıralaması.
+  // Sunucudan gelir (student_stars); sunucuda yoksa ya da internet yoksa cihazdaki son kopya gösterilir.
+  const refreshStars = async () => {
+    const st = stateRef.current.student;
+    if (!cloudEnabled || !st.token) return;
+    try {
+      const rows = await rpc('student_stars', { p_token: st.token });
+      if (Array.isArray(rows)) setState((prev) => ({ ...prev, stars: { at: Date.now(), rows } }));
+    } catch (e) {}
   };
 
   // Gönderilmemiş sonuçları sunucuya yolla (her ödev kendi ders üyeliğiyle: srid).
@@ -323,19 +338,78 @@ export function ProgressProvider({ children }) {
     return sessionFromIds(ids);
   };
 
-  // results: [{ id, grade: 'know'|'forgot' }]  ->  öğretmene gidecek kod
+  // Kısmi ilerleme: her sorudan sonra çağrılır. res = { soruId: 1|0 } (bu oturumun cevapları); önceki ilerlemeyle
+  // birleştirilir, cihaza yazılır ve sunucuya gider (student_save_progress — sunucuda yoksa sessizce geçer).
+  // Öğrenci yarıda bıraksa da öğretmen ne kadar çalıştığını görür; "Devam et" kaldığı yerden başlar.
+  const saveHomeworkProgress = (id, res, total) => {
+    const hw = stateRef.current.homeworks[id];
+    if (!hw || hw.result) return;
+    const merged = { ...((hw.progress && hw.progress.res) || {}), ...res };
+    const now = Date.now();
+    const prevAt = hw.progress && hw.progress.at;
+    // gap: öğrenci ödeve ara verip (30 dk+) sonra geri döndü — "Yarım bırakmadı" rozeti için.
+    const gap = !!((hw.progress && hw.progress.gap) || (prevAt && now - prevAt > 30 * 60 * 1000));
+    const progress = { res: merged, total: total || (hw.progress && hw.progress.total) || Object.keys(merged).length, at: now, gap, sent: false };
+    // Süre ölçümü ilk cevaptan başlar (test ödevinde startHomework çağrılmaz).
+    const startedAt = hw.startedAt || now;
+    setState((prev) => (prev.homeworks[id] ? { ...prev, homeworks: { ...prev.homeworks, [id]: { ...prev.homeworks[id], progress, startedAt: prev.homeworks[id].startedAt || startedAt } } } : prev));
+    stateRef.current = { ...stateRef.current, homeworks: { ...stateRef.current.homeworks, [id]: { ...hw, progress, startedAt } } };
+    if (hw.cloud) flushProgress().catch(() => {});
+  };
+
+  // Gönderilmemiş ilerlemeleri sunucuya yolla. Sunucuda fonksiyon yoksa (migration uygulanmamış) sessizce vazgeçer.
+  const progressBusy = useRef(false);
+  const flushProgress = async () => {
+    const { student: st, homeworks } = stateRef.current;
+    if (!cloudEnabled || !st.token || progressBusy.current) return;
+    progressBusy.current = true;
+    try {
+      for (const hw of Object.values(homeworks)) {
+        const p = hw.progress;
+        if (!hw.cloud || !p || p.sent) continue;
+        const sid = hw.srid || st.rid;
+        if (!sid) continue;
+        const at = p.at;
+        await rpc('student_save_progress', {
+          p_student_id: sid,
+          p_token: st.token,
+          p_homework_id: hw.id,
+          p_results: p.res,
+          p_done: Object.keys(p.res).length,
+          p_total: p.total || Object.keys(p.res).length,
+        });
+        setState((prev) => {
+          const h = prev.homeworks[hw.id];
+          if (!h || !h.progress || h.progress.at !== at) return prev; // bu arada yeni cevap geldiyse sonraki tur gönderir
+          return { ...prev, homeworks: { ...prev.homeworks, [hw.id]: { ...h, progress: { ...h.progress, sent: true } } } };
+        });
+      }
+    } finally {
+      progressBusy.current = false;
+    }
+  };
+
+  // results: [{ id, grade: 'know'|'forgot' }]  ->  öğretmene gidecek kod. Önceki oturumlardaki (yarım kalan)
+  // cevaplar da sonuca katılır.
   const completeHomework = (id, results) => {
     const hw = state.homeworks[id];
     if (!hw) return null;
-    const res = {};
+    const res = { ...((hw.progress && hw.progress.res) || {}) };
     results.forEach((r) => (res[r.id] = r.grade === 'know' ? 1 : 0));
     const at = Date.now();
+    // Son ilerleme de yazılsın (yıldız hesabı ilerlemeden okur).
+    const progress = { res, total: (hw.progress && hw.progress.total) || Object.keys(res).length, at, sent: !hw.cloud };
     const durS = hw.startedAt ? Math.min(86400, Math.round((at - hw.startedAt) / 1000)) : null;
     const dur = durS != null ? Math.max(1, Math.round(durS / 60)) : null;
-    const result = { res, at, dur, durS, sent: false };
-    setState((prev) => ({ ...prev, homeworks: { ...prev.homeworks, [id]: { ...prev.homeworks[id], result } } }));
-    stateRef.current = { ...stateRef.current, homeworks: { ...stateRef.current.homeworks, [id]: { ...hw, result } } };
-    if (hw.cloud) flushResults().catch(() => {});
+    // Yarım bırakıp sonra dönerek bitirdi mi (rozet).
+    const resumed = !!(hw.progress && (hw.progress.gap || (hw.progress.at && at - hw.progress.at > 30 * 60 * 1000)));
+    const result = { res, at, dur, durS, sent: false, ...(resumed ? { resumed: true } : {}) };
+    setState((prev) => ({ ...prev, homeworks: { ...prev.homeworks, [id]: { ...prev.homeworks[id], progress, result } } }));
+    stateRef.current = { ...stateRef.current, homeworks: { ...stateRef.current.homeworks, [id]: { ...hw, progress, result } } };
+    if (hw.cloud) {
+      flushProgress().catch(() => {});
+      flushResults().catch(() => {});
+    }
     return hw.cloud ? null : resultCode({ ...hw, result });
   };
 
@@ -628,7 +702,9 @@ export function ProgressProvider({ children }) {
     cloudEnabled,
     receiveHomeworks,
     startHomework,
+    saveHomeworkProgress,
     completeHomework,
+    refreshStars,
     resultCode,
     removeStudentHomework,
     resetProgress,

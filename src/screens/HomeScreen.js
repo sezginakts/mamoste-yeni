@@ -1,5 +1,5 @@
 // Öğrenci ana ekranı: "Bugün" kartı (tüm derslerden en yakın ödev + günlük tekrar) + Derslerim + İngilizce Çalış.
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import StatusBarCover from '../components/StatusBarCover';
 import Collapsible from '../components/Collapsible';
@@ -13,6 +13,9 @@ import { formatDate } from '../teacher/ui';
 import { hwSummary } from '../utils/homework';
 import { dayKey } from '../utils/helpers';
 import { branchOf } from '../data/branches';
+import { openHomework, hwProgress } from '../utils/openHomework';
+import { starSummary } from '../utils/stars';
+import { starTier } from '../data/avatars';
 
 export default function HomeScreen({ navigation }) {
   const insets = useSafeAreaInsets();
@@ -42,15 +45,11 @@ export default function HomeScreen({ navigation }) {
   const showEnglish = classes.some((c) => c.branch === 'ingilizce');
   const pendingIn = (branch) => pending.filter((h) => (h.branch || 'ingilizce') === branch).length;
 
-  const startNextHw = () => {
-    if (nextHw.type === 'task') {
-      navigation.navigate('Task', { id: nextHw.id });
-      return;
-    }
-    const sentences = startHomework(nextHw.id);
-    if (!sentences.length) return;
-    navigation.navigate('Study', { sentences, title: nextHw.title, homeworkId: nextHw.id });
-  };
+  const startNextHw = () => openHomework(navigation, nextHw, startHomework);
+  const nextPr = nextHw ? hwProgress(nextHw) : null;
+  // Haftanın yıldızı ve (açıksa) en iyi sıra — profilde ayrıntısı.
+  const yildiz = useMemo(() => starSummary(state), [state.stars, state.homeworks]);
+  const enIyi = yildiz.rows.filter((r) => r.leaderboard && r.my_rank && r.week > 0).sort((a, b) => a.my_rank - b.my_rank)[0];
 
 
   return (
@@ -67,16 +66,19 @@ export default function HomeScreen({ navigation }) {
         </View>
         <View style={styles.topRight}>
           {showEnglish ? (
-            <>
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>🔥 {state.streak}</Text>
-              </View>
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>⭐ {state.xp}</Text>
-              </View>
-            </>
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>🔥 {state.streak}</Text>
+            </View>
           ) : null}
-          <Pressable style={styles.badge} onPress={() => navigation.navigate('Profile')} accessibilityLabel="Profilim" hitSlop={6}>
+          <Pressable style={styles.badge} onPress={() => navigation.navigate('Profile')} accessibilityLabel="Yıldızlarım" hitSlop={6}>
+            <Text style={styles.badgeText}>⭐ {yildiz.total}</Text>
+          </Pressable>
+          <Pressable
+            style={[styles.badge, { borderWidth: 2, borderColor: starTier(yildiz.total).renk }]}
+            onPress={() => navigation.navigate('Profile')}
+            accessibilityLabel="Profilim"
+            hitSlop={6}
+          >
             <Text style={styles.badgeText}>{state.student.avatar || '🙂'}</Text>
           </Pressable>
         </View>
@@ -92,7 +94,13 @@ export default function HomeScreen({ navigation }) {
               {branchOf(nextHw.branch).name}{nextHw.cn ? ` · ${nextHw.cn}` : ''} · {nextHw.type === 'task' ? 'Görev' : hwSummary(nextHw)}
               {nextHw.due ? ` · son gün ${formatDate(nextHw.due)}${nextHw.due < today ? ' (geçti)' : ''}` : ''}
             </Text>
-            <Button title={nextHw.type === 'task' ? 'Ödevi Aç' : nextHw.sessionIds ? 'Ödeve Devam Et' : 'Ödeve Başla'} onPress={startNextHw} />
+            {nextPr ? (
+              <View style={{ marginBottom: spacing.sm }}>
+                <ProgressBar ratio={nextPr.done / nextPr.total} height={8} />
+                <Text style={[styles.todaySub, { marginTop: 4, marginBottom: 0 }]}>{nextPr.done}/{nextPr.total} tamam · kaldığın yerden devam</Text>
+              </View>
+            ) : null}
+            <Button title={nextHw.type === 'task' ? 'Ödevi Aç' : nextPr ? `Ödeve Devam Et (${nextPr.done}/${nextPr.total})` : 'Ödeve Başla'} onPress={startNextHw} />
             {pending.length > 1 ? (
               <Pressable onPress={() => navigation.navigate('StudentHomework')}>
                 <Text style={styles.link}>+{pending.length - 1} ödev daha bekliyor ›</Text>
@@ -139,6 +147,20 @@ export default function HomeScreen({ navigation }) {
           <Text style={styles.todayTitle}>🎉 Bekleyen ödevin yok</Text>
         ) : null}
       </View>
+
+      {/* Bu hafta: yıldız ve sınıf sıralaması (profilde ayrıntısı) */}
+      {classes.length ? (
+        <Pressable onPress={() => navigation.navigate('Profile')} style={({ pressed }) => [styles.starCard, { borderColor: starTier(yildiz.total).renk, opacity: pressed ? 0.9 : 1 }]}>
+          <Text style={{ fontSize: 30 }}>{enIyi && enIyi.my_rank <= 3 ? ['🥇', '🥈', '🥉'][enIyi.my_rank - 1] : '⭐'}</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.starTitle}>Bu hafta {yildiz.week} yıldız</Text>
+            <Text style={styles.starSub}>
+              {enIyi ? `${enIyi.class_name} sınıfında ${enIyi.my_rank}. sıradasın` : 'Çalıştıkça yıldız kazanırsın; yarım bıraksan da sayılır'}
+            </Text>
+          </View>
+          <Text style={styles.starSub}>›</Text>
+        </Pressable>
+      ) : null}
 
       {/* DERSLERİM: her öğretmenin dersi; dokununca o dersin ödevleri */}
       <Collapsible title="DERSLERİM" style={{ marginTop: spacing.xl }}>
@@ -228,6 +250,9 @@ const makeStyles = (colors, shadow) => StyleSheet.create({
   todayLabel: { color: colors.primary, fontSize: font.tiny, fontWeight: '900', letterSpacing: 1 },
   todayTitle: { color: colors.text, fontSize: font.h3, fontWeight: '800' },
   todaySub: { color: colors.textMuted, fontSize: font.small, marginTop: -spacing.sm },
+  starCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, borderWidth: 2, marginTop: spacing.lg, ...shadow },
+  starTitle: { color: colors.text, fontWeight: '900', fontSize: font.body },
+  starSub: { color: colors.textMuted, fontSize: font.small, marginTop: 2 },
   link: { color: colors.accent, fontWeight: '700', fontSize: font.small },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
   dailyHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

@@ -90,7 +90,12 @@ export default function TeacherClassScreen({ route, navigation }) {
         title={cls.name}
         subtitle={`${all.length} öğrenci`}
         onBack={() => navigation.goBack()}
-        right={<SmallButton title="🖥️ Tahta" onPress={() => navigation.navigate('Board')} />}
+        right={
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            <SmallButton title="⭐ Puan" filled onPress={() => navigation.navigate('ClassPoints', { classId })} />
+            <SmallButton title="🖥️ Tahta" onPress={() => navigation.navigate('Board')} />
+          </View>
+        }
       />
       <View style={[st.tabs, { borderColor: colors.border }]}>
         {[['students', 'Öğrenciler'], ['homework', 'Ödevler']].map(([k, l]) => (
@@ -258,12 +263,11 @@ export default function TeacherClassScreen({ route, navigation }) {
               {drills ? (
                 <>
                   <SmallButton title="＋ Cümle ödevi" filled style={{ flex: 1 }} onPress={() => navigation.navigate('HomeworkCreate', { classId })} />
-                  <SmallButton title="📋 Görev" style={{ flex: 1 }} onPress={() => navigation.navigate('TaskCreate', { classId })} />
                   <SmallButton title="📅 Haftalık" style={{ flex: 1 }} onPress={() => navigation.navigate('HomeworkCreate', { classId, preset: 'week' })} />
                 </>
-              ) : (
-                <SmallButton title="＋ Yeni ödev (görev)" filled style={{ flex: 1 }} onPress={() => navigation.navigate('TaskCreate', { classId })} />
-              )}
+              ) : null}
+              <SmallButton title="🧪 Test" filled={!drills} style={{ flex: 1 }} onPress={() => navigation.navigate('QuizCreate', { classId })} />
+              <SmallButton title="📋 Görev" style={{ flex: 1 }} onPress={() => navigation.navigate('TaskCreate', { classId })} />
             </View>
             <SectionTitle>VERİLEN ÖDEVLER</SectionTitle>
             {cls.homeworks.length === 0 ? <Empty text="Henüz ödev yok." /> : null}
@@ -278,7 +282,7 @@ export default function TeacherClassScreen({ route, navigation }) {
                   <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm }}>
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: colors.text, fontWeight: '800' }}>{hw.title}{to ? ` · 👤 ${to.no} ${to.nk || to.nick || ''}` : ''}</Text>
-                      <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 3 }}>{hw.type === 'task' ? 'Görev' : hwSummary(hw)}</Text>
+                      <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 3 }}>{hw.type === 'task' ? 'Görev' : hw.type === 'quiz' ? `Test · ${(hw.qs || []).length} soru` : hwSummary(hw)}</Text>
                       <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 3 }}>
                         📅 Verildi {hw.createdAt ? formatDate(dayKey(new Date(hw.createdAt))) : '—'} · Son gün{' '}
                         <Text style={{ color: late ? colors.danger : colors.textMuted, fontWeight: late ? '800' : '400' }}>
@@ -286,7 +290,9 @@ export default function TeacherClassScreen({ route, navigation }) {
                         </Text>
                       </Text>
                       <Text style={{ color: s.done >= s.expected && s.expected ? colors.success : colors.textMuted, fontSize: font.small, marginTop: 3, fontWeight: '700' }}>
-                        Teslim {s.done}/{s.expected}
+                        ✓ Bitti {s.done}
+                        {s.partial.length ? <Text style={{ color: colors.warning || '#D97706' }}>{'  ·  '}◐ Yarım {s.partial.length}</Text> : null}
+                        {s.notStarted.length ? <Text style={{ color: colors.textMuted }}>{'  ·  '}○ Başlamadı {s.notStarted.length}</Text> : null}
                       </Text>
                     </View>
                     <SmallButton title="🗑" color={colors.danger} onPress={removeHw} />

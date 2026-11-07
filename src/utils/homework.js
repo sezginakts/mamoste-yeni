@@ -87,6 +87,7 @@ export function sessionFromIds({ core = [], personal = [] }) {
 }
 
 export function hwSummary(hw) {
+  if (hw.type === 'quiz') return `🧪 Test · ${(hw.qs || []).length} soru`;
   if (hw.type === 'task') {
     const n = (hw.att || []).length;
     return `📋 Görev${n ? ` · ${n} ek` : ''}`;
