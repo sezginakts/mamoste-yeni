@@ -34,5 +34,10 @@
 - Mevsimler eksen eğikliği ve yörünge hareketiyle oluşur, Güneş'e uzaklık değişimiyle oluşmaz.
 - Sıvı basıncı derinliğe ve sıvının yoğunluğuna bağlıdır; kabın şekline ve sıvının miktarına bağlı değildir.
 
+## Güçlü çeldirici (SKILL.md → "Soru bir düzenektir")
+- Yem çoğunlukla öğrencinin kafasındaki kavram yanılgısıdır: canlının isteyerek değişmesi (Lamarkçı düşünce) · dönme ↔ dolanma sonuçları · sıvı basıncı ↔ açık hava basıncı · ısı ↔ sıcaklık · kütle ↔ ağırlık · gen ↔ DNA ↔ kromozom büyüklüğü · mitoz ↔ mayoz · asit/baz ile tehlikeli/zararsız eşleştirme.
+- Deney sorusunda çeldirici: bağımsız değişkeni yanlış seçme, kontrol değişkenini sabit tutmama, iki değişkeni birden değiştirme.
+- Kökteki bir sözcük yanılgıyı çağırmalı (ör. "dönme ekseni" → gece-gündüz çeldiricisi).
+
 ## Kaynaklar
 - LGS 2025 sayısal bölüm kitapçığı (A), Fen 1–16 metinden okundu (17–20 alınamadı). İncelenme tarihi 2026-11-07.

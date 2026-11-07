@@ -1,383 +1,531 @@
 [
- {
-  "no": 1,
-  "tur": "normal",
-  "ders": "inkilap",
-  "sinif": 8,
-  "unite": 1,
-  "cikti": "İTA.8.1.1",
-  "zorluk": 2,
-  "amac": "test",
-  "stem": "Sanayi İnkılabı'ndan sonra Avrupa'da üretim hızla arttı. Fabrikalar için ham madde, ürünler için de yeni pazarlar gerekiyordu.",
-  "q": "Bu durumun Avrupalı devletleri aşağıdakilerden hangisine yönelttiği söylenebilir?",
-  "opts": [
-   "Sömürge edinme arayışına",
-   "Nüfuslarını azaltmaya",
-   "Ticareti yasaklamaya",
-   "Tarımsal üretime dönmeye"
-  ],
-  "a": 0
- },
- {
-  "no": 2,
-  "tur": "normal",
-  "ders": "inkilap",
-  "sinif": 8,
-  "unite": 1,
-  "cikti": "İTA.8.1.1",
-  "zorluk": 2,
-  "amac": "test",
-  "stem": "Fransız İhtilali ile yayılan milliyetçilik fikri, farklı milletleri bir arada barındıran devletlerde ayrılık hareketlerine yol açmıştır.",
-  "q": "Bu fikirden en çok etkilenen devlet aşağıdakilerden hangisidir?",
-  "opts": [
-   "Nüfusu az bir şehir devleti",
-   "Henüz kurulmamış yeni bir devlet",
-   "Çok uluslu yapıdaki Osmanlı Devleti",
-   "Tek milletten oluşan küçük bir krallık"
-  ],
-  "a": 2
- },
- {
-  "no": 3,
-  "tur": "oncul",
-  "ders": "inkilap",
-  "sinif": 8,
-  "unite": 1,
-  "cikti": "İTA.8.1.1",
-  "zorluk": 3,
-  "amac": "test",
-  "stem": "Osmanlı aydınları devleti dağılmaktan kurtarmak için farklı fikirler ileri sürmüştür. Bu fikirlerden biri, din ve dil ayrımı gözetmeden halkı \"Osmanlı\" kimliği etrafında birleştirmeyi amaçlıyordu. I. Fikir akımları devletin bütünlüğünü korumayı amaçlamıştır. II. Söz konusu fikir Osmanlıcılıktır. III. Bu fikir Müslüman olmayanları dışarıda bırakmıştır.",
-  "q": "Bu bilgilere göre yargılardan hangileri doğrudur?",
-  "opts": [
-   "Yalnız I",
-   "I ve II",
-   "II ve III",
-   "I, II ve III"
-  ],
-  "a": 1
- },
- {
-  "no": 4,
-  "tur": "normal",
-  "ders": "inkilap",
-  "sinif": 8,
-  "unite": 1,
-  "cikti": "İTA.8.1.2",
-  "zorluk": 1,
-  "amac": "test",
-  "stem": "Mustafa Kemal 1881'de Selanik'te doğmuştur. Babası Ali Rıza Efendi, annesi Zübeyde Hanım'dır.",
-  "q": "Mustafa Kemal'in doğduğu şehir aşağıdakilerden hangisidir?",
-  "opts": [
-   "İstanbul",
-   "Manastır",
-   "Selanik",
-   "Sofya"
-  ],
-  "a": 2
- },
- {
-  "no": 5,
-  "tur": "normal",
-  "ders": "inkilap",
-  "sinif": 8,
-  "unite": 1,
-  "cikti": "İTA.8.1.2",
-  "zorluk": 2,
-  "amac": "test",
-  "stem": "Mustafa Kemal, annesinin isteğiyle başladığı mahalle mektebinden kısa süre sonra ayrılarak babasının isteğiyle modern yöntemlerle eğitim veren Şemsi Efendi Okulu'na geçmiştir.",
-  "q": "Bu bilgi Mustafa Kemal'in eğitim hayatıyla ilgili aşağıdakilerden hangisini gösterir?",
-  "opts": [
-   "Eğitimine askerî bir okulda başladığını",
-   "Eğitimini yurt dışındaki okullarda aldığını",
-   "Okula diğer çocuklardan geç başladığını",
-   "Ailesinin farklı eğitim anlayışları olduğunu"
-  ],
-  "a": 3
- },
- {
-  "no": 6,
-  "tur": "normal",
-  "ders": "inkilap",
-  "sinif": 8,
-  "unite": 1,
-  "cikti": "İTA.8.1.3",
-  "zorluk": 2,
-  "amac": "test",
-  "stem": "Mustafa Kemal, Manastır Askerî İdadisi'nde okurken Ömer Naci ile tanışmış ve onun etkisiyle edebiyata, hitabete ilgi duymuştur.",
-  "q": "Bu bilgiye göre Mustafa Kemal'in hangi yönünün gelişmesinde Ömer Naci'nin etkisi olmuştur?",
-  "opts": [
-   "Matematik bilgisinin",
-   "Sporcu yeteneğinin",
-   "Askerî strateji bilgisinin",
-   "Güzel konuşma yeteneğinin"
-  ],
-  "a": 3
- },
- {
-  "no": 7,
-  "tur": "normal",
-  "ders": "inkilap",
-  "sinif": 8,
-  "unite": 1,
-  "cikti": "İTA.8.1.3",
-  "zorluk": 2,
-  "amac": "test",
-  "stem": "Mustafa Kemal gençlik yıllarında Namık Kemal'in vatan ve hürriyet konulu şiirlerini okumuş, bu şiirlerden çok etkilenmiştir.",
-  "q": "Bu şiirlerin Mustafa Kemal'de hangi duygunun gelişmesine katkı sağladığı söylenebilir?",
-  "opts": [
-   "Vatanseverlik",
-   "Tutumluluk",
-   "Merak",
-   "Kıskançlık"
-  ],
-  "a": 0
- },
- {
-  "no": 8,
-  "tur": "normal",
-  "ders": "inkilap",
-  "sinif": 8,
-  "unite": 1,
-  "cikti": "İTA.8.1.4",
-  "zorluk": 2,
-  "amac": "test",
-  "stem": "Trablusgarp Savaşı'nda Mustafa Kemal, yerel halkı örgütleyerek İtalyanlara karşı Tobruk ve Derne'de başarılı savunmalar yapmıştır.",
-  "q": "Bu bilgi Mustafa Kemal'in hangi özelliğini öne çıkarır?",
-  "opts": [
-   "Şairliğini",
-   "Teşkilatçılığını",
-   "Gazeteciliğini",
-   "Ressamlığını"
-  ],
-  "a": 1
- },
- {
-  "no": 9,
-  "tur": "normal",
-  "ders": "inkilap",
-  "sinif": 8,
-  "unite": 1,
-  "cikti": "İTA.8.1.4",
-  "zorluk": 1,
-  "amac": "test",
-  "stem": "Çanakkale Cephesi'nde Mustafa Kemal'in komuta ettiği birlikler Arıburnu ve Anafartalar'da düşmanın ilerleyişini durdurmuştur.",
-  "q": "Mustafa Kemal'in bu başarıları hangi savaşta kazandığı söylenebilir?",
-  "opts": [
-   "Balkan Savaşları",
-   "Trablusgarp Savaşı",
-   "Birinci Dünya Savaşı",
-   "Türk Kurtuluş Savaşı"
-  ],
-  "a": 2
- },
- {
-  "no": 10,
-  "tur": "normal",
-  "ders": "inkilap",
-  "sinif": 8,
-  "unite": 1,
-  "cikti": "İTA.8.1.4",
-  "zorluk": 3,
-  "amac": "test",
-  "stem": "Mustafa Kemal, Sofya'da askerî ataşe olarak görev yaptığı sırada Bulgar meclisini izlemiş, farklı ülkelerin temsilcileriyle görüşmüş ve gelişmeleri yakından takip etmiştir.",
-  "q": "Bu görevin Mustafa Kemal'e kazandırdıkları arasında aşağıdakilerden hangisi gösterilebilir?",
-  "opts": [
-   "Diplomasi alanında deneyim",
-   "Tarım tekniklerini öğrenme",
-   "Denizcilik alanında uzmanlık",
-   "Bulgaristan'ın sınırlarını belirleme"
-  ],
-  "a": 0
- },
- {
-  "no": 11,
-  "tur": "normal",
-  "ders": "inkilap",
-  "sinif": 8,
-  "unite": 2,
-  "cikti": "İTA.8.2.1",
-  "zorluk": 1,
-  "amac": "test",
-  "stem": "28 Haziran 1914'te Avusturya-Macaristan veliahdının Saraybosna'da bir Sırp milliyetçisi tarafından öldürülmesi büyük bir savaşın başlamasına yol açmıştır.",
-  "q": "Bu olayın başlattığı savaş aşağıdakilerden hangisidir?",
-  "opts": [
-   "İkinci Dünya Savaşı",
-   "Birinci Balkan Savaşı",
-   "Osmanlı-Rus Savaşı",
-   "Birinci Dünya Savaşı"
-  ],
-  "a": 3
- },
- {
-  "no": 12,
-  "tur": "normal",
-  "ders": "inkilap",
-  "sinif": 8,
-  "unite": 2,
-  "cikti": "İTA.8.2.1",
-  "zorluk": 2,
-  "amac": "test",
-  "stem": "Saraybosna suikastı Birinci Dünya Savaşı'nı başlatan olay olarak bilinir. Ancak savaşın asıl nedenleri arasında sömürge yarışı, silahlanma ve milliyetçilik gösterilir.",
-  "q": "Bu bilgilere göre aşağıdakilerden hangisi söylenebilir?",
-  "opts": [
-   "Devletler arasında anlaşmazlık bulunmamaktadır.",
-   "Savaşın uzun süredir biriken nedenleri vardır.",
-   "Savaş ekonomik nedenlerle ilgisizdir.",
-   "Savaşın nedeni bir suikasttan ibarettir."
-  ],
-  "a": 1
- },
- {
-  "no": 13,
-  "tur": "normal",
-  "ders": "inkilap",
-  "sinif": 8,
-  "unite": 2,
-  "cikti": "İTA.8.2.2",
-  "zorluk": 2,
-  "amac": "test",
-  "stem": "Osmanlı Devleti Birinci Dünya Savaşı'nda hem kendi topraklarında (Çanakkale, Kafkas, Irak) hem de kendi sınırları dışında (Galiçya, Romanya, Makedonya) savaşmıştır.",
-  "q": "Bu durumun Osmanlı Devleti'ne etkisi aşağıdakilerden hangisi olabilir?",
-  "opts": [
-   "Ordusunun kayıplarının azalması",
-   "Topraklarının kısa sürede genişlemesi",
-   "Askerî gücünün birçok cepheye dağılması",
-   "Savaştan kısa sürede galip olarak çekilmesi"
-  ],
-  "a": 2
- },
- {
-  "no": 14,
-  "tur": "oncul",
-  "ders": "inkilap",
-  "sinif": 8,
-  "unite": 2,
-  "cikti": "İTA.8.2.2",
-  "zorluk": 3,
-  "amac": "test",
-  "stem": "Kafkas Cephesi'nde Osmanlı ordusu ağır kış şartları nedeniyle Sarıkamış'ta büyük kayıplar vermiştir. Kanal Cephesi'nde ise çöl şartları ve İngilizlerin güçlü savunması nedeniyle başarılı olunamamıştır. I. Doğa koşulları savaşın sonucunu etkilemiştir. II. Osmanlı Devleti bu iki cephede de saldırı amacıyla savaşa girmiştir. III. Osmanlı ordusu bu cephelerde zafer kazanmıştır.",
-  "q": "Bu bilgilere göre yargılardan hangilerine ulaşılabilir?",
-  "opts": [
-   "Yalnız I",
-   "I ve II",
-   "II ve III",
-   "I, II ve III"
-  ],
-  "a": 1
- },
- {
-  "no": 15,
-  "tur": "normal",
-  "ders": "inkilap",
-  "sinif": 8,
-  "unite": 2,
-  "cikti": "İTA.8.2.3",
-  "zorluk": 1,
-  "amac": "test",
-  "stem": "Birinci Dünya Savaşı'ndan yenik çıkan Osmanlı Devleti, 30 Ekim 1918'de İtilaf Devletleriyle bir ateşkes antlaşması imzalamıştır.",
-  "q": "Bu antlaşmanın adı aşağıdakilerden hangisidir?",
-  "opts": [
-   "Mondros Ateşkes Antlaşması",
-   "Sevr Barış Antlaşması",
-   "Mudanya Ateşkes Antlaşması",
-   "Lozan Barış Antlaşması"
-  ],
-  "a": 0
- },
- {
-  "no": 16,
-  "tur": "normal",
-  "ders": "inkilap",
-  "sinif": 8,
-  "unite": 2,
-  "cikti": "İTA.8.2.3",
-  "zorluk": 2,
-  "amac": "test",
-  "stem": "Mondros Ateşkes Antlaşması'na göre Osmanlı ordusu terhis edilecek, silah ve cephaneye el konulacak, haberleşme hatları İtilaf Devletlerinin denetimine bırakılacaktı.",
-  "q": "Bu maddelerle aşağıdakilerden hangisi amaçlanmıştır?",
-  "opts": [
-   "Osmanlı ordusunu yeniden modernleştirmek",
-   "Osmanlı ekonomisini güçlendirmek",
-   "Azınlıkların göçünü önlemek",
-   "Osmanlı'nın direnme gücünü yok etmek"
-  ],
-  "a": 3
- },
- {
-  "no": 17,
-  "tur": "normal",
-  "olumsuz": true,
-  "ders": "inkilap",
-  "sinif": 8,
-  "unite": 2,
-  "cikti": "İTA.8.2.3",
-  "zorluk": 3,
-  "amac": "test",
-  "stem": "Mondros Ateşkes Antlaşması'ndan sonra Osmanlı Hükûmeti işgallere karşı sessiz kalmış, bazı aydınlar manda ve himayeyi savunmuş, halk ise cemiyetler kurarak direnişe geçmiştir. Mustafa Kemal ise \"Geldikleri gibi giderler.\" diyerek işgallerin kalıcı olmayacağını belirtmiştir.",
-  "q": "Bu bilgilere göre aşağıdakilerden hangisi SÖYLENEMEZ?",
-  "opts": [
-   "Mustafa Kemal kurtuluşa inanmıştır.",
-   "Halk kendi imkânlarıyla örgütlenmiştir.",
-   "İşgallere karşı farklı tutumlar ortaya çıkmıştır.",
-   "Osmanlı Hükûmeti direnişe öncülük etmiştir."
-  ],
-  "a": 3
- },
- {
-  "no": 18,
-  "tur": "normal",
-  "ders": "inkilap",
-  "sinif": 8,
-  "unite": 2,
-  "cikti": "İTA.8.2.4",
-  "zorluk": 1,
-  "amac": "test",
-  "stem": "Mondros Ateşkes Antlaşması'ndan sonra işgallere karşı halkın kendiliğinden oluşturduğu silahlı direniş birliklerine bir ad verilmiştir.",
-  "q": "Bu birliklerin adı aşağıdakilerden hangisidir?",
-  "opts": [
-   "Mebusan Meclisi",
-   "Temsil Heyeti",
-   "Kuvâ-yı Millîye",
-   "Teşkilat-ı Esasiye"
-  ],
-  "a": 2
- },
- {
-  "no": 19,
-  "tur": "normal",
-  "ders": "inkilap",
-  "sinif": 8,
-  "unite": 2,
-  "cikti": "İTA.8.2.4",
-  "zorluk": 2,
-  "amac": "test",
-  "stem": "Kuvâ-yı Millîye birlikleri düzensiz yapıdaydı; ancak düşmanın ilerleyişini yavaşlatarak düzenli ordunun kurulması için zaman kazandırmıştır.",
-  "q": "Bu bilgiye göre Kuvâ-yı Millîye'nin Millî Mücadele'ye katkısı aşağıdakilerden hangisidir?",
-  "opts": [
-   "Ordu hazır olana dek direnmesi",
-   "Barış antlaşmasını imzalamış olması",
-   "Savaşı tek başına kazanmış olması",
-   "Saltanatın kaldırılmasını sağlaması"
-  ],
-  "a": 0
- },
- {
-  "no": 20,
-  "tur": "normal",
-  "ders": "inkilap",
-  "sinif": 8,
-  "unite": 2,
-  "cikti": "İTA.8.2.4",
-  "zorluk": 4,
-  "amac": "test",
-  "stem": "Mondros'tan sonra Mavri Mira ve Pontus gibi cemiyetler Rum devletleri kurmak için çalışırken Trakya Paşaeli ve Redd-i İlhak gibi cemiyetler bölgelerin Türk yurdu olduğunu savunmuştur. Millî cemiyetler önce bölgesel çalışmış, daha sonra Sivas Kongresi'nde birleştirilmiştir.",
-  "q": "Bu bilgilerden hareketle aşağıdakilerden hangisine ulaşılabilir?",
-  "opts": [
-   "Zararlı cemiyetler Sivas Kongresi'ne katılmıştır.",
-   "Bölgesel çabalar zamanla ulusal bir örgüte dönüşmüştür.",
-   "Millî cemiyetler İtilaf Devletlerince de desteklenmiştir.",
-   "Millî ve zararlı cemiyetler aynı amaçla kurulmuştur."
-  ],
-  "a": 1
- }
+  {
+    "no": 1,
+    "tur": "normal",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 1,
+    "cikti": "İTA.8.1.1",
+    "zorluk": 2,
+    "amac": "test",
+    "stem": "Sanayi İnkılabı'ndan sonra Avrupa'da buhar gücüyle çalışan fabrikalar kuruldu, üretim hızla arttı. Köyden kente göç eden insanlar fabrikalarda işçi olarak çalışmaya başladı. Fabrikalar ham maddeye, artan ürünler de yeni pazarlara ihtiyaç duyuyordu.",
+    "q": "Bu durumun Avrupalı devletleri dış politikada aşağıdakilerden hangisine yönelttiği söylenebilir?",
+    "opts": [
+      "İşçi haklarını genişletmeye",
+      "Kentleşmeyi planlamaya",
+      "Sömürge edinme arayışına",
+      "Buhar teknolojisini paylaşmaya"
+    ],
+    "a": 2,
+    "celd": [
+      "yem 'işçi' → kilit: dış politika",
+      "yem 'köyden kente' → kilit: dış politika",
+      "",
+      "yem 'buhar' → kilit: ham madde ve pazar rekabeti"
+    ]
+  },
+  {
+    "no": 2,
+    "tur": "normal",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 1,
+    "cikti": "İTA.8.1.1",
+    "zorluk": 2,
+    "amac": "test",
+    "stem": "Fransız İhtilali ile yayılan milliyetçilik fikri, farklı milletleri bir arada barındıran devletlerde ayrılık hareketlerine; aynı milletten olup küçük devletlere bölünmüş topluluklarda ise birleşme hareketlerine yol açmıştır.",
+    "q": "Bu fikrin yol açtığı ayrılık hareketlerinden en çok etkilenen devlet aşağıdakilerden hangisidir?",
+    "opts": [
+      "Fransa",
+      "Osmanlı Devleti",
+      "Almanya",
+      "İtalya"
+    ],
+    "a": 1,
+    "celd": [
+      "yem 'Fransız İhtilali' → kilit: fikrin çıktığı yer",
+      "",
+      "yem birleşme → kilit: soru ayrılık",
+      "yem birleşme → kilit: soru ayrılık"
+    ],
+    "catisir": [
+      3
+    ]
+  },
+  {
+    "no": 3,
+    "tur": "oncul",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 1,
+    "cikti": "İTA.8.1.1",
+    "zorluk": 3,
+    "amac": "test",
+    "stem": "19. yüzyılda Osmanlı aydınları devleti dağılmaktan kurtarmanın yollarını aradı. Bir grup, din ve dil ayrımı gözetmeksizin bütün halkın eşit haklarla \"Osmanlı\" kimliğinde birleşmesini savundu; ancak Balkan halklarının bağımsızlık ayaklanmaları sürünce bu düşünce etkisini yitirdi. Bir başka grup ise Müslüman halkları halifenin çevresinde toplamayı önerdi; Birinci Dünya Savaşı'nda bazı Arap toplulukların İngilizlerle birlikte Osmanlı'ya karşı ayaklanması bu düşünceyi de zayıflattı.\nI. Önerilen fikirlerin ortak amacı devletin parçalanmasını önlemektir.\nII. Toplulukların ayrılıkçı hareketleri bu fikirlerin başarısını olumsuz etkilemiştir.\nIII. Fikirlerden ilki, Müslüman olmayan halkları dışarıda bırakmıştır.",
+    "q": "Bu bilgilere göre yargılardan hangilerine ulaşılabilir?",
+    "opts": [
+      "Yalnız I",
+      "I ve II",
+      "I ve III",
+      "I, II ve III"
+    ],
+    "a": 1,
+    "celd": [
+      "II atlandı: ayaklanmalar",
+      "",
+      "III yanlış: yem 'Müslüman halklar' → kilit: ilk fikir din ayrımı gözetmez",
+      "III yanlış"
+    ]
+  },
+  {
+    "no": 4,
+    "tur": "normal",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 1,
+    "cikti": "İTA.8.1.2",
+    "zorluk": 1,
+    "amac": "test",
+    "stem": "Mustafa Kemal, Osmanlı'nın Balkanlardaki en işlek liman kentlerinden birinde doğdu. Askerî rüştiyeyi bu kentte bitirdikten sonra Manastır Askerî İdadisine gitti, ardından İstanbul'daki Harbiye Mektebine geçti.",
+    "q": "Mustafa Kemal'in doğduğu şehir aşağıdakilerden hangisidir?",
+    "opts": [
+      "İstanbul",
+      "Sofya",
+      "Selanik",
+      "Manastır"
+    ],
+    "a": 2,
+    "celd": [
+      "yem 'Harbiye' → kilit: sonra gittiği yer",
+      "kilit: liman değil, metinde yok",
+      "",
+      "yem 'idadi' → kilit: sonra gittiği yer"
+    ],
+    "catisir": [
+      5,
+      6
+    ]
+  },
+  {
+    "no": 5,
+    "tur": "normal",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 1,
+    "cikti": "İTA.8.1.2",
+    "zorluk": 2,
+    "amac": "test",
+    "stem": "Mustafa Kemal, annesinin isteğiyle geleneksel yöntemlerle eğitim veren mahalle mektebine başladı. Kısa süre sonra babasının isteğiyle modern yöntemlerle eğitim veren Şemsi Efendi Okulu'na geçti. Babası ölünce bir süre dayısının çiftliğinde kaldı; ardından Selanik Askerî Rüştiyesine yazıldı.",
+    "q": "Bu bilgiler Mustafa Kemal'in eğitim hayatıyla ilgili aşağıdakilerden hangisini gösterir?",
+    "opts": [
+      "Ailesinin eğitim görüşlerinin farklı olduğunu",
+      "Eğitimine askerî bir okulda başladığını",
+      "Eğitimini çiftlikte sürdürdüğünü",
+      "Okul seçiminde kendi isteğinin belirleyici olduğunu"
+    ],
+    "a": 0,
+    "celd": [
+      "",
+      "yem 'Askerî Rüştiye' → kilit: sonra yazıldı",
+      "yem 'çiftlik' → kilit: orada kaldı, okumadı",
+      "yem rüştiye (gerçekte kendi seçti) → kilit: metinde anne ve baba isteği"
+    ]
+  },
+  {
+    "no": 6,
+    "tur": "normal",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 1,
+    "cikti": "İTA.8.1.3",
+    "zorluk": 2,
+    "amac": "test",
+    "stem": "Mustafa Kemal, Selanik Askerî Rüştiyesinde matematik öğretmeni Mustafa Bey'in dikkatini çekti; öğretmeni ona \"Kemal\" adını verdi. Manastır Askerî İdadisinde ise Ömer Naci ile tanıştı ve onun etkisiyle edebiyata, hitabete ilgi duydu. Bu yıllarda tatillerde Fransızca dersleri de aldı.",
+    "q": "Bu bilgilere göre Ömer Naci'nin Mustafa Kemal'in hangi yönünün gelişmesine katkı sağladığı söylenebilir?",
+    "opts": [
+      "Matematik bilgisinin",
+      "Yabancı dil bilgisinin",
+      "Askerî disiplininin",
+      "Konuşma becerisinin"
+    ],
+    "a": 3,
+    "celd": [
+      "yem 'matematik' → kilit: başka öğretmen (aktör)",
+      "yem 'Fransızca' → kilit: Ömer Naci'yle ilgisi yok",
+      "yem 'Askerî İdadi' → kilit: okul, kişi değil",
+      ""
+    ]
+  },
+  {
+    "no": 7,
+    "tur": "normal",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 1,
+    "cikti": "İTA.8.1.3",
+    "zorluk": 2,
+    "amac": "test",
+    "stem": "Mustafa Kemal, Manastır Askerî İdadisinde okurken Namık Kemal'in şiirlerini okudu. Özellikle milletin bağımsızlığı uğruna fedakârlığa çağıran dizelerini ezberledi ve bunları bir deftere yazdı.",
+    "q": "Okuduğu şiirlerin konusu düşünüldüğünde, bu şiirlerin Mustafa Kemal'in hangi özelliğinin gelişmesine katkı sağladığı söylenebilir?",
+    "opts": [
+      "Vatanseverliğinin",
+      "Sanat zevkinin",
+      "Yazma becerisinin",
+      "Okuma alışkanlığının"
+    ],
+    "a": 0,
+    "celd": [
+      "",
+      "[kategori] yem 'şiir' → kilit: şiirlerin konusu",
+      "[kategori] yem 'deftere yazdı' → kilit: şiirlerin konusu",
+      "[kategori] yem 'okudu' → kilit: şiirlerin konusu"
+    ]
+  },
+  {
+    "no": 8,
+    "tur": "normal",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 1,
+    "cikti": "İTA.8.1.4",
+    "zorluk": 2,
+    "amac": "test",
+    "stem": "Trablusgarp Savaşı'nda Mustafa Kemal, gazeteci kimliğiyle Mısır üzerinden bölgeye geçti. Burada yerel aşiretlerle görüşerek onları İtalyanlara karşı örgütledi; Tobruk ve Derne'de başarılı savunmalar yaptı.",
+    "q": "Bu bilgiler Mustafa Kemal'in en çok hangi özelliğini öne çıkarır?",
+    "opts": [
+      "Gazeteciliğini",
+      "Hitabetini",
+      "Sanatseverliğini",
+      "Teşkilatçılığını"
+    ],
+    "a": 3,
+    "celd": [
+      "yem 'gazeteci kimliği' → kilit: kimlik geçmek içindi",
+      "yem 'görüşerek' → kilit: asıl iş örgütlemek",
+      "kilit: metinde sanat yok",
+      ""
+    ]
+  },
+  {
+    "no": 9,
+    "tur": "normal",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 1,
+    "cikti": "İTA.8.1.4",
+    "zorluk": 1,
+    "amac": "test",
+    "stem": "1915'te Çanakkale Cephesi'nde Mustafa Kemal'in komuta ettiği birlikler Arıburnu ve Anafartalar'da düşmanın ilerleyişini durdurdu. Bu başarılar, onun ileride Millî Mücadele'nin önderi olarak tanınmasına zemin hazırladı.",
+    "q": "Mustafa Kemal'in bu başarıları hangi savaşta kazandığı söylenebilir?",
+    "opts": [
+      "Türk Kurtuluş Savaşı",
+      "Balkan Savaşları",
+      "Trablusgarp Savaşı",
+      "Birinci Dünya Savaşı"
+    ],
+    "a": 3,
+    "celd": [
+      "yem 'Millî Mücadele' → kilit: 1915, 'ileride'",
+      "kilit: 1912-1913",
+      "kilit: 1911-1912",
+      ""
+    ],
+    "catisir": [
+      10,
+      12,
+      13,
+      15
+    ]
+  },
+  {
+    "no": 10,
+    "tur": "normal",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 1,
+    "cikti": "İTA.8.1.4",
+    "zorluk": 3,
+    "amac": "test",
+    "stem": "Mustafa Kemal 1913'te Sofya'ya askerî ataşe olarak atandı. Burada Bulgar meclisinin oturumlarını izledi, başka devletlerin temsilcileriyle görüştü ve Bulgaristan'ın savaş hazırlıklarını raporlarla İstanbul'a bildirdi. Birinci Dünya Savaşı başlayınca Çanakkale Cephesi'nde görev almak için ısrar etti ve oraya gönderildi.",
+    "q": "Bu bilgilere göre Sofya'daki görevin Mustafa Kemal'e kazandırdığı deneyim aşağıdakilerden hangisidir?",
+    "opts": [
+      "Cephede bir birliğe komuta etme",
+      "Meclis çalışmalarına üye olarak katılma",
+      "Devletler arası ilişkileri izleme",
+      "Bulgar ordusunun eğitimine katılma"
+    ],
+    "a": 2,
+    "celd": [
+      "yem 'Çanakkale' → kilit: Sofya'dan sonra",
+      "yem 'meclisi izledi' → kilit: üye değil",
+      "",
+      "yem 'savaş hazırlıkları' → kilit: izledi ve raporladı"
+    ]
+  },
+  {
+    "no": 11,
+    "tur": "normal",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 2,
+    "cikti": "İTA.8.2.1",
+    "zorluk": 1,
+    "amac": "test",
+    "stem": "Balkan Savaşları'ndan sonra Avrupa'da büyük devletler arasındaki rekabet giderek arttı. 28 Haziran 1914'te Avusturya-Macaristan veliahdı Saraybosna'da bir Sırp milliyetçisi tarafından öldürüldü. Bir ay sonra Avusturya-Macaristan'ın Sırbistan'a savaş ilan etmesiyle devlet blokları karşı karşıya geldi.",
+    "q": "Bu gelişmelerle başlayan savaş aşağıdakilerden hangisidir?",
+    "opts": [
+      "İkinci Balkan Savaşı",
+      "Birinci Dünya Savaşı",
+      "Trablusgarp Savaşı",
+      "Osmanlı-Rus Savaşı"
+    ],
+    "a": 1,
+    "celd": [
+      "yem 'Balkan' → kilit: 1914",
+      "",
+      "kilit: 1911, İtalya",
+      "kilit: Sırbistan ve bloklar"
+    ],
+    "catisir": [
+      12,
+      13,
+      15
+    ]
+  },
+  {
+    "no": 12,
+    "tur": "normal",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 2,
+    "cikti": "İTA.8.2.1",
+    "zorluk": 2,
+    "amac": "test",
+    "stem": "Saraybosna suikastı Birinci Dünya Savaşı'nı başlatan olay olarak bilinir. Ancak savaşın asıl nedenleri arasında sömürge yarışı, silahlanma ve milliyetçilik gösterilir.",
+    "q": "Bu bilgilere göre aşağıdakilerden hangisi söylenebilir?",
+    "opts": [
+      "Savaşın uzun süredir biriken nedenleri vardır.",
+      "Savaşın asıl nedeni suikasttır.",
+      "Savaşın nedenleri ekonomik alanla sınırlıdır.",
+      "Savaş Balkan devletleri arasında yaşanmıştır."
+    ],
+    "a": 0,
+    "celd": [
+      "",
+      "yem 'başlatan olay' → kilit: 'ancak asıl nedenleri'",
+      "yem 'sömürge yarışı' → kilit: silahlanma ve milliyetçilik de var",
+      "yem 'Saraybosna' → kilit: Dünya Savaşı"
+    ]
+  },
+  {
+    "no": 13,
+    "tur": "normal",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 2,
+    "cikti": "İTA.8.2.2",
+    "zorluk": 2,
+    "amac": "test",
+    "stem": "Osmanlı Devleti Birinci Dünya Savaşı'nda Kafkasya'da Ruslarla, Çanakkale'de İngiliz ve Fransızlarla, Irak ve Suriye'de İngilizlerle savaştı. Müttefiki Almanya'nın isteğiyle Galiçya, Romanya ve Makedonya'ya da asker gönderdi. Savaşın sonunda ordudaki asker sayısı büyük ölçüde azalmıştı.",
+    "q": "Bu bilgiler, Osmanlı Devleti'nin savaştaki durumuyla ilgili aşağıdakilerden hangisini destekler?",
+    "opts": [
+      "Almanya'dan asker desteği almıştır.",
+      "Savaşa İtilaf Devletleri yanında girmiştir.",
+      "Askerî gücü birçok cepheye bölünmüştür.",
+      "Balkanlarda kaybettiği toprakları geri almıştır."
+    ],
+    "a": 2,
+    "celd": [
+      "yem 'Almanya' → kilit: tersine asker gönderdi",
+      "yem 'İngiliz, Fransız' → kilit: onlarla savaştı",
+      "",
+      "yem 'Makedonya, Romanya' → kilit: müttefik için asker"
+    ]
+  },
+  {
+    "no": 14,
+    "tur": "oncul",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 2,
+    "cikti": "İTA.8.2.2",
+    "zorluk": 3,
+    "amac": "test",
+    "stem": "Osmanlı ordusu Kafkas Cephesi'nde Rusların elindeki toprakları geri almak, Kanal Cephesi'nde ise İngilizlerin Süveyş Kanalı'nı kullanmasını engellemek için harekâta girişti. Kafkasya'da ağır kış şartları nedeniyle Sarıkamış'ta büyük kayıplar verildi. Kanal'da ise çöl şartları ve İngilizlerin güçlü savunması nedeniyle başarı sağlanamadı.\nI. Doğa koşulları harekâtların sonucunu etkilemiştir.\nII. Osmanlı Devleti iki cephede de karşı tarafın elindeki bölgelere yönelik saldırı başlatmıştır.\nIII. Harekâtların ortak amacı İngilizlerin sömürge yollarını kesmektir.",
+    "q": "Bu bilgilere göre yargılardan hangilerine ulaşılabilir?",
+    "opts": [
+      "Yalnız I",
+      "I ve II",
+      "I ve III",
+      "I, II ve III"
+    ],
+    "a": 1,
+    "celd": [
+      "II atlandı: iki saldırı",
+      "",
+      "III yanlış: yem 'Süveyş' → kilit: yalnız Kanal'a uyar",
+      "III yanlış: yalnız Kanal"
+    ]
+  },
+  {
+    "no": 15,
+    "tur": "normal",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 2,
+    "cikti": "İTA.8.2.3",
+    "zorluk": 1,
+    "amac": "test",
+    "stem": "Birinci Dünya Savaşı'nda müttefiki Bulgaristan'ın savaştan çekilmesiyle Osmanlı Devleti'nin Almanya ile kara bağlantısı kesildi. Osmanlı Devleti 30 Ekim 1918'de Limni Adası'ndaki bir limanda, bir İngiliz savaş gemisinde İtilaf Devletleriyle savaşı sona erdiren bir antlaşma imzaladı.",
+    "q": "Bu antlaşma aşağıdakilerden hangisidir?",
+    "opts": [
+      "Mondros",
+      "Lozan",
+      "Mudanya",
+      "Sevr"
+    ],
+    "a": 0,
+    "celd": [
+      "",
+      "kilit: 1923",
+      "kilit: 1922, Kurtuluş Savaşı",
+      "yem 'savaşı sona erdiren barış' → kilit: 1920"
+    ],
+    "catisir": [
+      16,
+      17,
+      18,
+      20
+    ]
+  },
+  {
+    "no": 16,
+    "tur": "normal",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 2,
+    "cikti": "İTA.8.2.3",
+    "zorluk": 2,
+    "amac": "test",
+    "stem": "Mondros Ateşkes Antlaşması'na göre Osmanlı ordusu terhis edilecek, silah ve cephaneye el konulacak, demiryolu ve haberleşme hatları İtilaf Devletlerinin denetimine bırakılacaktı. Boğazlar İtilaf donanmalarına açılacak, İtilaf Devletleri güvenliklerini tehdit eden bir durum olursa herhangi bir stratejik yeri işgal edebilecekti.",
+    "q": "Bu maddelerin ortak amacı aşağıdakilerden hangisidir?",
+    "opts": [
+      "Boğazları uluslararası bir yönetime bırakmak",
+      "İşgallere hukuki bir dayanak hazırlamak",
+      "Toprak paylaşımını resmî hâle getirmek",
+      "Yenik tarafın direnme gücünü ortadan kaldırmak"
+    ],
+    "a": 3,
+    "celd": [
+      "yem 'Boğazlar' → kilit: ortak amaç değil, tek madde",
+      "yem işgal maddesi → kilit: tek madde",
+      "yem 'stratejik yer' → kilit: ateşkes; paylaşım Sevr'de",
+      ""
+    ]
+  },
+  {
+    "no": 17,
+    "tur": "normal",
+    "olumsuz": true,
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 2,
+    "cikti": "İTA.8.2.3",
+    "zorluk": 3,
+    "amac": "test",
+    "stem": "Mondros'tan sonra başlayan işgaller karşısında İstanbul Hükûmeti, İtilaf Devletleriyle iyi geçinirse barışta daha az toprak kaybedeceğini düşündü ve direniş hareketlerini engellemeye çalıştı. Bazı aydınlar ABD'nin ya da İngiltere'nin mandasını önerdi. Anadolu'nun birçok yerinde ise halk Kuva-yı Millîye birlikleri ve cemiyetler kurarak direnişe geçti. Mustafa Kemal \"Geldikleri gibi giderler.\" diyerek işgallerin kalıcı olmayacağına inandığını gösterdi.",
+    "q": "Bu bilgilere göre aşağıdakilerden hangisi söylenemez?",
+    "opts": [
+      "İstanbul Hükûmeti, barıştaki kayıpları azaltmayı amaçlamıştır.",
+      "Manda yanlıları, tam bağımsızlığı kurtuluşun ön koşulu saymıştır.",
+      "Direniş, düzenli ordu kurulmadan önce yerel güçlerle başlamıştır.",
+      "Kurtuluş yolu konusunda aynı dönemde farklı görüşler ortaya çıkmıştır."
+    ],
+    "a": 1,
+    "celd": [
+      "metinde var: barış kaygısı",
+      "",
+      "metinde var: Kuvâ-yı Millîye",
+      "metinde var: farklı tutumlar"
+    ]
+  },
+  {
+    "no": 18,
+    "tur": "normal",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 2,
+    "cikti": "İTA.8.2.4",
+    "zorluk": 1,
+    "amac": "test",
+    "stem": "Mondros'tan sonra işgallere karşı bölge halkı kendiliğinden silahlı direniş birlikleri kurdu. Bu birlikler çoğunlukla bölgedeki Müdafaa-i Hukuk cemiyetleriyle birlikte hareket etti; Sivas Kongresi'nden sonra Temsil Heyeti'ne bağlandı.",
+    "q": "Halkın kurduğu bu silahlı birliklere verilen ad aşağıdakilerden hangisidir?",
+    "opts": [
+      "Müdafaa-i Hukuk Cemiyeti",
+      "Temsil Heyeti",
+      "Düzenli ordu",
+      "Kuvâ-yı Millîye"
+    ],
+    "a": 3,
+    "celd": [
+      "yem 'cemiyetlerle' → kilit: birlikte hareket ettiği örgüt",
+      "yem 'bağlandı' → kilit: bağlandığı kurul",
+      "kilit: 'kendiliğinden' kurulan birlikler",
+      ""
+    ],
+    "catisir": [
+      17,
+      19
+    ]
+  },
+  {
+    "no": 19,
+    "tur": "normal",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 2,
+    "cikti": "İTA.8.2.4",
+    "zorluk": 2,
+    "amac": "test",
+    "stem": "Kuvâ-yı Millîye birlikleri bölge halkından oluşuyordu ve düzensizdi. Yunan ilerleyişini tamamen durduramadılar ama yavaşlattılar; bu sürede TBMM düzenli orduyu kurdu. Düzenli ordu kurulunca bazı birlik liderleri orduya katılmak istemeyip TBMM'ye karşı ayaklandı.",
+    "q": "Bu bilgilere göre Kuvâ-yı Millîye'nin Millî Mücadele'ye katkısı aşağıdakilerden hangisidir?",
+    "opts": [
+      "İşgalleri kısa sürede sona erdirmesi",
+      "Ordu kurulana dek zaman kazandırması",
+      "TBMM otoritesini güçlendirmesi",
+      "Düzenli ordunun komutasını üstlenmesi"
+    ],
+    "a": 1,
+    "celd": [
+      "yem 'ilerleyiş' → kilit: tamamen durduramadılar",
+      "",
+      "yem 'TBMM' → kilit: bazıları ayaklandı",
+      "yem 'düzenli ordu' → kilit: orduyu TBMM kurdu"
+    ]
+  },
+  {
+    "no": 20,
+    "tur": "normal",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 2,
+    "cikti": "İTA.8.2.4",
+    "zorluk": 4,
+    "amac": "test",
+    "stem": "Mondros'tan sonra Rumlar Mavri Mira ve Pontus, Ermeniler Taşnak ve Hınçak gibi cemiyetlerle kendi bölgelerinde devlet kurmaya çalıştı. Buna karşılık Edirne'de Trakya Paşaeli, İzmir'de Redd-i İlhak, Erzurum'da Doğu Anadolu Müdafaa-i Hukuk cemiyetleri kuruldu; her biri kendi bölgesinin Türk yurdu olduğunu kanıtlamaya çalıştı. Sivas Kongresi'nde bu cemiyetler Anadolu ve Rumeli Müdafaa-i Hukuk Cemiyeti adı altında birleştirildi.",
+    "q": "Bu bilgilerden hareketle aşağıdakilerden hangisine ulaşılabilir?",
+    "opts": [
+      "Zararlı cemiyetler, Sivas Kongresi'nde millî cemiyetlerle birleşmiştir.",
+      "Millî cemiyetler, kuruldukları andan itibaren ortak bir merkeze bağlıdır.",
+      "Millî direniş, bölgesel çabalardan tek çatı altında örgütlenmeye geçmiştir.",
+      "Azınlık cemiyetleri, tek bir devlet kurmak için birlikte çalışmıştır."
+    ],
+    "a": 2,
+    "celd": [
+      "yem 'birleştirildi' → kilit: 'bu cemiyetler' millî olanlar",
+      "yem birleşme → kilit: önce bölgesel",
+      "",
+      "yem 'devlet kurmaya' → kilit: ayrı bölgelerde"
+    ]
+  }
 ]

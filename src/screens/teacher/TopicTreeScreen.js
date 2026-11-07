@@ -241,6 +241,9 @@ function GonderPaneli({ t, ders, sinif, sorular, baslik, startClassId, onIptal, 
             ))}
             <Chip label={`Hepsi (${sorular.length})`} active={n === sorular.length} onPress={() => setN(sorular.length)} />
           </View>
+          {n > 10 && sorular.some((q) => q.catisir && q.catisir.length) ? (
+            <Text style={{ color: colors.textMuted, marginTop: spacing.xs }}>Birbirinin cevabını veren sorular aynı teste konmaz; test biraz kısa olabilir.</Text>
+          ) : null}
           <SectionTitle>SON GÜN</SectionTitle>
           <DuePicker value={due} onChange={setDue} />
           <Field label="Başlık (isteğe bağlı)" value={title} onChangeText={setTitle} placeholder={baslik ? `Tekrar: ${baslik}` : 'Konu testi'} maxLength={80} />

@@ -3,8 +3,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../lib/supabase';
 import { shortId } from '../utils/codec';
-import { shuffle } from '../utils/helpers';
 import { soruAnahtari, ciktilarOf, uniteNo } from './konuAgaci';
+
+// Seçim (çakışan sorular aynı teste girmez): secim.js
+export { dengeliSec, denemeSec, DENEME_ORAN } from './secim';
 
 // Havuzu olan dersler (LGS dersleri). Kimlikler branches.js ile aynı.
 export const BANK_DERSLER = ['turkce', 'matematik', 'fen', 'inkilap', 'din', 'ingilizce'];
@@ -40,6 +42,7 @@ const uygulama = (r) => ({
   unite: r.unite,
   cikti: r.cikti,
   zorluk: r.zorluk,
+  catisir: r.catisir || [],
 });
 // amac: 'deneme' (aylık LGS denemesi) · 'test' (haftalık / konu testi) · 'tekrar' (ders sonrası). Havuzlar karışmaz.
 export async function havuzYukle(ders, sinif, amac = 'test', { yenile = false } = {}) {
@@ -47,7 +50,7 @@ export async function havuzYukle(ders, sinif, amac = 'test', { yenile = false } 
   if (!yenile && cache[k] && Date.now() - cache[k].at < 10 * 60 * 1000) return cache[k].list;
   const { data, error } = await supabase
     .from('questions')
-    .select('id, ders, sinif, unite, cikti, zorluk, metin, soru, siklar, cevap')
+    .select('id, ders, sinif, unite, cikti, zorluk, metin, soru, siklar, cevap, catisir')
     .eq('ders', ders)
     .eq('sinif', sinif)
     .eq('amac', amac);
@@ -65,42 +68,6 @@ export function sayilar(list) {
     if (k) out[k] = (out[k] || 0) + 1;
   });
   return out;
-}
-
-// Dengeli seçim: önce farklı çıktılardan sırayla birer soru (konu dağılsın), sonra kalan.
-export function dengeliSec(list, n) {
-  const gruplar = {};
-  shuffle(list).forEach((q) => {
-    const k = soruAnahtari(q) || '?';
-    (gruplar[k] = gruplar[k] || []).push(q);
-  });
-  const kuyruk = Object.values(gruplar);
-  const out = [];
-  while (out.length < n && kuyruk.some((g) => g.length)) {
-    for (const g of kuyruk) {
-      if (out.length >= n) break;
-      if (g.length) out.push(g.shift());
-    }
-  }
-  return out;
-}
-
-// Deneme seçimi: LGS'nin resmî zorluk oranı YAYIMLANMIYOR; başlangıç varsayımı %25 kolay, %45 orta, %25 zor, %5 çok zor
-// (öğrenci sonuçlarındaki doğru oranıyla düzeltilecek). Sıra LGS'deki gibi karışık (kolaydan zora DİZİLMEZ).
-export const DENEME_ORAN = { 1: 0.25, 2: 0.45, 3: 0.25, 4: 0.05 };
-export function denemeSec(list, n) {
-  const kota = {};
-  let toplam = 0;
-  [1, 2, 3, 4].forEach((z) => {
-    kota[z] = Math.round(n * DENEME_ORAN[z]);
-    toplam += kota[z];
-  });
-  kota[2] += n - toplam; // yuvarlama farkı ortaya
-  const secilen = [];
-  [1, 2, 3, 4].forEach((z) => secilen.push(...dengeliSec(list.filter((q) => (q.zorluk || 2) === z), kota[z])));
-  const kalan = list.filter((q) => !secilen.includes(q));
-  secilen.push(...dengeliSec(kalan, n - secilen.length)); // bir düzeyde soru yetmezse diğerlerinden
-  return shuffle(secilen);
 }
 
 // Bugüne kadar İŞLENEN konular (yıllık planda başlamış haftalar): soru anahtarları kümesi (kod ve 'u:n').

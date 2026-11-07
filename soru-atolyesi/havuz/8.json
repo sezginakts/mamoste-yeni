@@ -19,7 +19,8 @@
   ],
   "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "din-8-lgs1-02",
@@ -41,7 +42,8 @@
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "din-8-lgs1-03",
@@ -63,7 +65,8 @@
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "din-8-lgs1-04",
@@ -79,13 +82,14 @@
   "soru": "Bu hadisten çıkarılabilecek en kapsamlı yargı aşağıdakilerden hangisidir?",
   "siklar": [
    "Sadaka verirken gizliliğe dikkat edilmelidir.",
-   "Zekât, sadakadan önce yerine getirilmelidir.",
    "Yardımlara en yakınlardan başlanmalıdır.",
+   "Zekât, sadakadan önce yerine getirilmelidir.",
    "Sadaka, güzel söz ve davranışlarla da yapılabilir."
   ],
   "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "din-8-lgs1-05",
@@ -100,14 +104,15 @@
   "metin": "\"Ey insanlar! Şüphesiz biz sizi bir erkek ile bir dişiden yarattık. Birbirinizle tanışmanız için sizi milletlere ve kabilelere ayırdık. Allah katında en değerli olanınız, O'na karşı gelmekten en çok sakınanınızdır...\" (Hucurât suresi, 13. ayet)",
   "soru": "Bu ayette asıl vurgulanan aşağıdakilerden hangisidir?",
   "siklar": [
-   "Üstünlük soyla değil, sorumluluk bilinciyledir.",
-   "Farklı milletler bir arada yaşayamaz.",
-   "İnsanlar önce kendi kabileleriyle tanışmalıdır.",
+   "Üstünlük soyda değil, takvadadır.",
+   "Milletler kendi içinde yardımlaşmalıdır.",
+   "Akrabalık bağları güçlü tutulmalıdır.",
    "Aile, toplumun temel yapı taşıdır."
   ],
   "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "din-8-lgs1-06",
@@ -122,14 +127,15 @@
   "metin": "Hz. Peygamber, akan bir nehirden abdest alınırken bile suyun gereğinden fazla kullanılmamasını öğütlemiştir. Kur'an-ı Kerim'de de \"...Yiyiniz, içiniz fakat israf etmeyiniz...\" (A'râf suresi, 31. ayet) buyrulur.",
   "soru": "Bu bilgilere göre aşağıdakilerden hangisi SÖYLENEMEZ?",
   "siklar": [
-   "İslam, kaynakların bilinçli kullanılmasını öğütler.",
-   "İsraftan kaçınmak dinî bir sorumluluktur.",
    "Kaynaklar bol olduğunda tüketim sınırlanmamalıdır.",
-   "Su gibi nimetlerin korunmasına önem verilmelidir."
+   "İslam, kaynakların bilinçli kullanılmasını öğütler.",
+   "Su gibi nimetlerin korunmasına önem verilmelidir.",
+   "İsraftan kaçınmak dinî bir sorumluluktur."
   ],
-  "cevap": 2,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "din-8-lgs1-07",
@@ -141,17 +147,18 @@
   "amac": "deneme",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Kâbe onarılırken Hacerülesved'i yerine kimin koyacağı konusunda Mekkeli kabileler arasında anlaşmazlık çıktı. Gerginlik büyürken Hz. Muhammed taşı bir örtünün üzerine koydu, her kabileden bir temsilcinin örtünün bir ucundan tutmasını istedi. Taş bu şekilde taşındıktan sonra onu kendi eliyle yerine yerleştirdi.",
+  "metin": "Kâbe onarılırken Hacerülesved'i yerine kimin koyacağı konusunda Mekkeli kabileler anlaşmazlığa düştü. Sonunda Kâbe'nin avlusuna ilk girecek kişinin hakem olmasına karar verdiler; ilk gelen Hz. Muhammed oldu. O, kendi örtüsünü yere serip taşı üzerine koydu ve her kabileden bir temsilcinin örtünün bir ucundan tutmasını istedi. Taş bu şekilde taşındıktan sonra onu kendi eliyle yerine yerleştirdi.",
   "soru": "Bu olay Hz. Muhammed'in aşağıdaki özelliklerinden hangisini öne çıkarır?",
   "siklar": [
-   "Sorunu herkesi gözeterek barışla çözmesini",
-   "Cömert davranarak yardımlaşmayı yaygınlaştırmasını",
-   "Zorluklar karşısında sabırla beklemesini",
-   "Cesaretiyle toplumun önüne geçmesini"
+   "Cömertçe kendi eşyasını paylaşmasını",
+   "Sorumluluğu cesaretle tek başına üstlenmesini",
+   "Kâbe'ye karşı duyduğu derin saygıyı",
+   "Herkesi gözeterek sorunu barışla çözmesini"
   ],
-  "cevap": 0,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "din-8-lgs1-08",
@@ -166,14 +173,15 @@
   "metin": "Mekkeli müşrikler, Hz. Muhammed'in peygamberliğini kabul etmedikleri hâlde değerli eşyalarını ona bırakmaya devam ediyorlardı. Hicret gecesi Hz. Muhammed, bu eşyaları sahiplerine teslim etmesi için Hz. Ali'yi Mekke'de bıraktı.",
   "soru": "Bu olay Hz. Muhammed'in hangi özelliğine örnektir?",
   "siklar": [
+   "Merhametine",
    "Cesaretine",
-   "Cömertliğine",
    "Güvenilirliğine",
-   "Merhametine"
+   "Cömertliğine"
   ],
   "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "din-8-lgs1-09",
@@ -195,7 +203,8 @@
   ],
   "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "din-8-lgs1-10",
@@ -210,14 +219,15 @@
   "metin": "Kur'an-ı Kerim'de geçmiş peygamberlerin ve toplumların kıssaları anlatılır. Bu kıssalarda olayların tarihi ve ayrıntıları üzerinde pek durulmaz; insanların ibret alması ve doğru davranışa yönelmesi amaçlanır.",
   "soru": "Buna göre Kur'an'daki kıssalarla ilgili aşağıdakilerden hangisi SÖYLENEMEZ?",
   "siklar": [
+   "Okuyanı doğru davranışa yönlendirir.",
    "Yaşananların sırasını öğretmeye odaklanır.",
    "İnsanların geçmişten ders çıkarmasını sağlar.",
-   "Okuyanı doğru davranışa yönlendirir.",
    "Geçmişten günümüze mesajlar taşır."
   ],
-  "cevap": 0,
+  "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "fen-8-lgs1-01",
@@ -239,7 +249,8 @@
   ],
   "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "fen-8-lgs1-02",
@@ -256,12 +267,13 @@
   "siklar": [
    "Türkiye'de yılın en uzun gündüzü yaşanır.",
    "Arjantin'de yaz mevsimi başlar.",
-   "İki ülkede de gece ve gündüz eşittir.",
-   "Işınlar Türkiye'ye en eğik açıyla gelir."
+   "Türkiye'de ve Arjantin'de gece ile gündüz eşittir.",
+   "Dünya, Güneş'e yılın en yakın konumundadır."
   ],
   "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "fen-8-lgs1-03",
@@ -283,7 +295,8 @@
   ],
   "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "fen-8-lgs1-04",
@@ -305,7 +318,8 @@
   ],
   "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "fen-8-lgs1-05",
@@ -327,7 +341,8 @@
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "fen-8-lgs1-06",
@@ -349,7 +364,8 @@
   ],
   "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "fen-8-lgs1-07",
@@ -371,7 +387,8 @@
   ],
   "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "fen-8-lgs1-08",
@@ -383,17 +400,18 @@
   "amac": "deneme",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Çölde yaşayan çöl tilkisinin büyük kulakları vücut ısısını dışarı atmasına yardımcı olur. Kutuplarda yaşayan kutup tilkisinin küçük kulakları ise ısı kaybını azaltır.",
+  "metin": "Çölde yaşayan çöl tilkisinin büyük kulakları vücut ısısını dışarı atmasına yardımcı olur. Kutuplarda yaşayan kutup tilkisinin küçük kulakları ise ısı kaybını azaltır. Çöl tilkisi daha çok böceklerle, kutup tilkisi kemirgenlerle beslenir.",
   "soru": "Bu bilgilere göre aşağıdakilerden hangisi söylenebilir?",
   "siklar": [
    "Canlılar ihtiyaç duydukları özellikleri isteyerek geliştirir.",
    "Kulak büyüklüğü, tilkilerin ortama uyumuna katkı sağlar.",
-   "Kutup tilkisi çöle götürülürse kulakları kısa sürede büyür.",
+   "Büyük kulaklar tilkilerin avlarını daha kolay duymasını sağlar.",
    "Tilkilerin kulak büyüklüğü beslenme biçimlerine bağlıdır."
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "fen-8-lgs1-09",
@@ -415,7 +433,8 @@
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "fen-8-lgs1-10",
@@ -437,7 +456,8 @@
   ],
   "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "fen-8-lgs1-11",
@@ -459,7 +479,8 @@
   ],
   "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "fen-8-lgs1-12",
@@ -481,7 +502,8 @@
   ],
   "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "fen-8-lgs1-13",
@@ -503,7 +525,8 @@
   ],
   "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "fen-8-lgs1-14",
@@ -525,7 +548,8 @@
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "fen-8-lgs1-15",
@@ -547,7 +571,8 @@
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "fen-8-lgs1-16",
@@ -569,7 +594,8 @@
   ],
   "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "fen-8-lgs1-17",
@@ -591,7 +617,8 @@
   ],
   "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "fen-8-lgs1-18",
@@ -606,14 +633,15 @@
   "metin": "Bir su bitkisi bir ışık kaynağından farklı uzaklıklara konularak bir dakikada çıkardığı gaz kabarcıkları sayılmıştır: 10 cm'de 30 kabarcık, 20 cm'de 18 kabarcık, 40 cm'de 8 kabarcık.",
   "soru": "Bu deneyle ilgili aşağıdakilerden hangisi söylenebilir?",
   "siklar": [
-   "Işık şiddeti azaldıkça fotosentez hızı azalmıştır.",
+   "Aydınlanma azaldıkça fotosentez yavaşlamıştır.",
    "Çıkan kabarcıklar solunumla oluşan karbondioksittir.",
-   "Kaynak uzaklaştıkça bitkinin kütlesi artmıştır.",
+   "Fotosentez hızını sıcaklık belirlemiştir.",
    "Bitki ışığa yaklaştıkça kabarcık sayısı azalmıştır."
   ],
   "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "fen-8-lgs1-19",
@@ -635,7 +663,8 @@
   ],
   "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "fen-8-lgs1-20",
@@ -657,7 +686,8 @@
   ],
   "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-lgs1-01",
@@ -679,7 +709,8 @@
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-lgs1-02",
@@ -701,7 +732,8 @@
   ],
   "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-lgs1-03",
@@ -723,7 +755,8 @@
   ],
   "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-lgs1-04",
@@ -738,14 +771,15 @@
   "metin": "Receptionist: Good morning, Star Language School. How can I help you? Jack: Hi, this is Jack Brown. Can I speak to Mrs Taylor, please? Receptionist: I'm sorry, she is in a class right now. Would you like to leave a message? Jack: Yes, please. Could you tell her that I can't come to the lesson tomorrow? Receptionist: Sure. Can you spell your surname, please? Jack: B-R-O-W-N.",
   "soru": "According to the conversation, which of the following is NOT true?",
   "siklar": [
-   "Jack is calling a language school.",
    "Mrs Taylor is busy at the moment.",
    "Jack leaves a message for Mrs Taylor.",
-   "Jack will attend the lesson tomorrow."
+   "Jack will attend the lesson tomorrow.",
+   "Jack is calling a language school."
   ],
-  "cevap": 3,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-lgs1-05",
@@ -760,14 +794,15 @@
   "metin": "ONLINE SAFETY TIPS — Don't share your password with anyone. - - - -. Don't download files from unknown websites. Think twice before you post a photo.",
   "soru": "Which of the following does NOT fill in the blank above?",
   "siklar": [
-   "Use strong passwords with numbers",
    "Don't accept requests from strangers",
-   "Share your home address on social media",
+   "Clean your keyboard once a week",
+   "Use strong passwords with numbers",
    "Log out when you use a shared computer"
   ],
-  "cevap": 2,
+  "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-lgs1-06",
@@ -782,14 +817,15 @@
   "metin": "Ali loves adventure sports. He thinks rafting is more dangerous than canoeing. He also says paragliding is the most dangerous activity he has ever tried. For him, hiking is the safest one.",
   "soru": "According to Ali, which of the following is true?",
   "siklar": [
-   "Canoeing is more dangerous than rafting.",
    "Paragliding is more dangerous than hiking.",
-   "Hiking is the most dangerous activity.",
+   "Ali hasn't tried paragliding yet.",
+   "Ali thinks canoeing is the most dangerous activity.",
    "Rafting is safer than hiking."
   ],
-  "cevap": 1,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-lgs1-07",
@@ -804,14 +840,15 @@
   "metin": "Last summer, my family and I visited Cappadocia. We stayed in a cave hotel for four nights. Early one morning, we went on a hot-air balloon tour. The view was amazing, but it was very cold.",
   "soru": "Which of the following questions does NOT have an answer in the text?",
   "siklar": [
+   "When did they go on the tour?",
    "How long did they stay?",
    "Where did they stay?",
-   "How much did the tour cost?",
-   "When did they go on the tour?"
+   "How much did the tour cost?"
   ],
-  "cevap": 2,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-lgs1-08",
@@ -833,7 +870,8 @@
   ],
   "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-lgs1-09",
@@ -849,13 +887,14 @@
   "soru": "According to the text, which of the following is false?",
   "siklar": [
    "He studied medicine in Türkiye.",
-   "He did his research in the USA.",
+   "He was born in Mardin in 1946.",
    "He won the Nobel Prize in Physics.",
-   "He was born in the city of Mardin."
+   "He did his research in the USA."
   ],
   "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-lgs1-10",
@@ -870,14 +909,15 @@
   "metin": "EARTHQUAKE SAFETY — Before: Prepare an emergency kit with water, food and a torch. During: Drop, cover and hold on. Stay away from windows. After: Check yourself for injuries. Use the stairs, not the lift.",
   "soru": "Which of the following should you do DURING an earthquake?",
   "siklar": [
-   "Prepare an emergency kit",
-   "Keep away from windows",
    "Check yourself for injuries",
-   "Use the stairs, not the lift"
+   "Hold on to a tall bookshelf",
+   "Get under a strong desk",
+   "Run outside as fast as you can"
   ],
-  "cevap": 1,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-01",
@@ -892,14 +932,15 @@
   "metin": "You need this to cut vegetables.",
   "soru": "Which kitchen tool is it?",
   "siklar": [
-   "cup",
    "plate",
    "spoon",
+   "cup",
    "knife"
   ],
   "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-02",
@@ -914,14 +955,15 @@
   "metin": "Put the eggs in hot water and wait for ten minutes.",
   "soru": "Which cooking method is this?",
   "siklar": [
-   "bake",
-   "boil",
    "fry",
-   "grill"
+   "boil",
+   "grill",
+   "bake"
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-03",
@@ -943,7 +985,8 @@
   ],
   "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-04",
@@ -959,13 +1002,14 @@
   "soru": "Which word fills in the blank?",
   "siklar": [
    "bake",
+   "pour",
    "boil",
-   "peel",
-   "pour"
+   "peel"
   ],
   "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-05",
@@ -981,13 +1025,14 @@
   "soru": "Which verb means \"remove the skin\"?",
   "siklar": [
    "stir",
-   "mix",
    "peel",
-   "add"
+   "add",
+   "mix"
   ],
-  "cevap": 2,
+  "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-06",
@@ -1002,14 +1047,15 @@
   "metin": "Ayşe: What do you need for a cheese sandwich? Mert: Bread, cheese and some tomatoes.",
   "soru": "Which one does Mert NOT need?",
   "siklar": [
-   "rice",
-   "bread",
+   "tomatoes",
    "cheese",
-   "tomatoes"
+   "bread",
+   "rice"
   ],
-  "cevap": 0,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-07",
@@ -1025,13 +1071,14 @@
   "soru": "What should you do just before you add the tomatoes?",
   "siklar": [
    "Chop the onions and peppers",
-   "Break the eggs into the pan",
    "Stir the eggs in the pan",
-   "Fry the onions and peppers"
+   "Fry the onions and peppers",
+   "Break the eggs into the pan"
   ],
-  "cevap": 3,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-08",
@@ -1046,14 +1093,15 @@
   "metin": "To make lemonade, you need lemons, water, sugar and ice. You squeeze the lemons, add water and sugar, and stir well.",
   "soru": "Which of the following is NOT a step in the recipe?",
   "siklar": [
-   "Add sugar",
    "Boil the water",
+   "Squeeze the lemons",
    "Stir well",
-   "Squeeze the lemons"
+   "Add sugar"
   ],
-  "cevap": 1,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-09",
@@ -1068,14 +1116,15 @@
   "metin": "Elif: How much flour do we need? Can: Two cups. And a pinch of salt.",
   "soru": "What does \"a pinch of salt\" mean?",
   "siklar": [
-   "a big bag",
+   "a whole cup",
    "a tiny amount",
-   "no salt",
-   "two cups"
+   "a big handful",
+   "a full spoon"
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-10",
@@ -1090,14 +1139,15 @@
   "metin": "Grandma's tip: \"Don't open the oven door while the cake is baking. It can sink.\"",
   "soru": "According to Grandma, what should you NOT do?",
   "siklar": [
-   "Wait for the cake to bake",
-   "Let the cake bake in the oven",
    "Use an oven to bake the cake",
-   "Open the oven while baking"
+   "Wait for the cake to bake",
+   "Open the oven while baking",
+   "Check the cake after it has baked"
   ],
-  "cevap": 3,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-11",
@@ -1109,17 +1159,18 @@
   "amac": "tekrar",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Kerem: I don't eat meat. Do you have a recipe without meat? Chef: Sure, try our vegetable soup.",
+  "metin": "Kerem: I don't eat meat. Do you have a dish without meat? Chef: Sure, try our vegetable soup. Our chicken soup is very popular, but it has meat.",
   "soru": "Why does the chef suggest vegetable soup?",
   "siklar": [
-   "Kerem is very hungry.",
-   "Kerem wants dessert.",
-   "Kerem doesn't eat meat.",
-   "The soup is cheap."
+   "Kerem doesn't want any meat.",
+   "The chicken soup is very popular.",
+   "Kerem wants a light dessert.",
+   "The vegetable soup is cheap."
   ],
-  "cevap": 2,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-12",
@@ -1131,17 +1182,18 @@
   "amac": "tekrar",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Group A: slice, chop, grate. Group B: pan, pot, bowl.",
+  "metin": "Group A: slice, chop, grate. Group B: boil, fry, bake.",
   "soru": "Which word can go in Group B?",
   "siklar": [
-   "oven",
-   "fry",
    "peel",
-   "boil"
+   "stir",
+   "serve",
+   "grill"
   ],
-  "cevap": 0,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-13",
@@ -1163,7 +1215,8 @@
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-14",
@@ -1175,17 +1228,18 @@
   "amac": "tekrar",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Lara: The pasta is ready! Ali: Great. Can you - - - - the water out?",
-  "soru": "Which word fills in the blank?",
+  "metin": "Lara: The pasta is ready, but it is still in the hot water. Ali: OK, I'll - - - -.",
+  "soru": "Which one fits in the blank?",
   "siklar": [
-   "peel",
-   "bake",
-   "pour",
-   "grate"
+   "boil some water",
+   "put the pasta in the pot",
+   "wash the pan",
+   "pour the water out"
   ],
-  "cevap": 2,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-15",
@@ -1200,14 +1254,15 @@
   "metin": "Fruit salad: First, peel the bananas and oranges. Next, slice the strawberries. After that, mix all the fruit in a bowl. Finally, add some yogurt on top.",
   "soru": "Which of the following is true?",
   "siklar": [
+   "You peel the strawberries.",
+   "You mix the fruit before slicing.",
    "You add yogurt at the end.",
-   "You don't need a bowl.",
-   "You slice the bananas first.",
-   "You cook the fruit in a pan."
+   "You slice the bananas first."
   ],
-  "cevap": 0,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-16",
@@ -1222,14 +1277,15 @@
   "metin": "Deniz: I'd like to make cookies, but we don't have any butter. Mom: Then you can use olive oil instead.",
   "soru": "What does Mom suggest?",
   "siklar": [
-   "not cooking anything today",
-   "buying cookies from a shop",
+   "using oil instead of butter",
    "making a cake instead of cookies",
-   "using oil instead of butter"
+   "not cooking anything today",
+   "buying cookies from a shop"
   ],
-  "cevap": 3,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-17",
@@ -1244,14 +1300,15 @@
   "metin": "Recipe note: \"Fry the potatoes until they are brown. Don't put them in cold oil, or they get soft.\"",
   "soru": "What happens if you put the potatoes in cold oil?",
   "siklar": [
-   "They get brown quickly.",
+   "They burn.",
    "They become crispy.",
    "They get soft.",
-   "They burn."
+   "They get brown quickly."
   ],
   "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-18",
@@ -1273,7 +1330,8 @@
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-19",
@@ -1289,13 +1347,14 @@
   "soru": "How long do you cook the rice on low heat?",
   "siklar": [
    "fifteen minutes",
-   "two minutes",
+   "fifty minutes",
    "five minutes",
-   "fifty minutes"
+   "two minutes"
   ],
   "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-20",
@@ -1310,14 +1369,15 @@
   "metin": "Chef Ali's advice: \"A good cook tastes the food while cooking. If it needs more salt, add a little at a time. You can always add more, but you can't take it out.\"",
   "soru": "What is the main idea of Chef Ali's advice?",
   "siklar": [
-   "Don't taste food while cooking.",
-   "Don't use salt in food.",
-   "Add a lot of salt at the start.",
+   "Use less salt than the recipe says.",
+   "Taste the food at the end.",
+   "Add the salt at the beginning.",
    "Add salt slowly and carefully."
   ],
   "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-21",
@@ -1333,13 +1393,14 @@
   "soru": "What does Can want?",
   "siklar": [
    "to book a hotel room",
-   "to send Mr Demir a letter",
    "to leave the office",
-   "to talk to Mr Demir"
+   "to talk to Mr Demir",
+   "to send Mr Demir a letter"
   ],
-  "cevap": 3,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-22",
@@ -1354,14 +1415,15 @@
   "metin": "\"Hold on, please. I'll put you through.\"",
   "soru": "What does \"hold on\" mean?",
   "siklar": [
-   "hang up",
+   "call again",
    "wait",
    "speak louder",
-   "call again"
+   "hang up"
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-23",
@@ -1376,14 +1438,15 @@
   "metin": "Selin calls her friend, but nobody answers. She hears: \"Please leave your message after the beep.\"",
   "soru": "What can Selin do now?",
   "siklar": [
-   "leave a short message",
    "wait for the beep again",
+   "send her friend a letter",
    "speak to her friend",
-   "send her friend a letter"
+   "leave a short message"
   ],
-  "cevap": 0,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-24",
@@ -1398,14 +1461,15 @@
   "metin": "Secretary: I'm sorry, Ms Arslan is in a meeting. Can I take a message? Mert: Yes, please. Can you ask her to call me back?",
   "soru": "What does Mert want Ms Arslan to do?",
   "siklar": [
+   "return his call",
+   "send him an e-mail",
    "come to a meeting",
-   "send an e-mail",
-   "call him back",
-   "hold on"
+   "visit his office"
   ],
-  "cevap": 2,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-25",
@@ -1421,13 +1485,14 @@
   "soru": "What is the problem?",
   "siklar": [
    "Bora is busy at the moment.",
-   "Ali reached another person.",
    "Ali's phone is broken.",
+   "Ali reached another person.",
    "The line to Bora's house is noisy."
   ],
-  "cevap": 1,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-26",
@@ -1442,14 +1507,15 @@
   "metin": "Ece: Can I speak to Deniz? Mother: She isn't at home now. She'll be back at six. Ece: OK, I'll call again later.",
   "soru": "When can Ece speak to Deniz?",
   "siklar": [
+   "after six o'clock",
    "in the morning",
    "right now",
-   "next week",
-   "after six o'clock"
+   "next week"
   ],
-  "cevap": 3,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-27",
@@ -1464,14 +1530,15 @@
   "metin": "Kaan: Sorry, I can't hear you. The line is very bad. Melis: OK, I'll call you back in a minute.",
   "soru": "Why will Melis call back?",
   "siklar": [
-   "Melis is busy.",
-   "Kaan has the wrong number.",
+   "Kaan is in a meeting.",
    "The connection is bad.",
-   "Kaan is in a meeting."
+   "Melis is busy.",
+   "Kaan has the wrong number."
   ],
-  "cevap": 2,
+  "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-28",
@@ -1486,14 +1553,15 @@
   "metin": "Receptionist: City Hospital. How can I help you? Murat: I'd like to make an appointment with Dr Kaya. Receptionist: She's available on Tuesday at 10 a.m. or Thursday at 3 p.m. Murat: Thursday is better for me.",
   "soru": "When will Murat see Dr Kaya?",
   "siklar": [
-   "on Thursday at 3 p.m.",
-   "on Tuesday at 10 a.m.",
+   "on Tuesday at 3 p.m.",
    "on Thursday at 10 a.m.",
-   "on Tuesday at 3 p.m."
+   "on Tuesday at 10 a.m.",
+   "on Thursday at 3 p.m."
   ],
-  "cevap": 0,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-29",
@@ -1508,14 +1576,15 @@
   "metin": "Zeynep: Hi, can I speak to Ahmet? Ahmet's brother: Who's calling, please? Zeynep: It's Zeynep, his classmate. Ahmet's brother: Just a moment, I'll get him.",
   "soru": "Which of the following is true?",
   "siklar": [
-   "Ahmet's brother answers the phone.",
    "Zeynep leaves a message for Ahmet.",
-   "Zeynep is Ahmet's younger sister.",
-   "Ahmet is not at home right now."
+   "Ahmet is not at home right now.",
+   "Ahmet's brother answers the phone.",
+   "Zeynep is Ahmet's younger sister."
   ],
-  "cevap": 0,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-tekrar1-30",
@@ -1537,7 +1606,8 @@
   ],
   "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-test1-01",
@@ -1552,14 +1622,15 @@
   "metin": "Ali: Would you like to come to my birthday party on Sunday? Elif: - - - -",
   "soru": "Which response ACCEPTS the invitation?",
   "siklar": [
-   "Maybe another time.",
-   "I'm afraid I can't.",
-   "Sorry, I'm busy.",
-   "Sure, I'd love to."
+   "I had a great time at your party.",
+   "Sure, I'd love to. See you there!",
+   "Thanks, but I'm visiting my grandma.",
+   "Happy birthday! This is for you."
   ],
-  "cevap": 3,
+  "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-test1-02",
@@ -1576,12 +1647,13 @@
   "siklar": [
    "Please forgive me, I'm so sorry.",
    "See you at school tomorrow.",
-   "I hope you have a great trip.",
-   "Thank you for the lovely gift."
+   "Thank you for the lovely gift.",
+   "Happy birthday! Have a great day."
   ],
   "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-test1-03",
@@ -1603,7 +1675,8 @@
   ],
   "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-test1-04",
@@ -1618,14 +1691,15 @@
   "metin": "Zeynep: Can you help me with my science project tomorrow? Burak: I'd love to, but I have a piano lesson. How about Saturday?",
   "soru": "What does Burak do?",
   "siklar": [
+   "He cancels his piano lesson.",
    "He asks Zeynep for help.",
    "He refuses and offers another day.",
-   "He accepts the offer for tomorrow.",
-   "He cancels his piano lesson."
+   "He accepts the offer for tomorrow."
   ],
-  "cevap": 1,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-test1-05",
@@ -1640,14 +1714,15 @@
   "metin": "Deniz and Selin have been friends since kindergarten. They have different hobbies: Deniz likes football, Selin likes painting. But they always help each other with homework and celebrate each other's birthdays.",
   "soru": "What can we understand from the text?",
   "siklar": [
-   "Selin plays football with Deniz.",
    "They do homework separately.",
+   "Deniz and Selin met last year.",
    "Friends don't need the same hobbies.",
-   "Deniz and Selin met last year."
+   "Selin plays football with Deniz."
   ],
   "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-test1-06",
@@ -1662,14 +1737,15 @@
   "metin": "Ece: I'm going to the cinema tonight. Do you want to join me? Mert: That sounds great! What time?",
   "soru": "How does Mert feel about the invitation?",
   "siklar": [
-   "happy",
-   "angry",
-   "bored",
-   "worried"
+   "relieved",
+   "surprised",
+   "proud",
+   "happy"
   ],
-  "cevap": 0,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-test1-07",
@@ -1684,14 +1760,15 @@
   "metin": "Arda: I'm crazy about skateboarding. I do it every afternoon.",
   "soru": "What does \"crazy about\" mean here?",
   "siklar": [
-   "never try",
-   "can't do",
    "really like",
-   "hate"
+   "sometimes try",
+   "be good at",
+   "often watch"
   ],
-  "cevap": 2,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-test1-08",
@@ -1709,11 +1786,12 @@
    "She often goes jogging before school.",
    "She usually watches films at weekends.",
    "She gets up at 9 a.m. on weekdays.",
-   "She sometimes watches TV on weekdays."
+   "She goes jogging at weekends."
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-test1-09",
@@ -1735,7 +1813,8 @@
   ],
   "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-test1-10",
@@ -1750,14 +1829,15 @@
   "metin": "Ahmet: How often do you go to the gym? Tuna: - - - -",
   "soru": "Which answer fits?",
   "siklar": [
+   "At the gym.",
    "With my brother.",
-   "By bus.",
    "Twice a week.",
-   "At the gym."
+   "By bus."
   ],
   "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-test1-11",
@@ -1772,14 +1852,15 @@
   "metin": "Selin thinks teenagers spend too much time online. She believes they should do more outdoor activities like hiking and cycling. She also says sports help teens make new friends.",
   "soru": "What is Selin's main opinion?",
   "siklar": [
-   "Teens should use the internet more.",
-   "Sports are boring for most teenagers.",
-   "Hiking is too dangerous for teenagers.",
+   "Teenagers should make friends online.",
+   "Teens make new friends mostly through sports.",
+   "Cycling is better than hiking for teens.",
    "Teens should spend more time outdoors."
   ],
   "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-test1-12",
@@ -1794,14 +1875,15 @@
   "metin": "Kaan's weekly plan: Monday – guitar lesson, Wednesday – basketball, Friday – guitar lesson, Saturday – visiting grandparents.",
   "soru": "How often does Kaan have a guitar lesson?",
   "siklar": [
-   "once a week",
+   "three times a week",
    "twice a week",
-   "every day",
-   "three times a week"
+   "once a week",
+   "every day"
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-test1-13",
@@ -1813,7 +1895,7 @@
   "amac": "test",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Four teens: Ada: \"I prefer staying home and reading.\" Batu: \"I'd rather go to concerts than watch TV.\" Cem: \"I enjoy both sports and music.\" Dila: \"I don't like crowded places.\"",
+  "metin": "Four teens talk about their free time. Ada: \"I prefer staying home and reading.\" Batu: \"I love being in big crowds at concerts.\" Cem: \"I enjoy listening to music at home.\" Dila: \"I don't like crowded places.\"",
   "soru": "Who would probably enjoy a big music festival the most?",
   "siklar": [
    "Ada",
@@ -1823,7 +1905,8 @@
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-test1-14",
@@ -1838,14 +1921,15 @@
   "metin": "We use a - - - - to stir the soup.",
   "soru": "Which word fills in the blank?",
   "siklar": [
-   "spoon",
    "knife",
    "fridge",
+   "spoon",
    "oven"
   ],
-  "cevap": 0,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-test1-15",
@@ -1860,14 +1944,15 @@
   "metin": "Chocolate cake: Mix the sugar and butter. Add the eggs and flour. Pour the mixture into a cake tin. Bake it for 40 minutes.",
   "soru": "What do you do after adding the eggs and flour?",
   "siklar": [
-   "Mix the sugar and butter.",
    "Bake it for 40 minutes.",
-   "Pour the mixture into a tin.",
-   "Eat the cake with your friends."
+   "Mix the sugar and butter.",
+   "Eat the cake with your friends.",
+   "Pour the mixture into a tin."
   ],
-  "cevap": 2,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-test1-16",
@@ -1879,17 +1964,18 @@
   "amac": "test",
   "tur": "normal",
   "olumsuz": true,
-  "metin": "Cooking methods: boil, fry, bake, grill.",
+  "metin": "Cooking methods use heat to make food ready to eat.",
   "soru": "Which of the following is NOT a cooking method?",
   "siklar": [
-   "boil",
+   "grate",
    "bake",
-   "fry",
-   "grate"
+   "boil",
+   "grill"
   ],
-  "cevap": 3,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-test1-17",
@@ -1911,7 +1997,8 @@
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-test1-18",
@@ -1919,21 +2006,22 @@
   "sinif": 8,
   "unite": 3,
   "cikti": null,
-  "zorluk": 3,
+  "zorluk": 2,
   "amac": "test",
   "tur": "normal",
   "olumsuz": false,
   "metin": "Ayran is a popular Turkish drink. To make it, you mix yogurt with cold water and add a little salt. Then you whisk it until it is foamy.",
-  "soru": "Which ingredient is NOT in ayran?",
+  "soru": "What makes the ayran foamy?",
   "siklar": [
-   "yogurt",
-   "water",
-   "salt",
-   "sugar"
+   "whisking it for a while",
+   "adding a little salt",
+   "using very cold water",
+   "mixing yogurt with water"
   ],
-  "cevap": 3,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-test1-19",
@@ -1948,14 +2036,15 @@
   "metin": "Recipe: \"Grill the chicken for ten minutes on each side.\"",
   "soru": "How long do you grill the chicken in total?",
   "siklar": [
-   "twenty minutes",
-   "ten minutes",
+   "five minutes",
    "thirty minutes",
-   "five minutes"
+   "twenty minutes",
+   "ten minutes"
   ],
-  "cevap": 0,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "ingilizce-8-test1-20",
@@ -1967,7 +2056,7 @@
   "amac": "test",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Four friends cook a meal together. Ela chops the onions. Mert fries them after Ela finishes. Sena adds the tomatoes after Mert. Kaya serves the meal at the end.",
+  "metin": "Four friends cook a meal together. Kaya serves the meal at the end. Sena adds the tomatoes after Mert fries the onions. Mert can only start after Ela chops the onions.",
   "soru": "Who does the third job?",
   "siklar": [
    "Ela",
@@ -1977,7 +2066,8 @@
   ],
   "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "inkilap-8-lgs1-01",
@@ -1992,14 +2082,15 @@
   "metin": "Atatürk: \"Dünyada her şey için, medeniyet için, hayat için, muvaffakiyet için en hakiki mürşit ilimdir, fendir.\"",
   "soru": "Atatürk bu sözüyle Atatürk ilke ve inkılaplarını oluşturan esaslardan hangisine vurgu yapmıştır?",
   "siklar": [
-   "Millî egemenlik",
-   "Bağımsızlık ve özgürlük",
+   "Çağdaşlaşma",
    "Akılcılık ve bilimsellik",
-   "Millî birlik ve beraberlik"
+   "Millî kültürün geliştirilmesi",
+   "Egemenliğin millete ait olması"
   ],
-  "cevap": 2,
+  "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "inkilap-8-lgs1-02",
@@ -2021,7 +2112,8 @@
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "inkilap-8-lgs1-03",
@@ -2036,14 +2128,15 @@
   "metin": "Güney Cephesi'nde Fransızlara ve onlarla birlikte hareket eden Ermeni gruplarına karşı mücadeleyi, bölge halkından oluşan Kuvâ-yı Millîye yürütmüştür. Maraş, Antep ve Urfa'da halk büyük fedakârlık göstermiş; bu direnişler daha sonra bu şehirlere \"kahraman\", \"gazi\" ve \"şanlı\" unvanlarının verilmesiyle onurlandırılmıştır. Fransa, 1921'de TBMM ile Ankara Antlaşması'nı imzalayarak bölgeden çekilmiştir.",
   "soru": "Bu bilgilere göre aşağıdakilerden hangisi SÖYLENEMEZ?",
   "siklar": [
-   "Bölgedeki zafer, düzenli ordu sayesinde kazanılmıştır.",
-   "Fransızlar bölgede yerel gruplardan destek almıştır.",
+   "Bölgedeki direniş TBMM'nin düzenli birlikleriyle yürütülmüştür.",
+   "Halkın gösterdiği fedakârlık sonraki yıllarda unutulmamıştır.",
    "Mücadele, sonunda diplomatik bir anlaşmayla sonuçlanmıştır.",
-   "Halkın gösterdiği fedakârlık sonraki yıllarda unutulmamıştır."
+   "Fransızlar bölgede yerel gruplardan destek almıştır."
   ],
   "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "inkilap-8-lgs1-04",
@@ -2055,17 +2148,18 @@
   "amac": "deneme",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Sakarya Savaşı öncesinde Başkomutan Mustafa Kemal Paşa, Tekâlif-i Millîye emirleriyle her aileden bir kat çamaşır, bir çift çorap ve bir çift çarık verilmesini; halkın elindeki silah ve cephanenin orduya teslim edilmesini; tüccarların elindeki bazı malların yüzde kırkına orduya ait olmak üzere el konulmasını istemiştir. Halk, imkânlarını seferber ederek bu emirleri yerine getirmiştir.",
-  "soru": "Bu durum aşağıdakilerden hangisinin göstergesidir?",
+  "metin": "Sakarya Savaşı öncesinde TBMM'nin verdiği yetkiyle Başkomutan Mustafa Kemal Paşa, Tekâlif-i Millîye emirlerini yayımladı. Bu emirlerle her aileden bir kat çamaşır, bir çift çorap ve bir çift çarık; halkın elindeki silah ve cephane; tüccarların elindeki bazı malların yüzde kırkı orduya istendi. Halk, kıt imkânlarına rağmen bu emirleri yerine getirdi.",
+  "soru": "Halkın bu emirler karşısındaki tutumu aşağıdakilerden hangisinin göstergesidir?",
   "siklar": [
-   "Laik devlet anlayışının",
-   "Ulusal birlik ve dayanışmanın",
+   "Halkçılık ilkesinin uygulanmasının",
+   "Millî egemenliğin yönetime yansımasının",
    "Ekonomide devletçilik ilkesinin",
-   "Çok partili siyasi hayatın"
+   "Ulusal birlik ve dayanışmanın"
   ],
-  "cevap": 1,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "inkilap-8-lgs1-05",
@@ -2087,7 +2181,8 @@
   ],
   "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "inkilap-8-lgs1-06",
@@ -2102,14 +2197,15 @@
   "metin": "Cumhuriyet'in ilk yıllarında eğitim ve kültür alanında yapılan bazı çalışmalar şunlardır: 3 Mart 1924: Tevhid-i Tedrisat Kanunu ile bütün eğitim kurumları Maarif Vekâletine bağlandı. 1 Kasım 1928: Yeni Türk harfleri kabul edildi; ardından yetişkinler için Millet Mektepleri açıldı. 1931: Türk Tarihi Tetkik Cemiyeti kuruldu. 1932: Türk Dili Tetkik Cemiyeti kuruldu.",
   "soru": "Bu çalışmalarla aşağıdakilerden hangisinin amaçlandığı SÖYLENEMEZ?",
   "siklar": [
+   "Mesleki ve teknik eğitimin yaygınlaştırılması",
+   "Millî tarih ve dil bilincinin güçlendirilmesi",
    "Eğitimde birlik ve devlet denetiminin sağlanması",
-   "Okuma yazma oranının yükseltilmesi",
-   "Millî tarih ve dil bilincinin güçlenmesi",
-   "Eski eğitim anlayışının sürdürülmesi"
+   "Okuma yazma oranının yükseltilmesi"
   ],
-  "cevap": 3,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "inkilap-8-lgs1-07",
@@ -2131,7 +2227,8 @@
   ],
   "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "inkilap-8-lgs1-08",
@@ -2146,14 +2243,15 @@
   "metin": "1930'lu yıllarda İtalya'nın Akdeniz'deki yayılmacı politikası ve Almanya'daki gelişmeler Avrupa'da yeni bir savaş endişesini artırmıştı. Türkiye 1934'te Yunanistan, Romanya ve Yugoslavya ile Balkan Antantı'nı; 1937'de İran, Irak ve Afganistan ile Sadabat Paktı'nı imzaladı.",
   "soru": "Bu bilgilere göre Türkiye'nin dış politikası ile ilgili aşağıdakilerden hangisine ulaşılabilir?",
   "siklar": [
-   "Yakın çevresinde iş birliğiyle güvenlik ortamı oluşturmaya çalışmıştır.",
+   "Batılı büyük devletlerle askerî ittifak kurmuştur.",
    "Akdeniz'deki gelişmeler karşısında İtalya ile ittifak kurmuştur.",
-   "Doğu komşularıyla olan sınır sorunlarını savaşla çözmüştür.",
+   "Yakın çevresinde iş birliğiyle güvenliği sağlamaya çalışmıştır.",
    "Avrupa'daki gelişmeler üzerine tarafsızlığını bırakmıştır."
   ],
-  "cevap": 0,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "inkilap-8-lgs1-09",
@@ -2168,14 +2266,15 @@
   "metin": "İkinci Dünya Savaşı sırasında Türkiye savaşa girmemek için denge politikası izledi. Şubat 1945'te kurulacak Birleşmiş Milletler'in kurucu üyesi olabilmek için Almanya ve Japonya'ya savaş ilan etti, ancak cephelere asker göndermedi. Savaş yıllarında ordunun sürekli hazır tutulması ekonomide sıkıntılara yol açtı; bazı şehirlerde ekmek karneyle dağıtıldı.",
   "soru": "Bu bilgilere göre aşağıdakilerden hangisi SÖYLENEMEZ?",
   "siklar": [
+   "Türkiye, savaş sonrası kurulacak uluslararası düzende yer almak istemiştir.",
    "Türkiye, çatışmaların dışında kalmaya çalışmıştır.",
-   "Savaş ortamı, ülkede geçim sıkıntısı yaratmıştır.",
    "Türk ordusu Mihver Devletleri'ne karşı savaşa katılmıştır.",
-   "Türkiye, savaş sonrası kurulacak uluslararası düzende yer almak istemiştir."
+   "Savaş ortamı, ülkede geçim sıkıntısı yaratmıştır."
   ],
   "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "inkilap-8-lgs1-10",
@@ -2197,7 +2296,8 @@
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "inkilap-8-tekrar1-01",
@@ -2209,17 +2309,18 @@
   "amac": "tekrar",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Mustafa Kemal, Millî Mücadele'yi başlatmak için İstanbul'dan Bandırma Vapuru ile yola çıkmış ve Anadolu'ya ayak basmıştır.",
+  "metin": "Mondros Ateşkes Antlaşması'ndan (30 Ekim 1918) yaklaşık altı buçuk ay sonra Mustafa Kemal, 9. Ordu Müfettişi olarak Bandırma Vapuru ile Samsun'a çıktı.",
   "soru": "Mustafa Kemal'in Samsun'a çıktığı tarih aşağıdakilerden hangisidir?",
   "siklar": [
-   "23 Nisan 1920",
-   "30 Ağustos 1922",
+   "19 Mayıs 1919",
    "29 Ekim 1923",
-   "19 Mayıs 1919"
+   "23 Nisan 1920",
+   "30 Ağustos 1922"
   ],
-  "cevap": 3,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "inkilap-8-tekrar1-02",
@@ -2231,17 +2332,23 @@
   "amac": "tekrar",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Mustafa Kemal'in yayımladığı bir genelgede şu ifadeler yer almıştır: \"Vatanın bütünlüğü, milletin bağımsızlığı tehlikededir. Milletin bağımsızlığını yine milletin azim ve kararı kurtaracaktır.\"",
+  "metin": "Mustafa Kemal'in yayımladığı bir belgede şu ifadeler yer almıştır: \"Vatanın bütünlüğü, milletin bağımsızlığı tehlikededir. Milletin bağımsızlığını yine milletin azim ve kararı kurtaracaktır.\"",
   "soru": "Bu ifadeler hangi belgede yer almaktadır?",
   "siklar": [
+   "Misak-ı Millî",
    "Amasya Genelgesi",
    "Havza Genelgesi",
-   "Mondros Ateşkes Antlaşması",
-   "Misak-ı Millî"
+   "Erzurum Kongresi kararları"
   ],
-  "cevap": 0,
+  "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-tekrar1-08",
+   "inkilap-8-tekrar1-10",
+   "inkilap-8-tekrar1-15",
+   "inkilap-8-tekrar1-18"
+  ]
  },
  {
   "id": "inkilap-8-tekrar1-03",
@@ -2256,14 +2363,15 @@
   "metin": "Havza Genelgesi'nde, İzmir'in işgali başta olmak üzere yaşanan işgallerin halk tarafından protesto edilmesi istenmiştir.",
   "soru": "Buna göre Havza Genelgesi'nin amacı aşağıdakilerden hangisidir?",
   "siklar": [
-   "Saltanatı ve hilafeti kaldırmak",
-   "Halkta millî bilinç uyandırmak",
+   "Ankara'da yeni bir meclis açmak",
    "Düzenli orduyu hemen kurmak",
-   "Ankara'da yeni bir meclis açmak"
+   "Halkta millî bilinç uyandırmak",
+   "Saltanatı ve hilafeti kaldırmak"
   ],
-  "cevap": 1,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "inkilap-8-tekrar1-04",
@@ -2278,14 +2386,17 @@
   "metin": "Erzurum Kongresi'ne yalnızca Doğu Anadolu'daki illerden delegeler katılmıştır.",
   "soru": "Bu bilgiye göre Erzurum Kongresi için aşağıdakilerden hangisi söylenebilir?",
   "siklar": [
-   "İtilaf Devletleri tarafından düzenlenmiştir.",
-   "Osmanlı Mebusan Meclisi'nde yapılmıştır.",
-   "Toplanış biçimi bakımından bölgeseldir.",
-   "Kurtuluş Savaşı'ndan sonra toplanmıştır."
+   "Sivas Kongresi'nden sonra toplanmıştır.",
+   "Temsil Heyeti'nin çağrısıyla toplanmıştır.",
+   "Alınan kararlar Doğu Anadolu ile sınırlıdır.",
+   "Toplanış biçimi bakımından bölgeseldir."
   ],
-  "cevap": 2,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-tekrar1-16"
+  ]
  },
  {
   "id": "inkilap-8-tekrar1-05",
@@ -2300,14 +2411,17 @@
   "metin": "Sivas Kongresi'nde yurttaki bütün millî cemiyetler \"Anadolu ve Rumeli Müdafaa-i Hukuk Cemiyeti\" adı altında birleştirilmiştir.",
   "soru": "Bu karar ile aşağıdakilerden hangisi sağlanmıştır?",
   "siklar": [
-   "Saltanatın sona erdirilmesi",
    "Kapitülasyonların kaldırılması",
    "Düzenli bir ordunun kurulması",
+   "Saltanatın sona erdirilmesi",
    "Direnişin tek elden yönetilmesi"
   ],
   "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-tekrar1-14"
+  ]
  },
  {
   "id": "inkilap-8-tekrar1-06",
@@ -2322,14 +2436,15 @@
   "metin": "Amasya Görüşmeleri'nde Temsil Heyeti ile İstanbul Hükûmeti bir araya gelmiş, İstanbul Hükûmeti Temsil Heyeti'ni muhatap kabul etmiştir.",
   "soru": "Bu bilgiye göre Amasya Görüşmeleri ile aşağıdakilerden hangisi gerçekleşmiştir?",
   "siklar": [
-   "Misak-ı Millî kararları alınmıştır.",
    "Millî önderlik resmen tanınmıştır.",
-   "Lozan Antlaşması imzalanmıştır.",
+   "Misak-ı Millî kararları alınmıştır.",
+   "İstanbul Hükûmeti Temsil Heyeti'ne katılmıştır.",
    "Türkiye Büyük Millet Meclisi açılmıştır."
   ],
-  "cevap": 1,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "inkilap-8-tekrar1-07",
@@ -2341,17 +2456,21 @@
   "amac": "tekrar",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Erzurum Kongresi'nde alınan \"Manda ve himaye kabul edilemez.\" kararı, Sivas Kongresi'nde de tekrarlanmıştır.",
-  "soru": "Bu karar aşağıdaki ilkelerden hangisiyle doğrudan ilgilidir?",
+  "metin": "Erzurum Kongresi'nde alınan \"Manda ve himaye kabul edilemez.\" kararı Sivas Kongresi'nde de tekrarlanmıştır. Sivas'ta bazı delegeler, ülkenin kalkınması için ABD'nin ekonomik ve yönetim desteğinin gerektiğini savunmuştu.",
+  "soru": "Kongrelerin bu kararı aşağıdakilerden hangisiyle doğrudan ilgilidir?",
   "siklar": [
-   "Devletçilik",
-   "Halkçılık",
+   "Çağdaşlaşma",
    "Tam bağımsızlık",
-   "Laiklik"
+   "Devletçilik",
+   "Millî birlik ve beraberlik"
   ],
-  "cevap": 2,
+  "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-tekrar1-12",
+   "inkilap-8-tekrar1-17"
+  ]
  },
  {
   "id": "inkilap-8-tekrar1-08",
@@ -2363,17 +2482,20 @@
   "amac": "tekrar",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Amasya Genelgesi'nde \"Sivas'ta bir kongre toplanacaktır.\" ve \"Her sancaktan üç delege seçilerek gönderilecektir.\" kararları yer almıştır.",
+  "metin": "Amasya Genelgesi'nde \"Sivas'ta bir kongre toplanacaktır.\", \"Her sancaktan üç delege seçilerek gönderilecektir.\" ve \"Askerî ve millî örgütler hiçbir şekilde dağıtılmayacaktır.\" kararları yer almıştır.",
   "soru": "Bu kararlardan hareketle aşağıdakilerden hangisine ulaşılabilir?",
   "siklar": [
-   "Millî Mücadele'ye halkın katılımı sağlanmak istenmiştir.",
-   "Delegeler ordu komutanları arasından seçilmiştir.",
-   "İstanbul Hükûmeti ile iş birliği yapılmıştır.",
-   "Kongre kararları İtilaf Devletlerine onaylatılmıştır."
+   "Delegelerin ordu komutanları arasından seçilmesi istenmiştir.",
+   "Kongrenin Sivas ve çevresini ilgilendirmesi amaçlanmıştır.",
+   "Ülkenin dört bir yanından temsil sağlanmak istenmiştir.",
+   "Ordunun terhis edilmesi kabul edilmiştir."
   ],
-  "cevap": 0,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-tekrar1-02"
+  ]
  },
  {
   "id": "inkilap-8-tekrar1-09",
@@ -2385,17 +2507,18 @@
   "amac": "tekrar",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Erzurum Kongresi'nde dokuz kişilik bir Temsil Heyeti seçilmiştir. Sivas Kongresi'nde bu heyet genişletilmiş ve bütün yurdu temsil eder hâle getirilmiştir.",
+  "metin": "Erzurum Kongresi'nde dokuz kişilik bir Temsil Heyeti seçilmiştir. Sivas Kongresi'nde Erzurum kararları büyük ölçüde benimsenmiş, Temsil Heyeti'ne başka bölgelerden üyeler eklenerek heyet bütün yurdu temsil eder hâle getirilmiştir. Heyetin başkanlığına yine Mustafa Kemal seçilmiştir.",
   "soru": "Bu değişiklik aşağıdakilerden hangisini gösterir?",
   "siklar": [
-   "Millî Mücadele'nin yönetimi ülke geneline yayılmıştır.",
-   "Doğu illeri Millî Mücadele'den ayrılmıştır.",
-   "Temsil Heyeti'nin yetkileri azaltılmıştır.",
-   "Kongreler İstanbul Hükûmeti'nin isteğiyle yapılmıştır."
+   "Erzurum Kongresi kararları geçersiz sayılmıştır.",
+   "Temsil Heyeti'nin başkanı değiştirilmiştir.",
+   "Heyet Doğu Anadolu ile sınırlı kalmıştır.",
+   "Mücadelenin yönetimi ülke geneline yayılmıştır."
   ],
-  "cevap": 0,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "inkilap-8-tekrar1-10",
@@ -2407,17 +2530,20 @@
   "amac": "tekrar",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Mustafa Kemal, Amasya Genelgesi'ni yayımladıktan sonra İstanbul Hükûmeti tarafından görevinden alınmak istenmiş; o da askerlik görevinden istifa ederek mücadeleye sivil olarak devam etmiştir.",
-  "soru": "Mustafa Kemal'in bu davranışı onun hangi özelliğini gösterir?",
+  "metin": "Mustafa Kemal, Amasya Genelgesi'ni yayımladıktan sonra İstanbul Hükûmeti tarafından görevinden alınmak istendi. Bunun üzerine Erzurum'da askerlik görevinden istifa etti ve halka yaptığı konuşmada mücadeleye bir sivil olarak, milletle birlikte devam edeceğini açıkladı.",
+  "soru": "Mustafa Kemal'in bu davranışı en çok hangi özelliğini gösterir?",
   "siklar": [
-   "Öğretmenliğini",
-   "Diplomatlığını",
    "Kararlılığını",
-   "Sanatçı yönünü"
+   "Hitabetini",
+   "Askerî dehasını",
+   "Diplomatlığını"
   ],
-  "cevap": 2,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-tekrar1-02"
+  ]
  },
  {
   "id": "inkilap-8-tekrar1-11",
@@ -2429,17 +2555,18 @@
   "amac": "tekrar",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Sivas Kongresi'nde \"İrade-i Millîye\" adlı bir gazete çıkarılmasına karar verilmiştir.",
-  "soru": "Bu kararın amacı aşağıdakilerden hangisi olabilir?",
+  "metin": "Sivas Kongresi'nde, Anadolu'nun dört bir yanına ulaştırılmak üzere \"İrade-i Millîye\" adlı bir gazete çıkarılmasına karar verilmiştir. O yıllarda halkın büyük çoğunluğu okuma yazma bilmiyordu; gazeteler köy kahvelerinde ve camilerde yüksek sesle okunuyordu.",
+  "soru": "Bu kararın asıl amacı aşağıdakilerden hangisi olabilir?",
   "siklar": [
-   "Osmanlı padişahını desteklemek",
-   "Mücadeleyi halka doğru biçimde anlatmak",
-   "Yabancı devletlerle ticaret yapmak",
-   "Okuma yazma seferberliği başlatmak"
+   "Okuma yazma oranını artırmak",
+   "Mücadeleyi halka anlatmak",
+   "Halktan orduya yardım toplamak",
+   "Yabancı basına bilgi vermek"
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "inkilap-8-tekrar1-12",
@@ -2451,17 +2578,20 @@
   "amac": "tekrar",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Erzurum Kongresi'nde \"Her türlü yabancı işgaline ve müdahalesine karşı millet hep birlikte direnecektir.\" kararı alınmıştır.",
-  "soru": "Bu kararla aşağıdakilerden hangisi vurgulanmıştır?",
+  "metin": "Erzurum Kongresi'nde alınan bazı kararlar şunlardır:\nI. Millî sınırlar içinde vatan bir bütündür, parçalanamaz.\nII. Manda ve himaye kabul olunamaz.\nIII. Millî kuvvetleri etkin, millî iradeyi hâkim kılmak esastır.",
+  "soru": "Bu kararlarda sırasıyla aşağıdakilerden hangileri vurgulanmıştır?",
   "siklar": [
-   "Laik eğitim",
-   "Kadın hakları",
-   "Ekonomik kalkınma",
-   "Vatanın bütünlüğü"
+   "Tam bağımsızlık – Vatanın bütünlüğü – Millî egemenlik",
+   "Vatanın bütünlüğü – Millî egemenlik – Tam bağımsızlık",
+   "Vatanın bütünlüğü – Tam bağımsızlık – Millî egemenlik",
+   "Millî egemenlik – Tam bağımsızlık – Vatanın bütünlüğü"
   ],
-  "cevap": 3,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-tekrar1-07"
+  ]
  },
  {
   "id": "inkilap-8-tekrar1-13",
@@ -2477,13 +2607,16 @@
   "soru": "Bu yolculuğun sırası aşağıdakilerin hangisinde doğru verilmiştir?",
   "siklar": [
    "Samsun – Erzurum – Havza – Amasya – Sivas",
-   "Samsun – Amasya – Havza – Sivas – Erzurum",
    "Havza – Samsun – Erzurum – Amasya – Sivas",
-   "Samsun – Havza – Amasya – Erzurum – Sivas"
+   "Samsun – Havza – Amasya – Erzurum – Sivas",
+   "Samsun – Amasya – Havza – Sivas – Erzurum"
   ],
-  "cevap": 3,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-tekrar1-18"
+  ]
  },
  {
   "id": "inkilap-8-tekrar1-14",
@@ -2500,12 +2633,15 @@
   "siklar": [
    "Millî güçler tek çatı altında toplanmıştır.",
    "Yeni bir anayasa kabul edilmiştir.",
-   "Tam bağımsızlık kararlılığı sürdürülmüştür.",
-   "Kamuoyu oluşturmaya önem verilmiştir."
+   "Kamuoyu oluşturmaya önem verilmiştir.",
+   "Tam bağımsızlık kararlılığı sürdürülmüştür."
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-tekrar1-05"
+  ]
  },
  {
   "id": "inkilap-8-tekrar1-15",
@@ -2517,7 +2653,7 @@
   "amac": "tekrar",
   "tur": "oncul",
   "olumsuz": false,
-  "metin": "Amasya Genelgesi'nde \"İstanbul Hükûmeti üzerine aldığı sorumluluğu yerine getirememektedir.\" ve \"Milletin bağımsızlığını yine milletin azim ve kararı kurtaracaktır.\" ifadeleri yer alır. I. İstanbul Hükûmeti'ne güven kalmamıştır. II. Mücadelenin halkın gücüyle yürütüleceği belirtilmiştir. III. İtilaf Devletleriyle barış görüşmelerine başlanmıştır.",
+  "metin": "Amasya Genelgesi'nde \"İstanbul Hükûmeti üzerine aldığı sorumluluğu yerine getirememektedir.\" ve \"Milletin sesini dünyaya duyurmak için her türlü etki ve denetimden uzak millî bir heyet gereklidir.\" ifadeleri yer alır.\nI. İstanbul Hükûmeti'ne güven kalmamıştır.\nII. Bağımsız bir millî kurulun oluşturulması gerekli görülmüştür.\nIII. İstanbul Hükûmeti'nin yerine yeni bir hükûmet kurulmuştur.",
   "soru": "Bu ifadelerden hangilerine ulaşılabilir?",
   "siklar": [
    "Yalnız I",
@@ -2527,7 +2663,10 @@
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-tekrar1-02"
+  ]
  },
  {
   "id": "inkilap-8-tekrar1-16",
@@ -2539,17 +2678,20 @@
   "amac": "tekrar",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Erzurum Kongresi bölgesel olarak toplanmasına rağmen \"Millî sınırlar içinde vatan bir bütündür, parçalanamaz.\" gibi bütün yurdu ilgilendiren kararlar almıştır.",
-  "soru": "Bu durum aşağıdakilerden hangisini gösterir?",
+  "metin": "Erzurum Kongresi, Doğu Anadolu Müdafaa-i Hukuk Cemiyeti'nin çağrısıyla yalnızca doğu illerinden gelen delegelerle toplandı. Kongrede \"Millî sınırlar içinde vatan bir bütündür, parçalanamaz.\" ve \"Osmanlı Hükûmeti dağılırsa millet hep birlikte direnecektir.\" kararları alındı. Kongrenin başkanlığına Mustafa Kemal seçildi.",
+  "soru": "Bu bilgilere göre Erzurum Kongresi ile ilgili aşağıdakilerden hangisine ulaşılabilir?",
   "siklar": [
-   "Kongrenin toplanışı bölgesel, aldığı kararlar ulusaldır.",
-   "Kongre kararları İstanbul Hükûmeti tarafından hazırlanmıştır.",
-   "Kongre, Sivas Kongresi'nden sonra toplanmıştır.",
-   "Kongre kararları Doğu Anadolu ile sınırlı kalmıştır."
+   "Aldığı kararlar bakımından ulusal bir nitelik taşımıştır.",
+   "Osmanlı Hükûmeti ile birlikte hareket etmeyi amaçlamıştır.",
+   "Temsil Heyeti'nin çağrısıyla toplanmıştır.",
+   "Kararları doğu illeriyle sınırlı kalmıştır."
   ],
   "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-tekrar1-04"
+  ]
  },
  {
   "id": "inkilap-8-tekrar1-17",
@@ -2561,17 +2703,20 @@
   "amac": "tekrar",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Sivas Kongresi'nde bazı delegeler ABD mandasını savunmuş, Mustafa Kemal ise \"Ya istiklal ya ölüm!\" diyerek mandaya karşı çıkmıştır. Sonunda manda ve himaye reddedilmiştir.",
+  "metin": "Erzurum Kongresi'nde \"Manda ve himaye kabul olunamaz.\" kararı alınmıştı. Buna rağmen Sivas Kongresi'nde bazı delegeler, ülkenin ekonomik ve askerî olarak çok zayıf olduğunu, ABD mandasının kalkınmayı hızlandıracağını savundu. Mustafa Kemal ise \"Ya istiklal ya ölüm!\" diyerek mandaya karşı çıktı. Uzun tartışmalardan sonra manda ve himaye reddedildi.",
   "soru": "Bu bilgilere göre aşağıdakilerden hangisi söylenebilir?",
   "siklar": [
-   "Mustafa Kemal kongre kararlarına uymamıştır.",
-   "Delegeler ABD mandasında uzlaşmıştır.",
-   "Farklı görüşler tartışılıp karara bağlanmıştır.",
-   "Kongrede ABD ile antlaşma imzalanmıştır."
+   "Mandayı savunan delegeler kongreden ayrılmıştır.",
+   "Manda, ekonomik zayıflık nedeniyle kabul edilmiştir.",
+   "Tam bağımsızlık fikri ilk kez bu kongrede ortaya çıkmıştır.",
+   "Kongrede farklı görüşler tartışılarak karara bağlanmıştır."
   ],
-  "cevap": 2,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-tekrar1-07"
+  ]
  },
  {
   "id": "inkilap-8-tekrar1-18",
@@ -2583,7 +2728,7 @@
   "amac": "tekrar",
   "tur": "oncul",
   "olumsuz": false,
-  "metin": "Havza Genelgesi'nde mitingler istenmiş, Amasya Genelgesi'nde kongre çağrısı yapılmış, Erzurum ve Sivas kongrelerinde kararlar alınmış ve Temsil Heyeti oluşturulmuştur. I. Millî Mücadele aşama aşama örgütlenmiştir. II. Halkın iradesi bu süreçte belirleyici tutulmuştur. III. Mücadele başından beri silahlı ve düzenli bir orduyla yürütülmüştür.",
+  "metin": "Havza Genelgesi'nde mitingler istenmiş, Amasya Genelgesi'nde kongre çağrısı yapılmış, Erzurum ve Sivas kongrelerinde kararlar alınmış ve Temsil Heyeti oluşturulmuştur. Bu süreçte bölge halkından oluşan Kuvâ-yı Millîye birlikleri de işgallere karşı silahlı direnişi sürdürmüştür.\nI. Millî Mücadele aşama aşama örgütlenmiştir.\nII. Halkın iradesi bu süreçte belirleyici tutulmuştur.\nIII. Mücadele başından beri düzenli bir orduyla yürütülmüştür.",
   "soru": "Bu gelişmelere bakılarak yargılardan hangilerine ulaşılabilir?",
   "siklar": [
    "Yalnız I",
@@ -2593,7 +2738,11 @@
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-tekrar1-02",
+   "inkilap-8-tekrar1-13"
+  ]
  },
  {
   "id": "inkilap-8-tekrar1-19",
@@ -2605,17 +2754,18 @@
   "amac": "tekrar",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Mustafa Kemal, Samsun'a ordu müfettişi olarak, geniş yetkilerle gönderilmişti. Bu yetkiler, onun bölgedeki askerî ve sivil yöneticilerle haberleşmesini ve emir vermesini kolaylaştırıyordu.",
-  "soru": "Buna göre Mustafa Kemal'in müfettişlik yetkileri Millî Mücadele'ye nasıl katkı sağlamıştır?",
+  "metin": "Mustafa Kemal, Samsun'a 9. Ordu Müfettişi olarak gönderilmişti. Resmî görevi bölgedeki asayişi sağlamak ve Mondros gereği silahların toplanmasını denetlemekti. Ancak geniş yetkileri sayesinde bölgedeki askerî ve sivil yöneticilerle haberleşip onlara emir verebiliyordu.",
+  "soru": "Buna göre müfettişlik yetkilerinin Millî Mücadele'ye katkısı aşağıdakilerden hangisidir?",
   "siklar": [
-   "Osmanlı ordusunun terhisini kolaylaştırmıştır.",
-   "İtilaf Devletlerinin işgallerini meşrulaştırmıştır.",
-   "Anadolu'daki teşkilatlanmayı hızlandırmıştır.",
-   "Mebusan Meclisi'nin kapatılmasını sağlamıştır."
+   "Silahların toplanmasını kolaylaştırmıştır.",
+   "Bölgede asayişin sağlanmasını kolaylaştırmıştır.",
+   "Doğu Cephesi'nde zafer kazanılmasını sağlamıştır.",
+   "Anadolu'daki teşkilatlanmayı hızlandırmıştır."
   ],
-  "cevap": 2,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "inkilap-8-tekrar1-20",
@@ -2630,14 +2780,15 @@
   "metin": "Mustafa Kemal'in Samsun'a çıkışından Sivas Kongresi'ne kadar geçen sürede yaptığı çalışmalar; halkı bilinçlendirme, teşkilatlanma, ortak karar alma ve İstanbul Hükûmeti'nden bağımsız bir yönetim oluşturma yönündedir.",
   "soru": "Aşağıdakilerden hangisi bu döneme ait çalışmalara örnek GÖSTERİLEMEZ?",
   "siklar": [
+   "Ankara'da yeni bir meclisin açılması",
    "Kongrelerde ortak kararlar alınması",
    "Mitinglerle işgallerin protesto edilmesi",
-   "Bölgesel cemiyetlerin birleştirilmesi",
-   "Saltanatın kaldırılarak cumhuriyetin ilanı"
+   "Bölgesel cemiyetlerin birleştirilmesi"
   ],
-  "cevap": 3,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "inkilap-8-tekrar1-21",
@@ -2652,14 +2803,22 @@
   "metin": "Son Osmanlı Mebusan Meclisi 28 Ocak 1920'de bir dizi kararı kabul ederek Türk milletinin bağımsızlık şartlarını ilan etmiştir.",
   "soru": "Bu kararların adı aşağıdakilerden hangisidir?",
   "siklar": [
-   "Misak-ı Millî",
-   "Tekâlif-i Millîye",
    "Amasya Genelgesi",
+   "Tekâlif-i Millîye",
+   "Misak-ı Millî",
    "Teşkilat-ı Esasiye"
   ],
-  "cevap": 0,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-tekrar1-23",
+   "inkilap-8-tekrar1-24",
+   "inkilap-8-tekrar1-25",
+   "inkilap-8-tekrar1-28",
+   "inkilap-8-tekrar1-29",
+   "inkilap-8-tekrar1-30"
+  ]
  },
  {
   "id": "inkilap-8-tekrar1-22",
@@ -2671,17 +2830,20 @@
   "amac": "tekrar",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Türkiye Büyük Millet Meclisi Ankara'da açılmıştır.",
+  "metin": "İtilaf Devletleri 16 Mart 1920'de İstanbul'u resmen işgal edip Mebusan Meclisi'ni dağıttı. Bundan yaklaşık beş hafta sonra Ankara'da Türkiye Büyük Millet Meclisi açıldı.",
   "soru": "TBMM'nin açıldığı tarih aşağıdakilerden hangisidir?",
   "siklar": [
-   "19 Mayıs 1919",
+   "23 Nisan 1920",
    "29 Ekim 1923",
-   "30 Ağustos 1922",
-   "23 Nisan 1920"
+   "19 Mayıs 1919",
+   "30 Ağustos 1922"
   ],
-  "cevap": 3,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-tekrar1-23"
+  ]
  },
  {
   "id": "inkilap-8-tekrar1-23",
@@ -2703,7 +2865,14 @@
   ],
   "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-tekrar1-21",
+   "inkilap-8-tekrar1-22",
+   "inkilap-8-tekrar1-26",
+   "inkilap-8-tekrar1-27",
+   "inkilap-8-tekrar1-30"
+  ]
  },
  {
   "id": "inkilap-8-tekrar1-24",
@@ -2718,14 +2887,17 @@
   "metin": "Misak-ı Millî'de \"Siyasi, adli ve mali gelişmemizi engelleyen sınırlamalar kaldırılmalıdır.\" kararı yer alır.",
   "soru": "Bu karar ile aşağıdakilerden hangisine karşı çıkıldığı söylenebilir?",
   "siklar": [
-   "Kapitülasyonlara",
-   "Halkın oy hakkına",
-   "Vatanın bütünlüğüne",
-   "Millî egemenliğe"
+   "Boğazların açılmasına",
+   "Halk oylamasına",
+   "Azınlık haklarına",
+   "Kapitülasyonlara"
   ],
-  "cevap": 0,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-tekrar1-21"
+  ]
  },
  {
   "id": "inkilap-8-tekrar1-25",
@@ -2737,17 +2909,20 @@
   "amac": "tekrar",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Misak-ı Millî'de Kars, Ardahan ve Batum ile Batı Trakya'nın geleceğinin, orada yaşayan halkın serbestçe vereceği oyla belirlenmesi istenmiştir.",
+  "metin": "Misak-ı Millî'de, Mondros sırasında işgal altında olan Arap bölgelerinin, Kars, Ardahan ve Batum'un ve Batı Trakya'nın geleceğinin orada yaşayan halkın serbestçe vereceği oyla belirlenmesi istenmiştir. Bu bölgelerin bir kısmında Müslüman nüfus çoğunluktaydı ve önemli ticaret yolları bulunuyordu.",
   "soru": "Bu kararlar aşağıdakilerden hangisine önem verildiğini gösterir?",
   "siklar": [
-   "Halkın iradesine",
-   "Ekonomik çıkarlara",
    "Dinî birliğe",
-   "Askerî üstünlüğe"
+   "Ekonomik çıkarlara",
+   "Demokratik bir yönteme",
+   "Sınırların savaşla belirlenmesine"
   ],
-  "cevap": 0,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-tekrar1-21"
+  ]
  },
  {
   "id": "inkilap-8-tekrar1-26",
@@ -2759,17 +2934,20 @@
   "amac": "tekrar",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "TBMM, açıldığı günlerde yasama, yürütme ve yargı yetkilerinin hepsini kendinde toplamıştır.",
+  "metin": "TBMM, açıldığı günlerde yasama, yürütme ve yargı yetkilerinin hepsini kendinde topladı. Meclis içinde farklı görüşlere sahip gruplar bulunuyordu, ancak henüz siyasi parti kurulmamıştı.",
   "soru": "Bu durum TBMM'nin hangi özelliğini gösterir?",
   "siklar": [
-   "Çok partili bir meclis olduğunu",
    "Güçler ayrılığı ilkesini benimsediğini",
    "Güçler birliği ilkesini benimsediğini",
-   "Padişaha bağlı çalıştığını"
+   "Çok partili bir meclis olduğunu",
+   "Yargı yetkisini bağımsız mahkemelere bıraktığını"
   ],
-  "cevap": 2,
+  "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-tekrar1-23"
+  ]
  },
  {
   "id": "inkilap-8-tekrar1-27",
@@ -2781,17 +2959,20 @@
   "amac": "tekrar",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "TBMM'nin açılışında Mustafa Kemal, meclisin üstünde bir güç bulunmadığını ve milletin kaderini milletin kendisinin belirleyeceğini vurgulamıştır.",
-  "soru": "Bu görüş aşağıdaki ilkelerden hangisiyle ilgilidir?",
+  "metin": "TBMM'nin açılışında Mustafa Kemal, meclisin üstünde bir güç bulunmadığını, milletin kaderini yine milletin belirleyeceğini söyledi. Ayrıca geri kalmış kurumların değiştirilmesi ve ülkenin kalkındırılması gerektiğini vurguladı.",
+  "soru": "Mustafa Kemal'in meclisle ilgili görüşü aşağıdaki ilkelerden hangisiyle ilgilidir?",
   "siklar": [
+   "Milliyetçilik",
    "İnkılapçılık",
-   "Millî egemenlik",
-   "Laiklik",
-   "Devletçilik"
+   "Devletçilik",
+   "Cumhuriyetçilik"
   ],
-  "cevap": 1,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-tekrar1-23"
+  ]
  },
  {
   "id": "inkilap-8-tekrar1-28",
@@ -2813,7 +2994,10 @@
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-tekrar1-21"
+  ]
  },
  {
   "id": "inkilap-8-tekrar1-29",
@@ -2828,14 +3012,17 @@
   "metin": "Misak-ı Millî, Osmanlı Mebusan Meclisi'nde kabul edilmiştir. İtilaf Devletleri bu meclisi dağıttıktan sonra açılan TBMM ise Misak-ı Millî'yi Millî Mücadele'nin hedefi olarak benimsemiştir.",
   "soru": "Bu bilgilere göre aşağıdakilerden hangisi söylenebilir?",
   "siklar": [
-   "Mebusan Meclisi TBMM'den sonra toplanmıştır.",
-   "Misak-ı Millî'yi İtilaf Devletleri hazırlamıştır.",
-   "TBMM, Misak-ı Millî'yi geçersiz saymıştır.",
-   "Misak-ı Millî, TBMM'nin çalışmalarına yön vermiştir."
+   "Misak-ı Millî, TBMM'nin çalışmalarına yön vermiştir.",
+   "Mebusan Meclisi'nin dağıtılmasıyla Misak-ı Millî geçerliliğini yitirmiştir.",
+   "Misak-ı Millî'yi TBMM hazırlamıştır.",
+   "Misak-ı Millî, TBMM açıldıktan sonra kabul edilmiştir."
   ],
-  "cevap": 3,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-tekrar1-21"
+  ]
  },
  {
   "id": "inkilap-8-tekrar1-30",
@@ -2847,17 +3034,21 @@
   "amac": "tekrar",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "İstanbul'un resmen işgali ve Mebusan Meclisi'nin dağıtılması üzerine Mustafa Kemal, Ankara'da \"olağanüstü yetkilere sahip\" bir meclis toplanması için seçim yapılmasını istemiş; İstanbul'dan kaçabilen milletvekilleri de bu meclise katılmıştır.",
+  "metin": "İstanbul'un resmen işgali ve Mebusan Meclisi'nin dağıtılması üzerine Mustafa Kemal, Ankara'da olağanüstü yetkilere sahip bir meclis toplanması için yurt genelinde seçim yapılmasını istedi. Kolordu komutanlarından seçimlerin güvenliğini sağlamaları istendi; İstanbul'dan kaçabilen milletvekilleri de bu meclise katıldı. Meclis, Misak-ı Millî'yi mücadelenin hedefi olarak benimsedi.",
   "soru": "Bu gelişmelerden hareketle aşağıdakilerden hangisine ulaşılabilir?",
   "siklar": [
-   "İstanbul'daki meclisin kararları yok sayılmıştır.",
-   "Yeni meclis padişahın izniyle açılmıştır.",
-   "Millî irade Ankara'da temsil edilmiştir.",
-   "Ankara'daki meclis askerlerden oluşmuştur."
+   "Ankara'daki meclis kolordu komutanlarından oluşmuştur.",
+   "Yeni meclis, İstanbul Hükûmeti'nin onayıyla toplanmıştır.",
+   "Millî irade, seçilen meclisle Ankara'da temsil edilmiştir.",
+   "Mebusan Meclisi'nin kararları yok sayılmıştır."
   ],
   "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-tekrar1-21",
+   "inkilap-8-tekrar1-23"
+  ]
  },
  {
   "id": "inkilap-8-test1-01",
@@ -2869,17 +3060,18 @@
   "amac": "test",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Sanayi İnkılabı'ndan sonra Avrupa'da üretim hızla arttı. Fabrikalar için ham madde, ürünler için de yeni pazarlar gerekiyordu.",
-  "soru": "Bu durumun Avrupalı devletleri aşağıdakilerden hangisine yönelttiği söylenebilir?",
+  "metin": "Sanayi İnkılabı'ndan sonra Avrupa'da buhar gücüyle çalışan fabrikalar kuruldu, üretim hızla arttı. Köyden kente göç eden insanlar fabrikalarda işçi olarak çalışmaya başladı. Fabrikalar ham maddeye, artan ürünler de yeni pazarlara ihtiyaç duyuyordu.",
+  "soru": "Bu durumun Avrupalı devletleri dış politikada aşağıdakilerden hangisine yönelttiği söylenebilir?",
   "siklar": [
+   "İşçi haklarını genişletmeye",
+   "Kentleşmeyi planlamaya",
    "Sömürge edinme arayışına",
-   "Nüfuslarını azaltmaya",
-   "Ticareti yasaklamaya",
-   "Tarımsal üretime dönmeye"
+   "Buhar teknolojisini paylaşmaya"
   ],
-  "cevap": 0,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "inkilap-8-test1-02",
@@ -2891,17 +3083,20 @@
   "amac": "test",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Fransız İhtilali ile yayılan milliyetçilik fikri, farklı milletleri bir arada barındıran devletlerde ayrılık hareketlerine yol açmıştır.",
-  "soru": "Bu fikirden en çok etkilenen devlet aşağıdakilerden hangisidir?",
+  "metin": "Fransız İhtilali ile yayılan milliyetçilik fikri, farklı milletleri bir arada barındıran devletlerde ayrılık hareketlerine; aynı milletten olup küçük devletlere bölünmüş topluluklarda ise birleşme hareketlerine yol açmıştır.",
+  "soru": "Bu fikrin yol açtığı ayrılık hareketlerinden en çok etkilenen devlet aşağıdakilerden hangisidir?",
   "siklar": [
-   "Nüfusu az bir şehir devleti",
-   "Henüz kurulmamış yeni bir devlet",
-   "Çok uluslu yapıdaki Osmanlı Devleti",
-   "Tek milletten oluşan küçük bir krallık"
+   "Fransa",
+   "Osmanlı Devleti",
+   "Almanya",
+   "İtalya"
   ],
-  "cevap": 2,
+  "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-test1-03"
+  ]
  },
  {
   "id": "inkilap-8-test1-03",
@@ -2913,17 +3108,20 @@
   "amac": "test",
   "tur": "oncul",
   "olumsuz": false,
-  "metin": "Osmanlı aydınları devleti dağılmaktan kurtarmak için farklı fikirler ileri sürmüştür. Bu fikirlerden biri, din ve dil ayrımı gözetmeden halkı \"Osmanlı\" kimliği etrafında birleştirmeyi amaçlıyordu. I. Fikir akımları devletin bütünlüğünü korumayı amaçlamıştır. II. Söz konusu fikir Osmanlıcılıktır. III. Bu fikir Müslüman olmayanları dışarıda bırakmıştır.",
-  "soru": "Bu bilgilere göre yargılardan hangileri doğrudur?",
+  "metin": "19. yüzyılda Osmanlı aydınları devleti dağılmaktan kurtarmanın yollarını aradı. Bir grup, din ve dil ayrımı gözetmeksizin bütün halkın eşit haklarla \"Osmanlı\" kimliğinde birleşmesini savundu; ancak Balkan halklarının bağımsızlık ayaklanmaları sürünce bu düşünce etkisini yitirdi. Bir başka grup ise Müslüman halkları halifenin çevresinde toplamayı önerdi; Birinci Dünya Savaşı'nda bazı Arap toplulukların İngilizlerle birlikte Osmanlı'ya karşı ayaklanması bu düşünceyi de zayıflattı.\nI. Önerilen fikirlerin ortak amacı devletin parçalanmasını önlemektir.\nII. Toplulukların ayrılıkçı hareketleri bu fikirlerin başarısını olumsuz etkilemiştir.\nIII. Fikirlerden ilki, Müslüman olmayan halkları dışarıda bırakmıştır.",
+  "soru": "Bu bilgilere göre yargılardan hangilerine ulaşılabilir?",
   "siklar": [
    "Yalnız I",
    "I ve II",
-   "II ve III",
+   "I ve III",
    "I, II ve III"
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-test1-02"
+  ]
  },
  {
   "id": "inkilap-8-test1-04",
@@ -2935,17 +3133,21 @@
   "amac": "test",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Mustafa Kemal 1881'de Selanik'te doğmuştur. Babası Ali Rıza Efendi, annesi Zübeyde Hanım'dır.",
+  "metin": "Mustafa Kemal, Osmanlı'nın Balkanlardaki en işlek liman kentlerinden birinde doğdu. Askerî rüştiyeyi bu kentte bitirdikten sonra Manastır Askerî İdadisine gitti, ardından İstanbul'daki Harbiye Mektebine geçti.",
   "soru": "Mustafa Kemal'in doğduğu şehir aşağıdakilerden hangisidir?",
   "siklar": [
    "İstanbul",
-   "Manastır",
+   "Sofya",
    "Selanik",
-   "Sofya"
+   "Manastır"
   ],
   "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-test1-05",
+   "inkilap-8-test1-06"
+  ]
  },
  {
   "id": "inkilap-8-test1-05",
@@ -2957,17 +3159,20 @@
   "amac": "test",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Mustafa Kemal, annesinin isteğiyle başladığı mahalle mektebinden kısa süre sonra ayrılarak babasının isteğiyle modern yöntemlerle eğitim veren Şemsi Efendi Okulu'na geçmiştir.",
-  "soru": "Bu bilgi Mustafa Kemal'in eğitim hayatıyla ilgili aşağıdakilerden hangisini gösterir?",
+  "metin": "Mustafa Kemal, annesinin isteğiyle geleneksel yöntemlerle eğitim veren mahalle mektebine başladı. Kısa süre sonra babasının isteğiyle modern yöntemlerle eğitim veren Şemsi Efendi Okulu'na geçti. Babası ölünce bir süre dayısının çiftliğinde kaldı; ardından Selanik Askerî Rüştiyesine yazıldı.",
+  "soru": "Bu bilgiler Mustafa Kemal'in eğitim hayatıyla ilgili aşağıdakilerden hangisini gösterir?",
   "siklar": [
+   "Ailesinin eğitim görüşlerinin farklı olduğunu",
    "Eğitimine askerî bir okulda başladığını",
-   "Eğitimini yurt dışındaki okullarda aldığını",
-   "Okula diğer çocuklardan geç başladığını",
-   "Ailesinin farklı eğitim anlayışları olduğunu"
+   "Eğitimini çiftlikte sürdürdüğünü",
+   "Okul seçiminde kendi isteğinin belirleyici olduğunu"
   ],
-  "cevap": 3,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-test1-04"
+  ]
  },
  {
   "id": "inkilap-8-test1-06",
@@ -2979,17 +3184,20 @@
   "amac": "test",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Mustafa Kemal, Manastır Askerî İdadisi'nde okurken Ömer Naci ile tanışmış ve onun etkisiyle edebiyata, hitabete ilgi duymuştur.",
-  "soru": "Bu bilgiye göre Mustafa Kemal'in hangi yönünün gelişmesinde Ömer Naci'nin etkisi olmuştur?",
+  "metin": "Mustafa Kemal, Selanik Askerî Rüştiyesinde matematik öğretmeni Mustafa Bey'in dikkatini çekti; öğretmeni ona \"Kemal\" adını verdi. Manastır Askerî İdadisinde ise Ömer Naci ile tanıştı ve onun etkisiyle edebiyata, hitabete ilgi duydu. Bu yıllarda tatillerde Fransızca dersleri de aldı.",
+  "soru": "Bu bilgilere göre Ömer Naci'nin Mustafa Kemal'in hangi yönünün gelişmesine katkı sağladığı söylenebilir?",
   "siklar": [
    "Matematik bilgisinin",
-   "Sporcu yeteneğinin",
-   "Askerî strateji bilgisinin",
-   "Güzel konuşma yeteneğinin"
+   "Yabancı dil bilgisinin",
+   "Askerî disiplininin",
+   "Konuşma becerisinin"
   ],
   "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-test1-04"
+  ]
  },
  {
   "id": "inkilap-8-test1-07",
@@ -3001,17 +3209,18 @@
   "amac": "test",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Mustafa Kemal gençlik yıllarında Namık Kemal'in vatan ve hürriyet konulu şiirlerini okumuş, bu şiirlerden çok etkilenmiştir.",
-  "soru": "Bu şiirlerin Mustafa Kemal'de hangi duygunun gelişmesine katkı sağladığı söylenebilir?",
+  "metin": "Mustafa Kemal, Manastır Askerî İdadisinde okurken Namık Kemal'in şiirlerini okudu. Özellikle milletin bağımsızlığı uğruna fedakârlığa çağıran dizelerini ezberledi ve bunları bir deftere yazdı.",
+  "soru": "Okuduğu şiirlerin konusu düşünüldüğünde, bu şiirlerin Mustafa Kemal'in hangi özelliğinin gelişmesine katkı sağladığı söylenebilir?",
   "siklar": [
-   "Vatanseverlik",
-   "Tutumluluk",
-   "Merak",
-   "Kıskançlık"
+   "Vatanseverliğinin",
+   "Sanat zevkinin",
+   "Yazma becerisinin",
+   "Okuma alışkanlığının"
   ],
   "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "inkilap-8-test1-08",
@@ -3023,17 +3232,18 @@
   "amac": "test",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Trablusgarp Savaşı'nda Mustafa Kemal, yerel halkı örgütleyerek İtalyanlara karşı Tobruk ve Derne'de başarılı savunmalar yapmıştır.",
-  "soru": "Bu bilgi Mustafa Kemal'in hangi özelliğini öne çıkarır?",
+  "metin": "Trablusgarp Savaşı'nda Mustafa Kemal, gazeteci kimliğiyle Mısır üzerinden bölgeye geçti. Burada yerel aşiretlerle görüşerek onları İtalyanlara karşı örgütledi; Tobruk ve Derne'de başarılı savunmalar yaptı.",
+  "soru": "Bu bilgiler Mustafa Kemal'in en çok hangi özelliğini öne çıkarır?",
   "siklar": [
-   "Şairliğini",
-   "Teşkilatçılığını",
    "Gazeteciliğini",
-   "Ressamlığını"
+   "Hitabetini",
+   "Sanatseverliğini",
+   "Teşkilatçılığını"
   ],
-  "cevap": 1,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "inkilap-8-test1-09",
@@ -3045,17 +3255,23 @@
   "amac": "test",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Çanakkale Cephesi'nde Mustafa Kemal'in komuta ettiği birlikler Arıburnu ve Anafartalar'da düşmanın ilerleyişini durdurmuştur.",
+  "metin": "1915'te Çanakkale Cephesi'nde Mustafa Kemal'in komuta ettiği birlikler Arıburnu ve Anafartalar'da düşmanın ilerleyişini durdurdu. Bu başarılar, onun ileride Millî Mücadele'nin önderi olarak tanınmasına zemin hazırladı.",
   "soru": "Mustafa Kemal'in bu başarıları hangi savaşta kazandığı söylenebilir?",
   "siklar": [
+   "Türk Kurtuluş Savaşı",
    "Balkan Savaşları",
    "Trablusgarp Savaşı",
-   "Birinci Dünya Savaşı",
-   "Türk Kurtuluş Savaşı"
+   "Birinci Dünya Savaşı"
   ],
-  "cevap": 2,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-test1-10",
+   "inkilap-8-test1-12",
+   "inkilap-8-test1-13",
+   "inkilap-8-test1-15"
+  ]
  },
  {
   "id": "inkilap-8-test1-10",
@@ -3067,17 +3283,20 @@
   "amac": "test",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Mustafa Kemal, Sofya'da askerî ataşe olarak görev yaptığı sırada Bulgar meclisini izlemiş, farklı ülkelerin temsilcileriyle görüşmüş ve gelişmeleri yakından takip etmiştir.",
-  "soru": "Bu görevin Mustafa Kemal'e kazandırdıkları arasında aşağıdakilerden hangisi gösterilebilir?",
+  "metin": "Mustafa Kemal 1913'te Sofya'ya askerî ataşe olarak atandı. Burada Bulgar meclisinin oturumlarını izledi, başka devletlerin temsilcileriyle görüştü ve Bulgaristan'ın savaş hazırlıklarını raporlarla İstanbul'a bildirdi. Birinci Dünya Savaşı başlayınca Çanakkale Cephesi'nde görev almak için ısrar etti ve oraya gönderildi.",
+  "soru": "Bu bilgilere göre Sofya'daki görevin Mustafa Kemal'e kazandırdığı deneyim aşağıdakilerden hangisidir?",
   "siklar": [
-   "Diplomasi alanında deneyim",
-   "Tarım tekniklerini öğrenme",
-   "Denizcilik alanında uzmanlık",
-   "Bulgaristan'ın sınırlarını belirleme"
+   "Cephede bir birliğe komuta etme",
+   "Meclis çalışmalarına üye olarak katılma",
+   "Devletler arası ilişkileri izleme",
+   "Bulgar ordusunun eğitimine katılma"
   ],
-  "cevap": 0,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-test1-09"
+  ]
  },
  {
   "id": "inkilap-8-test1-11",
@@ -3089,17 +3308,22 @@
   "amac": "test",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "28 Haziran 1914'te Avusturya-Macaristan veliahdının Saraybosna'da bir Sırp milliyetçisi tarafından öldürülmesi büyük bir savaşın başlamasına yol açmıştır.",
-  "soru": "Bu olayın başlattığı savaş aşağıdakilerden hangisidir?",
+  "metin": "Balkan Savaşları'ndan sonra Avrupa'da büyük devletler arasındaki rekabet giderek arttı. 28 Haziran 1914'te Avusturya-Macaristan veliahdı Saraybosna'da bir Sırp milliyetçisi tarafından öldürüldü. Bir ay sonra Avusturya-Macaristan'ın Sırbistan'a savaş ilan etmesiyle devlet blokları karşı karşıya geldi.",
+  "soru": "Bu gelişmelerle başlayan savaş aşağıdakilerden hangisidir?",
   "siklar": [
-   "İkinci Dünya Savaşı",
-   "Birinci Balkan Savaşı",
-   "Osmanlı-Rus Savaşı",
-   "Birinci Dünya Savaşı"
+   "İkinci Balkan Savaşı",
+   "Birinci Dünya Savaşı",
+   "Trablusgarp Savaşı",
+   "Osmanlı-Rus Savaşı"
   ],
-  "cevap": 3,
+  "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-test1-12",
+   "inkilap-8-test1-13",
+   "inkilap-8-test1-15"
+  ]
  },
  {
   "id": "inkilap-8-test1-12",
@@ -3114,14 +3338,18 @@
   "metin": "Saraybosna suikastı Birinci Dünya Savaşı'nı başlatan olay olarak bilinir. Ancak savaşın asıl nedenleri arasında sömürge yarışı, silahlanma ve milliyetçilik gösterilir.",
   "soru": "Bu bilgilere göre aşağıdakilerden hangisi söylenebilir?",
   "siklar": [
-   "Devletler arasında anlaşmazlık bulunmamaktadır.",
    "Savaşın uzun süredir biriken nedenleri vardır.",
-   "Savaş ekonomik nedenlerle ilgisizdir.",
-   "Savaşın nedeni bir suikasttan ibarettir."
+   "Savaşın asıl nedeni suikasttır.",
+   "Savaşın nedenleri ekonomik alanla sınırlıdır.",
+   "Savaş Balkan devletleri arasında yaşanmıştır."
   ],
-  "cevap": 1,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-test1-09",
+   "inkilap-8-test1-11"
+  ]
  },
  {
   "id": "inkilap-8-test1-13",
@@ -3133,17 +3361,21 @@
   "amac": "test",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Osmanlı Devleti Birinci Dünya Savaşı'nda hem kendi topraklarında (Çanakkale, Kafkas, Irak) hem de kendi sınırları dışında (Galiçya, Romanya, Makedonya) savaşmıştır.",
-  "soru": "Bu durumun Osmanlı Devleti'ne etkisi aşağıdakilerden hangisi olabilir?",
+  "metin": "Osmanlı Devleti Birinci Dünya Savaşı'nda Kafkasya'da Ruslarla, Çanakkale'de İngiliz ve Fransızlarla, Irak ve Suriye'de İngilizlerle savaştı. Müttefiki Almanya'nın isteğiyle Galiçya, Romanya ve Makedonya'ya da asker gönderdi. Savaşın sonunda ordudaki asker sayısı büyük ölçüde azalmıştı.",
+  "soru": "Bu bilgiler, Osmanlı Devleti'nin savaştaki durumuyla ilgili aşağıdakilerden hangisini destekler?",
   "siklar": [
-   "Ordusunun kayıplarının azalması",
-   "Topraklarının kısa sürede genişlemesi",
-   "Askerî gücünün birçok cepheye dağılması",
-   "Savaştan kısa sürede galip olarak çekilmesi"
+   "Almanya'dan asker desteği almıştır.",
+   "Savaşa İtilaf Devletleri yanında girmiştir.",
+   "Askerî gücü birçok cepheye bölünmüştür.",
+   "Balkanlarda kaybettiği toprakları geri almıştır."
   ],
   "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-test1-09",
+   "inkilap-8-test1-11"
+  ]
  },
  {
   "id": "inkilap-8-test1-14",
@@ -3155,17 +3387,18 @@
   "amac": "test",
   "tur": "oncul",
   "olumsuz": false,
-  "metin": "Kafkas Cephesi'nde Osmanlı ordusu ağır kış şartları nedeniyle Sarıkamış'ta büyük kayıplar vermiştir. Kanal Cephesi'nde ise çöl şartları ve İngilizlerin güçlü savunması nedeniyle başarılı olunamamıştır. I. Doğa koşulları savaşın sonucunu etkilemiştir. II. Osmanlı Devleti bu iki cephede de saldırı amacıyla savaşa girmiştir. III. Osmanlı ordusu bu cephelerde zafer kazanmıştır.",
+  "metin": "Osmanlı ordusu Kafkas Cephesi'nde Rusların elindeki toprakları geri almak, Kanal Cephesi'nde ise İngilizlerin Süveyş Kanalı'nı kullanmasını engellemek için harekâta girişti. Kafkasya'da ağır kış şartları nedeniyle Sarıkamış'ta büyük kayıplar verildi. Kanal'da ise çöl şartları ve İngilizlerin güçlü savunması nedeniyle başarı sağlanamadı.\nI. Doğa koşulları harekâtların sonucunu etkilemiştir.\nII. Osmanlı Devleti iki cephede de karşı tarafın elindeki bölgelere yönelik saldırı başlatmıştır.\nIII. Harekâtların ortak amacı İngilizlerin sömürge yollarını kesmektir.",
   "soru": "Bu bilgilere göre yargılardan hangilerine ulaşılabilir?",
   "siklar": [
    "Yalnız I",
    "I ve II",
-   "II ve III",
+   "I ve III",
    "I, II ve III"
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "inkilap-8-test1-15",
@@ -3177,17 +3410,25 @@
   "amac": "test",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Birinci Dünya Savaşı'ndan yenik çıkan Osmanlı Devleti, 30 Ekim 1918'de İtilaf Devletleriyle bir ateşkes antlaşması imzalamıştır.",
-  "soru": "Bu antlaşmanın adı aşağıdakilerden hangisidir?",
+  "metin": "Birinci Dünya Savaşı'nda müttefiki Bulgaristan'ın savaştan çekilmesiyle Osmanlı Devleti'nin Almanya ile kara bağlantısı kesildi. Osmanlı Devleti 30 Ekim 1918'de Limni Adası'ndaki bir limanda, bir İngiliz savaş gemisinde İtilaf Devletleriyle savaşı sona erdiren bir antlaşma imzaladı.",
+  "soru": "Bu antlaşma aşağıdakilerden hangisidir?",
   "siklar": [
-   "Mondros Ateşkes Antlaşması",
-   "Sevr Barış Antlaşması",
-   "Mudanya Ateşkes Antlaşması",
-   "Lozan Barış Antlaşması"
+   "Mondros",
+   "Lozan",
+   "Mudanya",
+   "Sevr"
   ],
   "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-test1-09",
+   "inkilap-8-test1-11",
+   "inkilap-8-test1-16",
+   "inkilap-8-test1-17",
+   "inkilap-8-test1-18",
+   "inkilap-8-test1-20"
+  ]
  },
  {
   "id": "inkilap-8-test1-16",
@@ -3199,17 +3440,20 @@
   "amac": "test",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Mondros Ateşkes Antlaşması'na göre Osmanlı ordusu terhis edilecek, silah ve cephaneye el konulacak, haberleşme hatları İtilaf Devletlerinin denetimine bırakılacaktı.",
-  "soru": "Bu maddelerle aşağıdakilerden hangisi amaçlanmıştır?",
+  "metin": "Mondros Ateşkes Antlaşması'na göre Osmanlı ordusu terhis edilecek, silah ve cephaneye el konulacak, demiryolu ve haberleşme hatları İtilaf Devletlerinin denetimine bırakılacaktı. Boğazlar İtilaf donanmalarına açılacak, İtilaf Devletleri güvenliklerini tehdit eden bir durum olursa herhangi bir stratejik yeri işgal edebilecekti.",
+  "soru": "Bu maddelerin ortak amacı aşağıdakilerden hangisidir?",
   "siklar": [
-   "Osmanlı ordusunu yeniden modernleştirmek",
-   "Osmanlı ekonomisini güçlendirmek",
-   "Azınlıkların göçünü önlemek",
-   "Osmanlı'nın direnme gücünü yok etmek"
+   "Boğazları uluslararası bir yönetime bırakmak",
+   "İşgallere hukuki bir dayanak hazırlamak",
+   "Toprak paylaşımını resmî hâle getirmek",
+   "Yenik tarafın direnme gücünü ortadan kaldırmak"
   ],
   "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-test1-15"
+  ]
  },
  {
   "id": "inkilap-8-test1-17",
@@ -3221,17 +3465,21 @@
   "amac": "test",
   "tur": "normal",
   "olumsuz": true,
-  "metin": "Mondros Ateşkes Antlaşması'ndan sonra Osmanlı Hükûmeti işgallere karşı sessiz kalmış, bazı aydınlar manda ve himayeyi savunmuş, halk ise cemiyetler kurarak direnişe geçmiştir. Mustafa Kemal ise \"Geldikleri gibi giderler.\" diyerek işgallerin kalıcı olmayacağını belirtmiştir.",
-  "soru": "Bu bilgilere göre aşağıdakilerden hangisi SÖYLENEMEZ?",
+  "metin": "Mondros'tan sonra başlayan işgaller karşısında İstanbul Hükûmeti, İtilaf Devletleriyle iyi geçinirse barışta daha az toprak kaybedeceğini düşündü ve direniş hareketlerini engellemeye çalıştı. Bazı aydınlar ABD'nin ya da İngiltere'nin mandasını önerdi. Anadolu'nun birçok yerinde ise halk Kuva-yı Millîye birlikleri ve cemiyetler kurarak direnişe geçti. Mustafa Kemal \"Geldikleri gibi giderler.\" diyerek işgallerin kalıcı olmayacağına inandığını gösterdi.",
+  "soru": "Bu bilgilere göre aşağıdakilerden hangisi söylenemez?",
   "siklar": [
-   "Mustafa Kemal kurtuluşa inanmıştır.",
-   "Halk kendi imkânlarıyla örgütlenmiştir.",
-   "İşgallere karşı farklı tutumlar ortaya çıkmıştır.",
-   "Osmanlı Hükûmeti direnişe öncülük etmiştir."
+   "İstanbul Hükûmeti, barıştaki kayıpları azaltmayı amaçlamıştır.",
+   "Manda yanlıları, tam bağımsızlığı kurtuluşun ön koşulu saymıştır.",
+   "Direniş, düzenli ordu kurulmadan önce yerel güçlerle başlamıştır.",
+   "Kurtuluş yolu konusunda aynı dönemde farklı görüşler ortaya çıkmıştır."
   ],
-  "cevap": 3,
+  "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-test1-15",
+   "inkilap-8-test1-18"
+  ]
  },
  {
   "id": "inkilap-8-test1-18",
@@ -3243,17 +3491,22 @@
   "amac": "test",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Mondros Ateşkes Antlaşması'ndan sonra işgallere karşı halkın kendiliğinden oluşturduğu silahlı direniş birliklerine bir ad verilmiştir.",
-  "soru": "Bu birliklerin adı aşağıdakilerden hangisidir?",
+  "metin": "Mondros'tan sonra işgallere karşı bölge halkı kendiliğinden silahlı direniş birlikleri kurdu. Bu birlikler çoğunlukla bölgedeki Müdafaa-i Hukuk cemiyetleriyle birlikte hareket etti; Sivas Kongresi'nden sonra Temsil Heyeti'ne bağlandı.",
+  "soru": "Halkın kurduğu bu silahlı birliklere verilen ad aşağıdakilerden hangisidir?",
   "siklar": [
-   "Mebusan Meclisi",
+   "Müdafaa-i Hukuk Cemiyeti",
    "Temsil Heyeti",
-   "Kuvâ-yı Millîye",
-   "Teşkilat-ı Esasiye"
+   "Düzenli ordu",
+   "Kuvâ-yı Millîye"
   ],
-  "cevap": 2,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-test1-15",
+   "inkilap-8-test1-17",
+   "inkilap-8-test1-19"
+  ]
  },
  {
   "id": "inkilap-8-test1-19",
@@ -3265,17 +3518,20 @@
   "amac": "test",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Kuvâ-yı Millîye birlikleri düzensiz yapıdaydı; ancak düşmanın ilerleyişini yavaşlatarak düzenli ordunun kurulması için zaman kazandırmıştır.",
-  "soru": "Bu bilgiye göre Kuvâ-yı Millîye'nin Millî Mücadele'ye katkısı aşağıdakilerden hangisidir?",
+  "metin": "Kuvâ-yı Millîye birlikleri bölge halkından oluşuyordu ve düzensizdi. Yunan ilerleyişini tamamen durduramadılar ama yavaşlattılar; bu sürede TBMM düzenli orduyu kurdu. Düzenli ordu kurulunca bazı birlik liderleri orduya katılmak istemeyip TBMM'ye karşı ayaklandı.",
+  "soru": "Bu bilgilere göre Kuvâ-yı Millîye'nin Millî Mücadele'ye katkısı aşağıdakilerden hangisidir?",
   "siklar": [
-   "Ordu hazır olana dek direnmesi",
-   "Barış antlaşmasını imzalamış olması",
-   "Savaşı tek başına kazanmış olması",
-   "Saltanatın kaldırılmasını sağlaması"
+   "İşgalleri kısa sürede sona erdirmesi",
+   "Ordu kurulana dek zaman kazandırması",
+   "TBMM otoritesini güçlendirmesi",
+   "Düzenli ordunun komutasını üstlenmesi"
   ],
-  "cevap": 0,
+  "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-test1-18"
+  ]
  },
  {
   "id": "inkilap-8-test1-20",
@@ -3287,17 +3543,20 @@
   "amac": "test",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Mondros'tan sonra Mavri Mira ve Pontus gibi cemiyetler Rum devletleri kurmak için çalışırken Trakya Paşaeli ve Redd-i İlhak gibi cemiyetler bölgelerin Türk yurdu olduğunu savunmuştur. Millî cemiyetler önce bölgesel çalışmış, daha sonra Sivas Kongresi'nde birleştirilmiştir.",
+  "metin": "Mondros'tan sonra Rumlar Mavri Mira ve Pontus, Ermeniler Taşnak ve Hınçak gibi cemiyetlerle kendi bölgelerinde devlet kurmaya çalıştı. Buna karşılık Edirne'de Trakya Paşaeli, İzmir'de Redd-i İlhak, Erzurum'da Doğu Anadolu Müdafaa-i Hukuk cemiyetleri kuruldu; her biri kendi bölgesinin Türk yurdu olduğunu kanıtlamaya çalıştı. Sivas Kongresi'nde bu cemiyetler Anadolu ve Rumeli Müdafaa-i Hukuk Cemiyeti adı altında birleştirildi.",
   "soru": "Bu bilgilerden hareketle aşağıdakilerden hangisine ulaşılabilir?",
   "siklar": [
-   "Zararlı cemiyetler Sivas Kongresi'ne katılmıştır.",
-   "Bölgesel çabalar zamanla ulusal bir örgüte dönüşmüştür.",
-   "Millî cemiyetler İtilaf Devletlerince de desteklenmiştir.",
-   "Millî ve zararlı cemiyetler aynı amaçla kurulmuştur."
+   "Zararlı cemiyetler, Sivas Kongresi'nde millî cemiyetlerle birleşmiştir.",
+   "Millî cemiyetler, kuruldukları andan itibaren ortak bir merkeze bağlıdır.",
+   "Millî direniş, bölgesel çabalardan tek çatı altında örgütlenmeye geçmiştir.",
+   "Azınlık cemiyetleri, tek bir devlet kurmak için birlikte çalışmıştır."
   ],
-  "cevap": 1,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": [
+   "inkilap-8-test1-15"
+  ]
  },
  {
   "id": "matematik-8-lgs1-01",
@@ -3309,17 +3568,18 @@
   "amac": "deneme",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Bir manav 84 elma ve 126 armudu kasalara yerleştirecektir. Her kasada yalnızca bir tür meyve ve eşit sayıda meyve bulunacak, hiç meyve artmayacaktır.",
+  "metin": "Bir manav 84 elma ve 126 armudu kasalara yerleştirecektir. Her kasada yalnızca bir tür meyve ve eşit sayıda meyve bulunacak, hiç meyve artmayacaktır. Kasalardan her birine en fazla 30 meyve sığmaktadır.",
   "soru": "Buna göre en az kaç kasa kullanılır?",
   "siklar": [
    "5",
    "10",
    "15",
-   "42"
+   "21"
   ],
-  "cevap": 0,
+  "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "matematik-8-lgs1-02",
@@ -3331,17 +3591,18 @@
   "amac": "deneme",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Bir sahnedeki kırmızı ışık 12 saniyede bir, mavi ışık 18 saniyede bir yanmaktadır. İki ışık aynı anda yandıktan sonra 3 dakika boyunca izleniyor.",
+  "metin": "Bir sahnedeki kırmızı ışık 12 saniyede bir, mavi ışık 18 saniyede bir yanmaktadır. İki ışık aynı anda yandıktan sonra 3 dakika 20 saniye boyunca izleniyor.",
   "soru": "Bu süre içinde iki ışık, başlangıçtaki an hariç kaç kez daha aynı anda yanar?",
   "siklar": [
-   "2",
-   "3",
-   "4",
-   "5"
+   "5",
+   "6",
+   "11",
+   "33"
   ],
-  "cevap": 3,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "matematik-8-lgs1-03",
@@ -3356,14 +3617,15 @@
   "metin": "A = (2¹⁰ · 4³) / 8⁴ olarak veriliyor.",
   "soru": "Buna göre A kaçtır?",
   "siklar": [
+   "1/16",
    "4",
    "8",
-   "16",
-   "32"
+   "16"
   ],
-  "cevap": 2,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "matematik-8-lgs1-04",
@@ -3379,13 +3641,14 @@
   "soru": "Bu uzunluğun bilimsel gösterimi aşağıdakilerden hangisidir?",
   "siklar": [
    "1,2 · 10⁻⁸",
-   "1,2 · 10⁻⁷",
    "12 · 10⁻⁸",
-   "1,2 · 10⁻⁶"
+   "1,2 · 10⁻⁷",
+   "1,2 · 10⁷"
   ],
-  "cevap": 1,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "matematik-8-lgs1-05",
@@ -3402,12 +3665,13 @@
   "siklar": [
    "8 ile 9",
    "9 ile 10",
-   "34 ile 35",
+   "17 ile 18",
    "35 ile 36"
   ],
   "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "matematik-8-lgs1-06",
@@ -3422,14 +3686,15 @@
   "metin": "Bir kenarının uzunluğu √12 cm olan kare ile bir kenarının uzunluğu √27 cm olan kare veriliyor.",
   "soru": "Bu iki karenin çevre uzunlukları toplamı kaç santimetredir?",
   "siklar": [
+   "5√3",
    "10√3",
-   "20√3",
    "4√39",
-   "20√6"
+   "20√3"
   ],
-  "cevap": 1,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "matematik-8-lgs1-07",
@@ -3444,14 +3709,15 @@
   "metin": "Kenar uzunlukları √20 cm ve √45 cm olan dikdörtgen biçiminde bir kart tasarlanmıştır.",
   "soru": "Bu kartın alanı kaç santimetrekaredir?",
   "siklar": [
-   "15",
-   "20",
-   "25",
+   "6",
+   "5√5",
+   "10√5",
    "30"
   ],
   "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "matematik-8-lgs1-08",
@@ -3466,14 +3732,15 @@
   "metin": "a bir doğal sayı olmak üzere √48 · √a çarpımının sonucu bir doğal sayıdır.",
   "soru": "Buna göre a en az kaçtır?",
   "siklar": [
-   "2",
    "3",
    "4",
-   "12"
+   "12",
+   "16"
   ],
-  "cevap": 1,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "matematik-8-lgs1-09",
@@ -3495,7 +3762,8 @@
   ],
   "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "matematik-8-lgs1-10",
@@ -3510,14 +3778,15 @@
   "metin": "a ve b sayıları için a + b = 9 ve a · b = 14 olduğu biliniyor.",
   "soru": "Buna göre a² + b² ifadesinin değeri kaçtır?",
   "siklar": [
+   "25",
    "53",
    "67",
-   "81",
-   "95"
+   "81"
   ],
-  "cevap": 0,
+  "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "matematik-8-lgs1-11",
@@ -3532,14 +3801,15 @@
   "metin": "Alanı (x² − 49) m² olan dikdörtgen biçimindeki bir bahçenin bir kenarının uzunluğu (x + 7) metredir.",
   "soru": "Bu bahçenin diğer kenarının uzunluğunu metre cinsinden veren ifade aşağıdakilerden hangisidir?",
   "siklar": [
-   "x − 7",
    "x + 7",
    "x − 49",
-   "x² − 7"
+   "x − 7",
+   "x² − x − 56"
   ],
-  "cevap": 0,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "matematik-8-lgs1-12",
@@ -3561,7 +3831,8 @@
   ],
   "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "matematik-8-lgs1-13",
@@ -3576,14 +3847,15 @@
   "metin": "Koordinat düzleminde bir yürüyüş parkurunun başlangıç noktası A(−2, 1), bitiş noktası B(4, 4) olup parkur doğrusal bir yoldur.",
   "soru": "Bu yolun üzerinde bulunduğu doğrunun eğimi kaçtır?",
   "siklar": [
-   "−2",
    "−1/2",
-   "1/3",
-   "1/2"
+   "1/2",
+   "3/2",
+   "2"
   ],
-  "cevap": 3,
+  "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "matematik-8-lgs1-14",
@@ -3595,17 +3867,18 @@
   "amac": "deneme",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Bir taksinin açılış ücreti 40 TL, gidilen her kilometre için ücreti 30 TL'dir. Bir yolcu yolculuğun sonunda 400 TL ödemiştir.",
+  "metin": "Bir taksinin açılış ücreti 30 TL, gidilen her kilometre için ücreti 15 TL'dir. Bir yolcu yolculuğun sonunda 390 TL ödemiştir.",
   "soru": "Bu yolcu kaç kilometre yol gitmiştir?",
   "siklar": [
-   "10",
-   "12",
-   "13",
-   "15"
+   "24",
+   "25",
+   "26",
+   "28"
   ],
-  "cevap": 1,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "matematik-8-lgs1-15",
@@ -3620,14 +3893,15 @@
   "metin": "Bir yük asansörünün taşıyabileceği en fazla yük 600 kg'dır. Kütlesi 75 kg olan bir görevli, her birinin kütlesi 45 kg olan kolileri bu asansörle taşıyacaktır.",
   "soru": "Görevli asansördeyken asansör en fazla kaç koli taşıyabilir?",
   "siklar": [
+   "8",
    "11",
    "12",
-   "13",
-   "14"
+   "13"
   ],
-  "cevap": 0,
+  "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "matematik-8-lgs1-16",
@@ -3649,7 +3923,8 @@
   ],
   "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "matematik-8-lgs1-17",
@@ -3664,14 +3939,15 @@
   "metin": "Kenar uzunlukları 7 cm, 11 cm ve x cm olan bir üçgen çizilecektir. x bir tam sayıdır.",
   "soru": "Buna göre x kaç farklı değer alabilir?",
   "siklar": [
-   "11",
-   "12",
+   "3",
    "13",
-   "14"
+   "14",
+   "17"
   ],
-  "cevap": 2,
+  "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "matematik-8-lgs1-18",
@@ -3686,14 +3962,15 @@
   "metin": "Dik kenarlarının uzunlukları 9 cm ve 12 cm olan dik üçgen biçiminde bir levha kesilmiştir.",
   "soru": "Bu levhanın çevre uzunluğu kaç santimetredir?",
   "siklar": [
-   "30",
+   "15",
+   "21",
    "36",
-   "42",
    "54"
   ],
-  "cevap": 1,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "matematik-8-lgs1-19",
@@ -3711,11 +3988,12 @@
    "180",
    "360",
    "900",
-   "1800"
+   "3600"
   ],
   "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "matematik-8-lgs1-20",
@@ -3730,14 +4008,15 @@
   "metin": "30 kişilik bir sınıfta 12 kız öğrenci vardır. Sınıftaki gözlüklü öğrenci sayısı 9, gözlüklü kız öğrenci sayısı 4'tür.",
   "soru": "Bu sınıftan rastgele seçilen bir öğrencinin gözlüklü bir erkek öğrenci olma olasılığı kaçtır?",
   "siklar": [
-   "1/10",
    "2/15",
    "1/6",
-   "1/5"
+   "5/18",
+   "3/10"
   ],
-  "cevap": 2,
+  "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "turkce-8-lgs1-01",
@@ -3749,17 +4028,18 @@
   "amac": "deneme",
   "tur": "normal",
   "olumsuz": false,
-  "metin": "Usta, yıllardır aynı tezgâhın başında çalışıyordu. Elleri yorulsa da işine duyduğu sevgi hiç - - - -. Her yeni çömleği, ilk yaptığı gün kadar - - - - bir özenle biçimlendiriyordu.",
+  "metin": "Usta, yıllardır aynı tezgâhın başında çalışıyordu. Elleri yorulsa da işine duyduğu sevgi hiç - - - -. Her yeni çömleği, ilk yaptığı gün kadar - - - - ve özenle biçimlendiriyordu.",
   "soru": "Bu metinde boş bırakılan yerlere düşüncenin akışına göre sırasıyla aşağıdakilerden hangisi getirilmelidir?",
   "siklar": [
-   "azalmıştı – titiz",
-   "azalmamıştı – titiz",
-   "azalmamıştı – aceleci",
-   "artmıştı – sabırsız"
+   "artmamıştı – heyecanla",
+   "azalmamıştı – alışkanlıkla",
+   "azalmamıştı – heyecanla",
+   "sönmemişti – aceleyle"
   ],
-  "cevap": 1,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "turkce-8-lgs1-02",
@@ -3774,14 +4054,15 @@
   "metin": "Yeni mahallemize taşındığımızda komşularımız bize \"kucak açtı\"; daha ilk günden kendimizi yabancı hissetmedik.",
   "soru": "Bu cümlede tırnak içindeki sözle anlatılmak istenen aşağıdakilerden hangisidir?",
   "siklar": [
+   "Yeni gelenlere yardımcı olmak",
    "İçtenlikle karşılayıp benimsemek",
-   "Yardım için para toplamak",
-   "Kalabalık bir topluluk oluşturmak",
-   "Yeni gelenleri dikkatle izlemek"
+   "Sıkıca sarılıp kucaklamak",
+   "Kapılarını herkese açık tutmak"
   ],
-  "cevap": 0,
+  "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "turkce-8-lgs1-03",
@@ -3796,14 +4077,15 @@
   "metin": "\"Bu kitabı okuduktan sonra şiire bakışım değişti.\" diyen bir okur için",
   "soru": "aşağıdakilerden hangisi kesinlikle söylenir?",
   "siklar": [
+   "Okumadan önce şiire dair bir görüşü vardı.",
    "Okuduğu kitap bir şiir kitabıdır.",
-   "Okurun şiire olan ilgisi artmıştır.",
    "Kitabın yazarı aynı zamanda bir şairdir.",
-   "Okumadan önce şiire dair bir görüşü vardı."
+   "Okurun şiire olan ilgisi artmıştır."
   ],
-  "cevap": 3,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "turkce-8-lgs1-04",
@@ -3819,13 +4101,14 @@
   "soru": "Bu metinde asıl anlatılmak istenen aşağıdakilerden hangisidir?",
   "siklar": [
    "Büyük buluşlar uzun yıllar süren çalışmalarla ortaya çıkar.",
-   "Başarı için başkalarının deneyimlerinden yararlanılmalıdır.",
+   "Bilimsel çalışmalarda sabırlı olmak gerekir.",
    "Yanılgılar, bilgiye ulaşma sürecinin doğal bir parçasıdır.",
-   "Bilimsel çalışmalarda sabırlı olmak gerekir."
+   "Başarı için başkalarının deneyimlerinden yararlanılmalıdır."
   ],
   "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "turkce-8-lgs1-05",
@@ -3840,14 +4123,15 @@
   "metin": "Düşünceyi geliştirme yollarından tanık gösterme, düşünceyi güçlendirmek için başkasının sözüne başvurmaktır.",
   "soru": "Aşağıdakilerin hangisinde tanık gösterme yoluna başvurulmuştur?",
   "siklar": [
-   "Kitap okumak, zihnin spor yapmasıdır.",
-   "Öğretmenimin dediği gibi \"Kitap, cepte taşınan bahçedir.\"",
-   "Araştırmaya katılan 200 öğrenciden 150'si düzenli kitap okuyor.",
-   "Roman, olaylar çevresinde gelişen uzun anlatı türüdür."
+   "Annem, \"Kitabını yanına almayı unutma.\" diyerek beni sabah kapıda gülümseyerek uğurladı.",
+   "Okumak insanı zenginleştirir; Francis Bacon da okumanın insanı olgunlaştırdığını söyler.",
+   "Bir araştırmaya göre düzenli kitap okuyan öğrencilerin sayısı son beş yılda iki katına çıktı.",
+   "Kitap, insanın cebinde taşıdığı ve istediği zaman dolaşabileceği bir bahçe gibidir."
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "turkce-8-lgs1-06",
@@ -3869,7 +4153,8 @@
   ],
   "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "turkce-8-lgs1-07",
@@ -3884,14 +4169,15 @@
   "metin": "Hikâye edici metinlerde olayın geçtiği yer, mekân unsurunu oluşturur.",
   "soru": "Aşağıdaki cümlelerin hangisinde mekân unsuru YOKTUR?",
   "siklar": [
+   "O gün herkes heyecanla beklenen haberi konuşuyordu.",
    "Sabahın erken saatlerinde köy meydanı kalabalıklaştı.",
    "Dedem, bahçedeki cevizin altında bize masal anlatırdı.",
-   "O gün herkes heyecanla beklenen haberi konuşuyordu.",
    "Kalabalık istasyonda trenin gelişini sabırla bekledik."
   ],
-  "cevap": 2,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "turkce-8-lgs1-08",
@@ -3906,14 +4192,15 @@
   "metin": "Anı (hatıra), yazarın kendi yaşadığı olayları üzerinden zaman geçtikten sonra anlattığı yazı türüdür.",
   "soru": "Aşağıdakilerden hangisi bir anı metninden alınmış olabilir?",
   "siklar": [
-   "Ejderha kralın kızını kaçırınca ülkeyi büyük bir korku sardı.",
-   "1998 yazında babamla vapura bindiğimiz o sabah hâlâ gözümün önünde.",
-   "Uzmanlar düzenli uykunun öğrenmeyi kolaylaştırdığını açıkladı.",
-   "Ey güzel yurdum, dağların ve ovaların gönlümdedir."
+   "Bugün okulda müzik dinletisi vardı, akşam da ödevlerimi bitirdim.",
+   "Sevgili kardeşim, buraya geldiğimden beri seni çok özledim.",
+   "Bence insan, çocukluğunu ömür boyu içinde taşır.",
+   "Yıllar önce dedemle balığa çıktığımız o sabah hâlâ gözümün önünde."
   ],
-  "cevap": 1,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "turkce-8-lgs1-09",
@@ -3928,14 +4215,15 @@
   "metin": "Sınav sonucunu öğrenmek için sayfayı yeniledi, bir daha yeniledi. Parmakları titriyor, kalbi yerinden çıkacakmış gibi atıyordu.",
   "soru": "Bu metindeki kahramanın duygu durumu aşağıdakilerden hangisidir?",
   "siklar": [
+   "Heyecan",
    "Öfke",
    "Özlem",
-   "Pişmanlık",
-   "Heyecan"
+   "Pişmanlık"
   ],
-  "cevap": 3,
+  "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "turkce-8-lgs1-10",
@@ -3950,14 +4238,15 @@
   "metin": "Arılar yalnızca bal üretmekle kalmaz; çiçekten çiçeğe taşıdıkları polenlerle bitkilerin döllenmesini sağlar. Yediğimiz meyve ve sebzelerin önemli bir kısmı bu taşıma sayesinde var olur. Arıların azalması bu nedenle yalnızca arıcıları değil, hepimizi ilgilendirir.",
   "soru": "Bu metne en uygun başlık aşağıdakilerden hangisidir?",
   "siklar": [
-   "Balın İnsan Sağlığına Yararları",
-   "Geçmişten Günümüze Arıcılık",
+   "Çiçeklerin Renkleri ve Kokuları",
    "Sofralarımızın Görünmeyen İşçileri",
-   "Çiçeklerin Renkleri ve Kokuları"
+   "Balın İnsan Sağlığına Yararları",
+   "Geçmişten Günümüze Arıcılık"
   ],
-  "cevap": 2,
+  "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "turkce-8-lgs1-11",
@@ -3979,7 +4268,8 @@
   ],
   "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "turkce-8-lgs1-12",
@@ -3994,14 +4284,15 @@
   "metin": "Bir okulda yapılan kitap okuma kampanyasında aylara göre okunan kitap sayıları şöyledir: Ekim 120, Kasım 150, Aralık 150, Ocak 90, Şubat 180.",
   "soru": "Bu verilere göre aşağıdakilerden hangisi SÖYLENEMEZ?",
   "siklar": [
+   "Ekimde okunan kitap ocaktakinden fazladır.",
    "En çok kitap şubat ayında okunmuştur.",
-   "Aralıkta okunan kitap kasımdakinden fazladır.",
    "Ocak ayında bir önceki aya göre düşüş yaşanmıştır.",
-   "Ekimde okunan kitap ocaktakinden fazladır."
+   "Aralıkta okunan kitap kasımdakinden fazladır."
   ],
-  "cevap": 1,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "turkce-8-lgs1-13",
@@ -4023,7 +4314,8 @@
   ],
   "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "turkce-8-lgs1-14",
@@ -4031,21 +4323,22 @@
   "sinif": 8,
   "unite": null,
   "cikti": "T.8.3.8",
-  "zorluk": 1,
+  "zorluk": 2,
   "amac": "deneme",
   "tur": "normal",
   "olumsuz": false,
   "metin": "Bir cümlede aynı anlamı karşılayan sözcüklerin birlikte kullanılması anlatım bozukluğuna yol açar.",
   "soru": "Aşağıdaki cümlelerin hangisinde gereksiz sözcük kullanımından kaynaklanan bir anlatım bozukluğu vardır?",
   "siklar": [
-   "Toplantıya yaklaşık otuz kadar kişi katıldı.",
-   "Kitabı bitirince arkadaşına ödünç verdi.",
+   "Ben çayı, kardeşim de kahveyi sever.",
+   "Herkes onu sevdi ve saygı duydu.",
    "Yağmur başlayınca maç bir saat ertelendi.",
-   "Bu yıl okulumuzda yeni bir kulüp kuruldu."
+   "Toplantıya yaklaşık otuz kadar kişi geldi."
   ],
-  "cevap": 0,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "turkce-8-lgs1-15",
@@ -4060,14 +4353,15 @@
   "metin": "Öznesi belli olmayan, eylemi kimin yaptığı söylenmeyen fiiller edilgen çatılıdır.",
   "soru": "Aşağıdaki cümlelerin hangisinde yüklem edilgen çatılıdır?",
   "siklar": [
-   "Çocuklar parkta saatlerce oynadı.",
-   "Annem bize sıcak bir çorba hazırladı.",
-   "Kardeşim akşama kadar odasında çalıştı.",
+   "Kardeşim aynada uzun uzun süslendi.",
+   "Çocuklar bahçede birbirleriyle şakalaştı.",
+   "Annem bize sıcak bir çorba hazırlattı.",
    "Okulun bahçesine yeni fidanlar dikildi."
   ],
   "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "turkce-8-lgs1-16",
@@ -4089,7 +4383,8 @@
   ],
   "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "turkce-8-lgs1-17",
@@ -4104,14 +4399,15 @@
   "metin": "Fiilimsiler; isim-fiil, sıfat-fiil ve zarf-fiil olmak üzere üç türlüdür.",
   "soru": "Aşağıdaki cümlelerin hangisinde fiilimsi YOKTUR?",
   "siklar": [
-   "Koşarak gelen çocuk nefes nefese kaldı.",
-   "Okumayı çok seven bir arkadaşım var.",
-   "Bu sabah erkenden kalkıp işe gittim.",
-   "Annem pazardan taze sebzeler aldı."
+   "Kırılan vazoyu annem hemen fark etti.",
+   "Annem yarın pazardan taze sebze alacak.",
+   "Bu sabah erkenden kalkıp okula gittim.",
+   "Okumayı çok seven bir arkadaşım var."
   ],
-  "cevap": 3,
+  "cevap": 1,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "turkce-8-lgs1-18",
@@ -4133,7 +4429,8 @@
   ],
   "cevap": 0,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "turkce-8-lgs1-19",
@@ -4150,12 +4447,13 @@
   "siklar": [
    "Kitap, defter ve kalem aldım.",
    "Ahmet, yarın bize gelir misin?",
-   "Evet, bu konuda haklısın.",
-   "Annemle, babam yarın gelecek."
+   "Annemle, babam yarın gelecek.",
+   "Evet, bu konuda haklısın."
   ],
-  "cevap": 3,
+  "cevap": 2,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  },
  {
   "id": "turkce-8-lgs1-20",
@@ -4170,13 +4468,14 @@
   "metin": "Yüklemi isim ya da isim soylu bir sözcük olan cümlelere isim cümlesi denir.",
   "soru": "Aşağıdakilerden hangisi isim cümlesidir?",
   "siklar": [
-   "Bu kitap gerçekten sürükleyici.",
+   "Bu kitabın sonu beni çok şaşırttı.",
+   "Kardeşim resim yapmayı çok sever.",
    "Yarın sabah erkenden yola çıkacağız.",
-   "Öğretmenimiz bize bir hikâye anlattı.",
-   "Kardeşim resim yapmayı çok sever."
+   "Bu kitap gerçekten sürükleyici."
   ],
-  "cevap": 0,
+  "cevap": 3,
   "kaynak": "claude-2026-11-07",
-  "durum": "ogretmen-onayi-bekliyor"
+  "durum": "ogretmen-onayi-bekliyor",
+  "catisir": []
  }
 ]

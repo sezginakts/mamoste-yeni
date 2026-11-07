@@ -39,5 +39,17 @@
 ## Yapılan hatalar
 - (henüz yok)
 
+## Güçlü çeldirici (MEB 2024-2025 LGS örnek soruları (sözel, 25 soru, cevap anahtarıyla) incelendi, 2026-11-07)
+- **Aktör kaydırma:** Metinde iki kişi var; çeldirici öbür kişinin davranışını karşılar. Deyim sorusunda anlatıcının "uzun uzun anlatıp ikna etmeye çalışması" bir deyime yem olur; kök ise "çiftçinin tutumu" der (doğru: direnmek).
+- **Görünüşte tümleç, aslında tamlama:** Öge sorusunda uzun özne ya da nesne, içinde "-e / -le / -de" ekli sözcükler taşır ("…özenine, …kıskançlıkla baktığımız yazarlar"). Yer ve zarf tamlayıcısı şıkları bu eklerden doğar. Kilit: sıfat-fiil grubu tek öge sayılır.
+- **Her şık bir cümleye bağlı:** Numaralı cümle sorusunda doğru üç yargının her biri bir cümledeki işarete dayanır (-sa → ihtimal, "-e yarayan bir alet" → tanım, -diğinden → neden). Yanlış yargı, son cümleye yakışan komşu bir kavramdır (duygulanma ↔ beklenti).
+- **Hepsi gerçek anlam:** Çok anlamlılık sorusunda dört şık da sözlükte vardır; elenen anlam yalnız cümlelerde kullanılmamış olandır.
+- **Aynı sözcükler, kaymış bağlantı:** Cümle birleştirmede dört şık da aynı sözcükleri taşır; çeldiricide bir belirleyici yanlış ögeye bağlanır ("1855 yılında … karşılaşırsınız", "Osmanlıdan kalma PTT Müzesi"). Kilit: hangi sözün hangi ögeyi nitelediği.
+- **Komşu bozukluk:** "Yer tamlayıcısı eksikliği" sorulur; çeldiricilerde başka öge eksikliği (nesne, yüklem) vardır. Öğrenci bozukluğu görür ama türünü ayırmalıdır.
+- **Konuya yakın ama tanıma uymayan örnek:** "Kültüre göre değişir" sonucu için takım renginin tercih edilmesi (grup kimliği). Kültüre benzer ama değildir.
+- **Paragraf bölme:** Bir konudan (adın kökeni) öbürüne (tarihçe) geçiş. Çeldirici cümlelerde yer adı ya da yayılma gibi geçiş havası veren sözcükler bulunur.
+- Boşluk doldurmada bütün şıklar dil bilgisine uygun ve anlamlı olur; eleme yalnız bağlamla yapılır. Bozuk dizim ("hiç azalmıştı") yasak. Tür sorusunda şıkların biçimi ele vermez (hepsi "ben" anlatımlı olabilir).
+
 ## Kaynaklar
+- MEB 2024-2025 LGS sözel örnek sorular (25 soru, cevap anahtarı), `Desktop/soru havuzu/sözel/sozel.pdf`. 2026-11-07.
 - LGS 2025 sözel bölüm kitapçığı (A), Türkçe 1–20, cevap anahtarıyla. İncelenme tarihi 2026-11-07.

@@ -1,62 +1,483 @@
 [
-  { "no": 1, "tur": "normal", "ders": "matematik", "sinif": 8, "unite": 1, "cikti": "M.8.1.1.2", "zorluk": 2,
-    "stem": "Bir manav 84 elma ve 126 armudu kasalara yerleştirecektir. Her kasada yalnızca bir tür meyve ve eşit sayıda meyve bulunacak, hiç meyve artmayacaktır.",
-    "q": "Buna göre en az kaç kasa kullanılır?", "opts": ["5", "10", "15", "42"], "a": 0 },
-  { "no": 2, "tur": "normal", "ders": "matematik", "sinif": 8, "unite": 1, "cikti": "M.8.1.1.2", "zorluk": 2,
-    "stem": "Bir sahnedeki kırmızı ışık 12 saniyede bir, mavi ışık 18 saniyede bir yanmaktadır. İki ışık aynı anda yandıktan sonra 3 dakika boyunca izleniyor.",
-    "q": "Bu süre içinde iki ışık, başlangıçtaki an hariç kaç kez daha aynı anda yanar?", "opts": ["2", "3", "4", "5"], "a": 3 },
-  { "no": 3, "tur": "normal", "ders": "matematik", "sinif": 8, "unite": 1, "cikti": "M.8.1.2.2", "zorluk": 1,
+  {
+    "no": 1,
+    "tur": "normal",
+    "ders": "matematik",
+    "sinif": 8,
+    "unite": 1,
+    "cikti": "M.8.1.1.2",
+    "zorluk": 2,
+    "stem": "Bir manav 84 elma ve 126 armudu kasalara yerleştirecektir. Her kasada yalnızca bir tür meyve ve eşit sayıda meyve bulunacak, hiç meyve artmayacaktır. Kasalardan her birine en fazla 30 meyve sığmaktadır.",
+    "q": "Buna göre en az kaç kasa kullanılır?",
+    "opts": [
+      "5",
+      "10",
+      "15",
+      "21"
+    ],
+    "a": 1,
+    "celd": [
+      "'en fazla 30' koşulu atlandı: EBOB 42 → 2 + 3",
+      "",
+      "geçerli ama en az değil: 14'erli → 6 + 9",
+      "ara sonuç: kasadaki meyve sayısı 21"
+    ]
+  },
+  {
+    "no": 2,
+    "tur": "normal",
+    "ders": "matematik",
+    "sinif": 8,
+    "unite": 1,
+    "cikti": "M.8.1.1.2",
+    "zorluk": 2,
+    "stem": "Bir sahnedeki kırmızı ışık 12 saniyede bir, mavi ışık 18 saniyede bir yanmaktadır. İki ışık aynı anda yandıktan sonra 3 dakika 20 saniye boyunca izleniyor.",
+    "q": "Bu süre içinde iki ışık, başlangıçtaki an hariç kaç kez daha aynı anda yanar?",
+    "opts": [
+      "5",
+      "6",
+      "11",
+      "33"
+    ],
+    "a": 0,
+    "celd": [
+      "",
+      "[koşul] 'başlangıçtaki an hariç' atlandı",
+      "[nicelik] ara sonuç: mavi ışığın yanma sayısı 200/18",
+      "[kategori] EBOB ile EKOK karıştı: 200/6"
+    ]
+  },
+  {
+    "no": 3,
+    "tur": "normal",
+    "ders": "matematik",
+    "sinif": 8,
+    "unite": 1,
+    "cikti": "M.8.1.2.2",
+    "zorluk": 1,
     "stem": "A = (2¹⁰ · 4³) / 8⁴ olarak veriliyor.",
-    "q": "Buna göre A kaçtır?", "opts": ["4", "8", "16", "32"], "a": 2 },
-  { "no": 4, "tur": "normal", "ders": "matematik", "sinif": 8, "unite": 1, "cikti": "M.8.1.2.5", "zorluk": 1,
+    "q": "Buna göre A kaçtır?",
+    "opts": [
+      "1/16",
+      "4",
+      "8",
+      "16"
+    ],
+    "a": 3,
+    "celd": [
+      "[yön] çıkarma ters yapıldı: 12 − 16 = −4 → 2⁻⁴",
+      "[nicelik] ara sonuç: üs 4 bulundu, 2⁴ hesaplanmadı",
+      "[kategori] 4³ = 2⁵ sanma (üsleri toplama)",
+      ""
+    ]
+  },
+  {
+    "no": 4,
+    "tur": "normal",
+    "ders": "matematik",
+    "sinif": 8,
+    "unite": 1,
+    "cikti": "M.8.1.2.5",
+    "zorluk": 1,
     "stem": "Bir virüsün çapı yaklaşık 0,00000012 metredir.",
-    "q": "Bu uzunluğun bilimsel gösterimi aşağıdakilerden hangisidir?", "opts": ["1,2 · 10⁻⁸", "1,2 · 10⁻⁷", "12 · 10⁻⁸", "1,2 · 10⁻⁶"], "a": 1 },
-  { "no": 5, "tur": "normal", "ders": "matematik", "sinif": 8, "unite": 1, "cikti": "M.8.1.3.2", "zorluk": 1,
+    "q": "Bu uzunluğun bilimsel gösterimi aşağıdakilerden hangisidir?",
+    "opts": [
+      "1,2 · 10⁻⁸",
+      "12 · 10⁻⁸",
+      "1,2 · 10⁻⁷",
+      "1,2 · 10⁷"
+    ],
+    "a": 2,
+    "celd": [
+      "[nicelik] virgülden önceki sıfır da sayıldı",
+      "[kategori] katsayı 1 ≤ a < 10 kuralı atlandı",
+      "",
+      "[yön] üssün eksi işareti unutuldu"
+    ]
+  },
+  {
+    "no": 5,
+    "tur": "normal",
+    "ders": "matematik",
+    "sinif": 8,
+    "unite": 1,
+    "cikti": "M.8.1.3.2",
+    "zorluk": 1,
     "stem": "Alanı 70 m² olan kare biçimindeki bir bahçenin bir kenar uzunluğu metre cinsinden hesaplanacaktır.",
-    "q": "Bu kenar uzunluğu hangi iki ardışık doğal sayı arasındadır?", "opts": ["8 ile 9", "9 ile 10", "34 ile 35", "35 ile 36"], "a": 0 },
-  { "no": 6, "tur": "normal", "ders": "matematik", "sinif": 8, "unite": 1, "cikti": "M.8.1.3.5", "zorluk": 2,
+    "q": "Bu kenar uzunluğu hangi iki ardışık doğal sayı arasındadır?",
+    "opts": [
+      "8 ile 9",
+      "9 ile 10",
+      "17 ile 18",
+      "35 ile 36"
+    ],
+    "a": 0,
+    "celd": [
+      "",
+      "yakın tam kareyi yanlış seçme (81)",
+      "kenar = alan / 4 (çevre ile karıştırma)",
+      "kenar = alan / 2"
+    ]
+  },
+  {
+    "no": 6,
+    "tur": "normal",
+    "ders": "matematik",
+    "sinif": 8,
+    "unite": 1,
+    "cikti": "M.8.1.3.5",
+    "zorluk": 2,
     "stem": "Bir kenarının uzunluğu √12 cm olan kare ile bir kenarının uzunluğu √27 cm olan kare veriliyor.",
-    "q": "Bu iki karenin çevre uzunlukları toplamı kaç santimetredir?", "opts": ["10√3", "20√3", "4√39", "20√6"], "a": 1 },
-  { "no": 7, "tur": "normal", "ders": "matematik", "sinif": 8, "unite": 1, "cikti": "M.8.1.3.4", "zorluk": 2,
+    "q": "Bu iki karenin çevre uzunlukları toplamı kaç santimetredir?",
+    "opts": [
+      "5√3",
+      "10√3",
+      "4√39",
+      "20√3"
+    ],
+    "a": 3,
+    "celd": [
+      "ara sonuç: iki kenar toplamı, ×4 unutuldu",
+      "çevreyi 2 kenar sanma",
+      "√12 + √27 = √39 sanma",
+      ""
+    ]
+  },
+  {
+    "no": 7,
+    "tur": "normal",
+    "ders": "matematik",
+    "sinif": 8,
+    "unite": 1,
+    "cikti": "M.8.1.3.4",
+    "zorluk": 2,
     "stem": "Kenar uzunlukları √20 cm ve √45 cm olan dikdörtgen biçiminde bir kart tasarlanmıştır.",
-    "q": "Bu kartın alanı kaç santimetrekaredir?", "opts": ["15", "20", "25", "30"], "a": 3 },
-  { "no": 8, "tur": "normal", "ders": "matematik", "sinif": 8, "unite": 1, "cikti": "M.8.1.3.6", "zorluk": 2,
+    "q": "Bu kartın alanı kaç santimetrekaredir?",
+    "opts": [
+      "6",
+      "5√5",
+      "10√5",
+      "30"
+    ],
+    "a": 3,
+    "celd": [
+      "[kategori] yalnız katsayılar çarpıldı, √5 · √5 = 5 unutuldu",
+      "[kategori] alan yerine kenarlar toplandı: 2√5 + 3√5",
+      "[nicelik] çevre hesaplandı",
+      ""
+    ]
+  },
+  {
+    "no": 8,
+    "tur": "normal",
+    "ders": "matematik",
+    "sinif": 8,
+    "unite": 1,
+    "cikti": "M.8.1.3.6",
+    "zorluk": 2,
     "stem": "a bir doğal sayı olmak üzere √48 · √a çarpımının sonucu bir doğal sayıdır.",
-    "q": "Buna göre a en az kaçtır?", "opts": ["2", "3", "4", "12"], "a": 1 },
-  { "no": 9, "tur": "normal", "ders": "matematik", "sinif": 8, "unite": 4, "cikti": "M.8.2.1.2", "zorluk": 1,
+    "q": "Buna göre a en az kaçtır?",
+    "opts": [
+      "3",
+      "4",
+      "12",
+      "16"
+    ],
+    "a": 0,
+    "celd": [
+      "",
+      "[kategori] a'nın tam kare olması gerektiğini sanma",
+      "[koşul] geçerli ama en az değil: √576 = 24",
+      "[nicelik] ara sonuç: 48'in içindeki tam kare 16"
+    ]
+  },
+  {
+    "no": 9,
+    "tur": "normal",
+    "ders": "matematik",
+    "sinif": 8,
+    "unite": 4,
+    "cikti": "M.8.2.1.2",
+    "zorluk": 1,
     "stem": "Kısa kenarı (x − 2) cm, uzun kenarı (x + 3) cm olan dikdörtgen biçiminde bir pano hazırlanmıştır.",
-    "q": "Bu panonun alanını santimetrekare cinsinden veren cebirsel ifade aşağıdakilerden hangisidir?", "opts": ["x² − 6", "x² − x − 6", "x² + 5x − 6", "x² + x − 6"], "a": 3 },
-  { "no": 10, "tur": "normal", "ders": "matematik", "sinif": 8, "unite": 4, "cikti": "M.8.2.1.3", "zorluk": 2,
+    "q": "Bu panonun alanını santimetrekare cinsinden veren cebirsel ifade aşağıdakilerden hangisidir?",
+    "opts": [
+      "x² − 6",
+      "x² − x − 6",
+      "x² + 5x − 6",
+      "x² + x − 6"
+    ],
+    "a": 3,
+    "celd": [
+      "yalnız ilk ve son terimler çarpıldı",
+      "işaret hatası: −2 + 3 yerine −3 + 2",
+      "orta terimde mutlak değerler toplandı",
+      ""
+    ]
+  },
+  {
+    "no": 10,
+    "tur": "normal",
+    "ders": "matematik",
+    "sinif": 8,
+    "unite": 4,
+    "cikti": "M.8.2.1.3",
+    "zorluk": 2,
     "stem": "a ve b sayıları için a + b = 9 ve a · b = 14 olduğu biliniyor.",
-    "q": "Buna göre a² + b² ifadesinin değeri kaçtır?", "opts": ["53", "67", "81", "95"], "a": 0 },
-  { "no": 11, "tur": "normal", "ders": "matematik", "sinif": 8, "unite": 4, "cikti": "M.8.2.1.4", "zorluk": 2,
+    "q": "Buna göre a² + b² ifadesinin değeri kaçtır?",
+    "opts": [
+      "25",
+      "53",
+      "67",
+      "81"
+    ],
+    "a": 1,
+    "celd": [
+      "[kategori] (a − b)² ile karıştırma: 81 − 4·14",
+      "",
+      "[nicelik] 2ab yerine ab çıkarıldı",
+      "[kategori] (a + b)² = a² + b² sanma"
+    ]
+  },
+  {
+    "no": 11,
+    "tur": "normal",
+    "ders": "matematik",
+    "sinif": 8,
+    "unite": 4,
+    "cikti": "M.8.2.1.4",
+    "zorluk": 2,
     "stem": "Alanı (x² − 49) m² olan dikdörtgen biçimindeki bir bahçenin bir kenarının uzunluğu (x + 7) metredir.",
-    "q": "Bu bahçenin diğer kenarının uzunluğunu metre cinsinden veren ifade aşağıdakilerden hangisidir?", "opts": ["x − 7", "x + 7", "x − 49", "x² − 7"], "a": 0 },
-  { "no": 12, "tur": "normal", "ders": "matematik", "sinif": 8, "unite": 4, "cikti": "M.8.2.2.1", "zorluk": 2,
+    "q": "Bu bahçenin diğer kenarının uzunluğunu metre cinsinden veren ifade aşağıdakilerden hangisidir?",
+    "opts": [
+      "x + 7",
+      "x − 49",
+      "x − 7",
+      "x² − x − 56"
+    ],
+    "a": 2,
+    "celd": [
+      "[aktör] verilen kenar yazıldı (yem)",
+      "[kategori] terim terim bölme: x²/x − 49",
+      "",
+      "[kategori] alanı iki kenarın toplamı sanma: x² − 49 − (x + 7)"
+    ]
+  },
+  {
+    "no": 12,
+    "tur": "normal",
+    "ders": "matematik",
+    "sinif": 8,
+    "unite": 4,
+    "cikti": "M.8.2.2.1",
+    "zorluk": 2,
     "stem": "Bir sinemada öğrenci bileti 80 TL, tam bilet 120 TL'dir. 30 kişilik bir grup bilet için toplam 2800 TL ödemiştir.",
-    "q": "Bu gruptaki öğrenci sayısı kaçtır?", "opts": ["10", "15", "20", "25"], "a": 2 },
-  { "no": 13, "tur": "normal", "ders": "matematik", "sinif": 8, "unite": 4, "cikti": "M.8.2.2.6", "zorluk": 2,
+    "q": "Bu gruptaki öğrenci sayısı kaçtır?",
+    "opts": [
+      "10",
+      "15",
+      "20",
+      "25"
+    ],
+    "a": 2,
+    "celd": [
+      "[aktör] ara sonuç: tam bilet sayısı",
+      "[modalite] yarı yarıya sezgisi",
+      "",
+      "[kategori] farka değil bilet fiyatına bölme: 400/80 = 5 tam bilet"
+    ]
+  },
+  {
+    "no": 13,
+    "tur": "normal",
+    "ders": "matematik",
+    "sinif": 8,
+    "unite": 4,
+    "cikti": "M.8.2.2.6",
+    "zorluk": 2,
     "stem": "Koordinat düzleminde bir yürüyüş parkurunun başlangıç noktası A(−2, 1), bitiş noktası B(4, 4) olup parkur doğrusal bir yoldur.",
-    "q": "Bu yolun üzerinde bulunduğu doğrunun eğimi kaçtır?", "opts": ["−2", "−1/2", "1/3", "1/2"], "a": 3 },
-  { "no": 14, "tur": "normal", "ders": "matematik", "sinif": 8, "unite": 4, "cikti": "M.8.2.2.5", "zorluk": 1,
-    "stem": "Bir taksinin açılış ücreti 40 TL, gidilen her kilometre için ücreti 30 TL'dir. Bir yolcu yolculuğun sonunda 400 TL ödemiştir.",
-    "q": "Bu yolcu kaç kilometre yol gitmiştir?", "opts": ["10", "12", "13", "15"], "a": 1 },
-  { "no": 15, "tur": "normal", "ders": "matematik", "sinif": 8, "unite": 4, "cikti": "M.8.2.3.1", "zorluk": 2,
+    "q": "Bu yolun üzerinde bulunduğu doğrunun eğimi kaçtır?",
+    "opts": [
+      "−1/2",
+      "1/2",
+      "3/2",
+      "2"
+    ],
+    "a": 1,
+    "celd": [
+      "işaret hatası",
+      "",
+      "−2'yi 2 alma: Δx = 2",
+      "Δx/Δy (ters oran)"
+    ]
+  },
+  {
+    "no": 14,
+    "tur": "normal",
+    "ders": "matematik",
+    "sinif": 8,
+    "unite": 4,
+    "cikti": "M.8.2.2.5",
+    "zorluk": 1,
+    "stem": "Bir taksinin açılış ücreti 30 TL, gidilen her kilometre için ücreti 15 TL'dir. Bir yolcu yolculuğun sonunda 390 TL ödemiştir.",
+    "q": "Bu yolcu kaç kilometre yol gitmiştir?",
+    "opts": [
+      "24",
+      "25",
+      "26",
+      "28"
+    ],
+    "a": 0,
+    "celd": [
+      "",
+      "[aktör] açılış yerine km ücreti çıkarıldı: (390 − 15)/15",
+      "[koşul] açılış ücreti unutuldu: 390/15",
+      "[yön] açılış ücreti çıkarılacakken eklendi: (390 + 30)/15"
+    ]
+  },
+  {
+    "no": 15,
+    "tur": "normal",
+    "ders": "matematik",
+    "sinif": 8,
+    "unite": 4,
+    "cikti": "M.8.2.3.1",
+    "zorluk": 2,
     "stem": "Bir yük asansörünün taşıyabileceği en fazla yük 600 kg'dır. Kütlesi 75 kg olan bir görevli, her birinin kütlesi 45 kg olan kolileri bu asansörle taşıyacaktır.",
-    "q": "Görevli asansördeyken asansör en fazla kaç koli taşıyabilir?", "opts": ["11", "12", "13", "14"], "a": 0 },
-  { "no": 16, "tur": "normal", "olumsuz": true, "ders": "matematik", "sinif": 8, "unite": 4, "cikti": "M.8.2.3.3", "zorluk": 2,
+    "q": "Görevli asansördeyken asansör en fazla kaç koli taşıyabilir?",
+    "opts": [
+      "8",
+      "11",
+      "12",
+      "13"
+    ],
+    "a": 1,
+    "celd": [
+      "[aktör] rol karışması: 600/75",
+      "",
+      "[kategori] yukarı yuvarlama: 11,67 → 12 (12. koli sığmaz)",
+      "[koşul] görevlinin kütlesi unutuldu: 600/45"
+    ]
+  },
+  {
+    "no": 16,
+    "tur": "normal",
+    "olumsuz": true,
+    "ders": "matematik",
+    "sinif": 8,
+    "unite": 4,
+    "cikti": "M.8.2.3.3",
+    "zorluk": 2,
     "stem": "2(x − 3) ≥ 5x + 9 eşitsizliği veriliyor.",
-    "q": "Aşağıdaki sayılardan hangisi bu eşitsizliği SAĞLAMAZ?", "opts": ["−8", "−7", "−5", "−4"], "a": 3 },
-  { "no": 17, "tur": "normal", "ders": "matematik", "sinif": 8, "unite": 5, "cikti": "M.8.3.1.2", "zorluk": 2,
+    "q": "Aşağıdaki sayılardan hangisi bu eşitsizliği SAĞLAMAZ?",
+    "opts": [
+      "−8",
+      "−7",
+      "−5",
+      "−4"
+    ],
+    "a": 3,
+    "celd": [
+      "işaret çevrilmezse x ≥ −5 bulunur, −8 sağlamaz sanılır",
+      "işaret çevrilmezse x ≥ −5 bulunur",
+      "eşitlik durumu atlanır (−5 dahil)",
+      ""
+    ]
+  },
+  {
+    "no": 17,
+    "tur": "normal",
+    "ders": "matematik",
+    "sinif": 8,
+    "unite": 5,
+    "cikti": "M.8.3.1.2",
+    "zorluk": 2,
     "stem": "Kenar uzunlukları 7 cm, 11 cm ve x cm olan bir üçgen çizilecektir. x bir tam sayıdır.",
-    "q": "Buna göre x kaç farklı değer alabilir?", "opts": ["11", "12", "13", "14"], "a": 2 },
-  { "no": 18, "tur": "normal", "ders": "matematik", "sinif": 8, "unite": 5, "cikti": "M.8.3.1.5", "zorluk": 1,
+    "q": "Buna göre x kaç farklı değer alabilir?",
+    "opts": [
+      "3",
+      "13",
+      "14",
+      "17"
+    ],
+    "a": 1,
+    "celd": [
+      "[kategori] x'in iki kenar arasında olması gerektiğini sanma: 8, 9, 10",
+      "",
+      "[koşul] bir uç değer dahil edildi",
+      "[kapsam] alt sınır unutuldu: 1–17"
+    ]
+  },
+  {
+    "no": 18,
+    "tur": "normal",
+    "ders": "matematik",
+    "sinif": 8,
+    "unite": 5,
+    "cikti": "M.8.3.1.5",
+    "zorluk": 1,
     "stem": "Dik kenarlarının uzunlukları 9 cm ve 12 cm olan dik üçgen biçiminde bir levha kesilmiştir.",
-    "q": "Bu levhanın çevre uzunluğu kaç santimetredir?", "opts": ["30", "36", "42", "54"], "a": 1 },
-  { "no": 19, "tur": "normal", "ders": "matematik", "sinif": 8, "unite": 5, "cikti": "M.8.3.4.4", "zorluk": 1,
+    "q": "Bu levhanın çevre uzunluğu kaç santimetredir?",
+    "opts": [
+      "15",
+      "21",
+      "36",
+      "54"
+    ],
+    "a": 2,
+    "celd": [
+      "ara sonuç: hipotenüs",
+      "hipotenüs unutuldu: 9 + 12",
+      "",
+      "alan ile çevre karıştı: 9·12/2"
+    ]
+  },
+  {
+    "no": 19,
+    "tur": "normal",
+    "ders": "matematik",
+    "sinif": 8,
+    "unite": 5,
+    "cikti": "M.8.3.4.4",
+    "zorluk": 1,
     "stem": "Taban yarıçapı 5 cm, yüksekliği 12 cm olan dik dairesel silindir biçimindeki bir kap tamamen suyla doldurulacaktır. (π yerine 3 alınız.)",
-    "q": "Bu kaba kaç santimetreküp su konulabilir?", "opts": ["180", "360", "900", "1800"], "a": 2 },
-  { "no": 20, "tur": "normal", "ders": "matematik", "sinif": 8, "unite": 3, "cikti": "M.8.5.1.5", "zorluk": 3,
+    "q": "Bu kaba kaç santimetreküp su konulabilir?",
+    "opts": [
+      "180",
+      "360",
+      "900",
+      "3600"
+    ],
+    "a": 2,
+    "celd": [
+      "r² yerine r",
+      "yanal alan formülü: 2πrh",
+      "",
+      "yarıçap yerine çap"
+    ]
+  },
+  {
+    "no": 20,
+    "tur": "normal",
+    "ders": "matematik",
+    "sinif": 8,
+    "unite": 3,
+    "cikti": "M.8.5.1.5",
+    "zorluk": 3,
     "stem": "30 kişilik bir sınıfta 12 kız öğrenci vardır. Sınıftaki gözlüklü öğrenci sayısı 9, gözlüklü kız öğrenci sayısı 4'tür.",
-    "q": "Bu sınıftan rastgele seçilen bir öğrencinin gözlüklü bir erkek öğrenci olma olasılığı kaçtır?", "opts": ["1/10", "2/15", "1/6", "1/5"], "a": 2 }
+    "q": "Bu sınıftan rastgele seçilen bir öğrencinin gözlüklü bir erkek öğrenci olma olasılığı kaçtır?",
+    "opts": [
+      "2/15",
+      "1/6",
+      "5/18",
+      "3/10"
+    ],
+    "a": 1,
+    "celd": [
+      "aktör: gözlüklü kız 4/30",
+      "",
+      "payda yanlış: erkek sayısına bölme 5/18",
+      "'erkek' koşulu atlandı: 9/30"
+    ]
+  }
 ]

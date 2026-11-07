@@ -10,10 +10,10 @@ Bu dosya bütün derslerde ortak kurallardır. Dersin farkları `brans/<ders>.md
 ## Akış
 1. Dersin dosyasını oku → soruları yaz (biçim aşağıda).
 2. `node .claude/skills/soru-uretimi/denetle.mjs <sorular.json>` → uyarı kalmayana kadar düzelt.
-3. Kendi kendini denetle (aşağıdaki "Elle kontrol").
+3. Kendi kendini denetle (aşağıdaki "Kalite kapısı").
 4. Öğretmene cevap anahtarıyla sun. Doğrulanmamış olgu/tarih varsa açıkça söyle.
 
-Biçim: `[{ "no": 1, "tur": "normal"|"oncul", "olumsuz": true?, "stem": "metin + öncüller", "q": "soru cümlesi", "opts": [4 şık], "a": 0-3, "ders": "inkilap", "sinif": 8, "unite": 2, "cikti": "İTA.8.2.3", "zorluk": 1-3 }]`
+Biçim: `[{ "no": 1, "tur": "normal"|"oncul", "olumsuz": true?, "stem": "metin + öncüller", "q": "soru cümlesi", "opts": [4 şık], "a": 0-3, "ders": "inkilap", "sinif": 8, "unite": 2, "cikti": "İTA.8.2.3", "zorluk": 1-4, "celd": ["yem … → kilit …" her yanlış şık için, doğru şıkta ""] }]` (`celd` zorunlu, sunucuya gitmez; `yama-uygula` gibi araçlar boş gerekçeyi reddeder). Bir sorunun metni aynı dosyadaki başka bir sorunun cevabını veriyorsa `"catisir": [no, …]` yazılır; havuz aracı iki yönlü yapar, seçiciler (test, deneme, otomatik tekrar) ikisini aynı teste koymaz.
 
 - `cikti`: yıllık plandaki öğrenme çıktısı kodu (`src/data/yearPlans/<ders>.json`). Kodu olmayan derslerde (Din, İngilizce) yalnızca `unite` verilir.
 - Havuz dosyaları: `soru-atolyesi/sorular/<ders>/<sınıf>-<ad>.json`.
@@ -21,22 +21,63 @@ Uygulamaya giden test biçimi `{id, q, opts, a, not?}` (yalnızca yazı). Görse
 
 ## Kök
 - Kaynaklı kök: metin, tablo, alıntı (söz, mektup, hatıra, rapor, gazete), kronoloji şeridi, harita. Ortalama okuma yükü 500–700 harf.
-- "Bu bilgilere göre / metne göre" diyorsa cevap YALNIZCA metinden bulunmalı. Dış bilgi gerekiyorsa kök bunu belli etmeli. (Yapılmış hata: öncül, Atatürk'ün ölüm tarihini bilmeyi gerektiriyordu, kök "bu bilgilere göre" diyordu.)
-- Olumsuz kök vurgulanır: **ulaşılamaz, söylenemez, değildir, gösterilemez**.
-- Tek ve tartışmasız doğru cevap. "Ortak amaç / ortak özellik" sorusunda doğru şık bütün maddelere uymalı.
+- **Ayrıcı sözcük:** Kök neyin, hangi kapsamda sorulduğunu söyler: "bu bilgilere göre", "asıl", "en kapsamlı", "nedeni", "amacı", "…den sonra". Ayrıcı sözcük yoksa öğrenci haklı olarak "bu da olabilir" der.
+- **Katman uyumu:** Metin hem ayrıntı hem ana fikir taşır. "Asıl anlatılmak istenen" ana fikri, "bu bilgilere göre" ayrıntıyı sorar. Katmanı söylemeyen kök, "iki doğru"nun en sık nedenidir.
+- "Bu bilgilere göre / metne göre" diyorsa cevap YALNIZCA metinden bulunur; dış bilgi gerekiyorsa kök bunu belli eder. (Yapılmış hata: öncül Atatürk'ün ölüm tarihini bilmeyi gerektiriyordu.)
+- Olumsuz kök vurgulanır: **ulaşılamaz, söylenemez, değildir, gösterilemez**. Olumsuzluk kökte durur, şıkta durmaz; dört şık aynı kategoridedir, üçü metinle desteklenir.
+- Tek ve tartışmasız doğru: her şık için "metnin hangi cümlesi bunu çürütür?" cevaplanabilmeli. "Ortak" sorusunda doğru şık bütün maddelere uyar.
 
 ## Şıklar
-- Dört şık; dil bilgisi yapısı aynı (hepsi mastar, hepsi yargı cümlesi…), kökle uyumlu.
-- Uzunluk dengeli: doğru şık / çeldirici ortalaması 0,8–1,2. Sette doğru şık en uzun şık olma oranı ≈ %25'i geçmez.
-- Kesin ifade (yalnızca, sadece, tamamen, hiçbir, asla, tüm, her, kesinlikle) şıklarda kullanılmaz; zorunluysa doğru ve yanlış şıklara dengeli dağıtılır. MEB sorularında bile bu ipucu bulunur (yanlış şıklarda "yalnızca/sadece", "tamamını"); biz daha sıkı uygularız. Not: "toprak bütünlüğü" gibi terimler kesin ifade değildir.
-- Kökteki kelime yalnızca doğru şıkta tekrar etmez; eş anlamlısı ya da üst kavramı yazılır. Kalıp tekrarı da ipucudur (kökte "X'e karşı" → doğru şıkta "Y'ye karşı").
-- "Hepsi / hiçbiri" şıkkı yok. Saçma, elenmesi bedava şık yok.
-- Çeldirici kaynakları:
-  (a) metinle çelişen;
-  (b) doğru bilgi ama metinden çıkmaz;
-  (c) maddelerden yalnızca birine uyan ("ortak" sorularında);
-  (d) karıştırılan olay/kavram (bilinen yanılgı);
-  (e) sözün tersi ya da yüzeysel okuma tuzağı.
+- Dört şık; dil bilgisi kalıbı, kesinlik ("kesin / olabilir"), kapsam dili ("bazı / bütün") ve soyutlama düzeyi aynı; kökle uyumlu.
+- Uzunluk: doğru şık / çeldirici ortalaması 0,8–1,2; sette doğru şıkkın en uzun olma oranı ≈ %25'i geçmez.
+- Kesin ifade (yalnızca, sadece, tamamen, hiçbir, asla, tüm, her, kesinlikle) şıkta yok; zorunluysa doğru ve yanlış şıklara dengeli dağıtılır. ("toprak bütünlüğü" gibi terimler kesin ifade değildir.)
+- Kökün sözcüğü ya da kalıbı yalnız doğru şıkta tekrar etmez ("X'e karşı" → "Y'ye karşı" de ipucudur).
+- **Ayna yok:** Doğru cevabın tam tersi şık olamaz (doğru "uzaklaştıkça azaldı", şık "yaklaştıkça azaldı"); öğrenci ikilemden okumadan eler. Başka bir olguyu ters çeviren çeldirici serbesttir (MEB İngilizce broşür sorusu).
+- "Hepsi / hiçbiri" yok. Sayısal şıklar küçükten büyüğe.
+
+## ÇELDİRİCİ: TEMEL İLKE (EN ÖNEMLİ KURAL; kullanıcı geri bildirimi + MEB incelemesi, 2026-11-07)
+- **Yüzey ve ilişki:** Metin iki katman taşır. Yüzey: sözcük, sayı, ad, tarih. İlişki: kim, kime, ne zaman, ne kadar, hangi koşulda, hangi yönde, hangi kapsamda. **Çeldirici = doğru yüzey + kaymış ilişki. Doğru şık = doğru ilişki + değişmiş yüzey** (eş anlamlı, yeniden ifade). Yüzeyi eşleştiren öğrenci çeldiriciye, ilişkiyi kuran doğruya gider.
+- **Her çeldiricinin üç parçası** `celd`'de yazılır: **yem** (gözün takıldığı metin ögesi) · **kilit** (şıkkı düşüren, metinde ya da kökte duran ilişki sözcüğü) · **hata yolu** (öğrencinin o şıkka varan gerçek okuma ya da işlem hatası). Biri yazılamıyorsa şık süstür, silinir.
+- **Sağduyu testi:** Konuyu bilmeyen ama dikkatli bir okuyucu metni okumadan 1'den fazla şık eliyorsa çeldiricileri yeniden yaz.
+- **Yasak çeldiriciler:** ilgisiz alan ("tarım teknikleri"), saçma ya da olumsuz değer ("kıskançlık"), herkesin bildiğine aykırı ("galip olarak çekilmesi"), tarafın çıkarına ters amaç.
+- **Kutup homojen (zıt şık yok):** Dört şıkkın değer yönü ve tonu aynı; üç olumlu bir olumsuz, ayrık olanı ele verir. Orta ve zor sorularda hiç bozulmaz.
+- Uzunluk dolgu sözcükle değil yeniden yazarak dengelenir. Kavram şıkları aynı türden ve aynı dönemden.
+
+## SORU BİR DÜZENEKTİR: metin + kök + şıklar birlikte — BÜTÜN BRANŞLARDA
+Güçlü çeldiriciyi metin hazırlar (yem), kök ayırır (kilit). Öğrenci dört şıkta da "bu da olabilir" der.
+### Sürçme eksenleri: her çeldirici birine oturur; iki çeldirici aynı eksende olmaz
+| Eksen | Ne kayar | MEB'de görülen |
+|---|---|---|
+| Zaman | önce/sonra, dönem | Sakarya sonrası: dört gerçek antlaşma; Sivas sonrası görevde "Başkomutanlık" |
+| Aktör | kim, kime | Rusya'daki sonuç İngiltere'ye yazılır; anlatıcı ↔ çiftçi |
+| Kapsam | bazı/bütün, yerel/ulusal | "bir hat çizdi" → "varlığına son verdi"; "bugünkü şeklini aldı" |
+| Koşul | koşulu atlama, kısmi koşul | "18 cm'den fazla olmamalı", "aşan", "en az", "35'in katı" deyip durma |
+| Yön | artış/azalış, ters karşılaştırma | broşürde saat sırası çevrilir |
+| Kategori | tanım/örnek, komşu kavram | hürriyet ↔ millî tarih; infak ↔ zekât; dönüşlü ↔ edilgen |
+| Modalite | kesin/olası, zorunlu/gönüllü | "kesinlikle söylenir" kökünde aşırı çıkarım |
+Matematikte **nicelik** (ara sonuç, birim, yuvarlama) sekizinci eksendir; sözelde karşılığı "kısmen doğru yargı"dır. `celd` gerekçesi eksenle başlar: `[aktör] yem … → kilit …`.
+### Deneyim kuralları (ders reçeteleri `brans/<ders>.md` → "Güçlü çeldirici")
+- **K1** Hata yolu olmayan şık yazma; sayısal çeldirici hesaplanır.
+- **K2** Çeldiricilerin çoğu kendi başına DOĞRU olsun; yanlışlığı yalnız bu metne, koşula ya da kategoriye göre olsun. Bütünüyle yanlış şık en kolay elenen şıktır.
+- **K3** Yemi metne koy: metnin sözcükleri çeldiricilerde yankılansın, doğru şık eş anlamlıyla yazılsın.
+- **K4** Metinde ikilik kur (iki kişi, iki yön, iki koşul, iki adım); çeldirici öbürüne ait olsun, kök hangisini sorduğunu söylesin.
+- **K5** Kök ya da örnek bir sezgi kursun, çeldirici o sezgiyi ödüllendirsin; doğru cevap ancak tam okuma ya da tam işlemle çıksın.
+- **K6** Yarıda durmayı yakala: ara sonuç, ilk koşulu sağlayan değer, geçerli ama en iyi olmayan çözüm, maddelerden yalnız birine uyan yargı şıkta olsun.
+- **K7** Aynı malzeme, farklı bağlantı: şıklar aynı sözcük ya da sayıları taşısın, fark ilişkide olsun; biçimden eleme yapılamasın.
+- **K8** Her çeldirici farklı eksende düşsün.
+- **K9** Kilit tek sözcük olabilir ama metinde ya da kökte ve görünür olmalı. Dış bilgi yem olabilir, kilit olamaz (İnkılap ve Din'de dönem/kavram bilgisi bilinçli yemdir; ayıran sözcük yine metindedir).
+- **K10** Görünürde çelişen iki doğru: "söylenemez" sorusunda iki doğru yargı birbirine zıt görünür (bölgesel toplanış ↔ ulusal karar); asıl yanlış, metindeki bir şart cümlesinin yanlış yorumudur.
+- Öncüllü sorularda her öncül metnin bir cümlesine bağlanır; yanlış öncül de bir eksende kayar.
+### Üretim sırası
+1. Kazanım: ölçülen tek işlem.
+2. Hata yolları: öğrencinin bu konuda yaptığı üç gerçek yanlış. Çeldiriciler bunlardan doğar. (Matematikte önce doğru çözüm hesaplanır, sonra her adım ve koşul için "burada durulursa ya da atlanırsa ne çıkar?")
+3. Metin: kilitleri (sayı, aktör, zaman, koşul, kapsam) yerleştir, yemleri serp.
+4. Kök: işlem sözcüğü + ayrıcı sözcük + katman.
+5. Doğru şık: birkaç cümlenin birleşimi, kendi sözcükleriyle.
+6. Çeldiriciler: her biri bir hata yolundan, ayrı eksende; `celd` yazılır.
+Önce doğru şıkkı yazıp sonra yanlış uydurmak süs çeldirici üretir.
+### Zorluk (ADAY kural; öğrenci verisiyle sınanacak)
+Kolay: tek kilit, yem şart değil. Orta: iki kilit (biri metinde, biri kökte), güçlü yem. Zor ve çok zor: üç kilit; en az iki çeldiricinin yemi metinde; yem ile kilit metnin farklı yerlerinde. Kelime bilgisi, görünmez ayrıntı ya da uzun metinle kurulan zorluk sahtedir. Doğru şık metnin bir cümlesini aynen tekrar ediyorsa soru kolaydır.
 
 ## Öncüllü sorular
 - Şık kümesi örnekleri: `Yalnız I | I ve II | II ve III | I, II ve III` · `Yalnız II | Yalnız III | I ve II | II ve III` · dört öncülde ikililer `I ve II | I ve IV | II ve III | III ve IV`.
@@ -50,12 +91,7 @@ Uygulamaya giden test biçimi `{id, q, opts, a, not?}` (yalnızca yazı). Görse
 - **Sözel bölüm:** 50 soru, 75 dk (Türkçe 20, İnkılap 10, Din 10, İngilizce 10).
 - **Sayısal bölüm:** 40 soru, 80 dk (Matematik 20, Fen 20).
 - Dört şık. Net = doğru − yanlış/3. Boş bırakılabilir.
-- **Kökte sık kullanılan kalıplar:**
-  - "aşağıdakilerden hangisine ulaşılabilir / söylenebilir"
-  - "kesinlikle doğrudur / kesinlikle söylenir": çıkarım kesinliğini ölçer, bu kökte kullanılabilir
-  - "hangisi ile açıklanır"
-  - "hipotezlerden hangisine destek sağlayamaz"
-  - İngilizcede olumsuz kökler büyük harfle yazılır: **NOT**, **DEFINITELY NOT**, **false**
+- **Sık kök kalıpları:** "hangisine ulaşılabilir / söylenebilir" · "kesinlikle söylenir" (çıkarım kesinliğini ölçer) · "hangisi ile açıklanır" · "hipotezlerden hangisine destek sağlayamaz" · İngilizcede olumsuz kök büyük harfle: **NOT**, **DEFINITELY NOT**, **false**.
 - **Görsel ağırlığı (LGS 2025):**
   - Matematik: 20 sorunun yaklaşık 15'i şekil, kareli zemin ya da grafik ister.
   - Fen: yaklaşık 13'ü model, şema ya da deney düzeneği ister.
@@ -74,11 +110,19 @@ Uygulamaya giden test biçimi `{id, q, opts, a, not?}` (yalnızca yazı). Görse
 - **Deneme:** LGS biçimi, sıra KARIŞIK. MEB resmî zorluk oranı yayımlamıyor; başlangıç varsayımı %25 kolay, %45 orta, %25 zor, %5 çok zor (`bank.js → DENEME_ORAN`). Öğrenci sonuçlarındaki doğru oranıyla (madde güçlüğü p) düzeltilecek; düzeltince bu satırı güncelle.
 - **Kim gönderir (kullanıcı kararı, 2026-11-07):** tekrar testi HAFTALIK OTOMATİK (haftanın son dersinden sonra, haftanın öğrenme çıktılarından) · test öğretmen istediğinde (konu ağacı) · aylık deneme öğretmen gönderir, yalnız İŞLENEN konulardan.
 
-## Elle kontrol (denetleyicinin göremediği)
-- Kök–şık dil bilgisi uyumu; her çeldiricinin hangi yanılgıya dayandığı söylenebiliyor mu?
-- Kök "metne göre" diyor da dış bilgi mi istiyor?
-- Olgular ve tarihler doğru mu? Emin olunmayan tarih soruda kullanılmaz.
-- Benzerlik: yayınevi veya MEB sorusunun metni ya da şıkları aynen kullanılmaz. Konu ve kurgu benzerliği kaçınılmazdır, metin benzerliği yasak.
+## Kalite kapısı (elle; denetleyici göremez). Her orta ve zor soruda 0/1 puan; geçme: 10/12 ve 1, 3, 6, 7 tam
+1. Sağduyu: bilmeyen dikkatli okuyucu en fazla 1 şık eliyor.
+2. Her çeldiricinin yem, kilit ve hata yolu `celd`'de yazılı.
+3. Kutup homojen; ayrık olumsuz ya da aykırı şık yok.
+4. Ayna çeldirici yok.
+5. Uzunluk 0,8–1,2; kalıp, kesinlik ve kapsam dili paralel.
+6. Tek doğru: her şık metnin bir cümlesiyle çürütülüyor, ikinci savunulabilir şık yok.
+7. Kilit metinde ya da kökte; kökte cevap yazılı değil ("Selanik'te doğdu … hangi şehirde?"); "metne göre" deyip dış bilgi istemiyor.
+8. Çeldiriciler farklı eksenlerde.
+9. Olgu ve tarihler doğru; emin olunmayan tarih kullanılmıyor.
+10. Sayısal şıklar sıralı; sette doğru şık konumu dengeli, aynı eksen art arda gelmiyor.
+11. Madde bağımsızlığı: bir sorunun metni aynı havuzdaki başka bir sorunun cevabını vermiyor (aynı kişi ya da olay iki soruda geçiyorsa kilitler çakışmıyor).
+12. Benzerlik: MEB ya da yayınevi sorusunun metni veya şıkları aynen yok.
 
 ## Denetim hattı
 1. `denetle.mjs`: uzunluk, kesin ifade, kök örtüşmesi, iç içe şık, öncül kümesi, set dengesi.
@@ -98,9 +142,7 @@ Uygulamaya giden test biçimi `{id, q, opts, a, not?}` (yalnızca yazı). Görse
 - En alttaki öğrenme kaydına tek satır ekle; 15 satırı aşınca eskileri sil.
 
 ## Öğrenme kaydı
-- 2026-11-07: Madde yazım ilkeleri + denetleyici kuruldu. İlk 10 İnkılap sorusunda kök tekrarı (2), "en uzun şık = doğru" (4/8) ve öncüllerde "I, II ve III" eksikliği bulundu.
-- 2026-11-07: MEB İnkılap ünite soru havuzu (1–6. ünite, 160 soru) incelendi → set dengesi oranları, öncül kümesi kuralı, soru türleri listesi.
-- 2026-11-07: LGS 2025 sözel ve sayısal kitapçıkları (90 soru, cevap anahtarıyla) incelendi → LGS biçimi, öncül kuralı yumuşatıldı, Türkçe/Matematik/Fen/Din/İngilizce branş dosyaları açıldı.
-- 2026-11-07: İlk 90 soruluk deneme üretildi (`havuz/8.json`, `havuz/deneme-lgs1.json`).
-  - Denetleyicide sık yakalanan hata: doğru şıkta kökün kelimesi tekrar ediyor ("kapsamlı" → "kapsar", "uygulama" → "uygulamasına").
-  - Denetleyiciye eklenenler: ders bazlı hedef oranlar; kısa şık (sayı, ad, kavram) ve "bilgi bulma" soruları için yanlış uyarı düzeltmesi.
+- 2026-11-07: Kullanıcının getirdiği "Çeldirici Mühendisliği" belgesiyle karşılaştırıldı. Eklenenler: yüzey/ilişki ilkesi, hata yolu, ayna yasağı, 7 eksen, ayrıcı sözcük, katman uyumu, madde bağımsızlığı, üretim sırası, 12 maddelik kalite kapısı. Belgenin zorluk kalibrasyonu (orta = 2 kilit) MEB ile sınanmadığı için ADAY.
+- 2026-11-07: 190 soru K1–K9'a göre gözden geçirildi: 82'si değişti (47'sinin metni), her çeldiriciye `celd` gerekçesi yazıldı. Sözcük örtüşmesi ölçütü yalnız %50 → %55 arttı; asıl ölçüm kör çözme ve öğrenci madde analizi.
+- 2026-11-07 (çeldirici): Kullanıcı üç kez uyardı: sağduyuyla elenen şık → zıt şık → "kök ve şık birlikte çalışmalı, her branşta". MEB İnkılap havuzu, LGS 2025, MEB matematik havuzu (≈15 soru çözüldü) ve 2024-2025 sözel örnekleri (25) incelendi → "Soru bir düzenektir" + Deneyim kuralları K1–K9 + branş "Güçlü çeldirici" bölümleri.
+- 2026-11-07 (kuruluş): Madde yazım ilkeleri + denetleyici kuruldu. İlk sorularda bulunanlar: kök tekrarı, "en uzun şık = doğru", öncüllerde "I, II ve III" yok, kökte cevabı söyleyen soru. MEB İnkılap havuzu (160) ve LGS 2025 (90) → set dengesi, LGS biçimi, branş dosyaları.

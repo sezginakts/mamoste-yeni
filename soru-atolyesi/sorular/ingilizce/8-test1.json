@@ -1,385 +1,505 @@
 [
- {
-  "no": 1,
-  "tur": "normal",
-  "ders": "ingilizce",
-  "sinif": 8,
-  "unite": 1,
-  "cikti": null,
-  "zorluk": 1,
-  "amac": "test",
-  "stem": "Ali: Would you like to come to my birthday party on Sunday? Elif: - - - -",
-  "q": "Which response ACCEPTS the invitation?",
-  "opts": [
-   "Maybe another time.",
-   "I'm afraid I can't.",
-   "Sorry, I'm busy.",
-   "Sure, I'd love to."
-  ],
-  "a": 3
- },
- {
-  "no": 2,
-  "tur": "normal",
-  "ders": "ingilizce",
-  "sinif": 8,
-  "unite": 1,
-  "cikti": null,
-  "zorluk": 1,
-  "amac": "test",
-  "stem": "Kerem forgot his friend's birthday. He feels bad about it.",
-  "q": "What should Kerem say?",
-  "opts": [
-   "Please forgive me, I'm so sorry.",
-   "See you at school tomorrow.",
-   "I hope you have a great trip.",
-   "Thank you for the lovely gift."
-  ],
-  "a": 0
- },
- {
-  "no": 3,
-  "tur": "normal",
-  "olumsuz": true,
-  "ders": "ingilizce",
-  "sinif": 8,
-  "unite": 1,
-  "cikti": null,
-  "zorluk": 2,
-  "amac": "test",
-  "stem": "Four people describe a true friend. Mina: \"A true friend keeps your secrets.\" Efe: \"A true friend supports you in hard times.\" Nil: \"A true friend tells lies to make you happy.\" Can: \"A true friend is always honest.\"",
-  "q": "Whose idea is NOT about a good friend?",
-  "opts": [
-   "Can",
-   "Efe",
-   "Mina",
-   "Nil"
-  ],
-  "a": 3
- },
- {
-  "no": 4,
-  "tur": "normal",
-  "ders": "ingilizce",
-  "sinif": 8,
-  "unite": 1,
-  "cikti": null,
-  "zorluk": 2,
-  "amac": "test",
-  "stem": "Zeynep: Can you help me with my science project tomorrow? Burak: I'd love to, but I have a piano lesson. How about Saturday?",
-  "q": "What does Burak do?",
-  "opts": [
-   "He asks Zeynep for help.",
-   "He refuses and offers another day.",
-   "He accepts the offer for tomorrow.",
-   "He cancels his piano lesson."
-  ],
-  "a": 1
- },
- {
-  "no": 5,
-  "tur": "normal",
-  "ders": "ingilizce",
-  "sinif": 8,
-  "unite": 1,
-  "cikti": null,
-  "zorluk": 3,
-  "amac": "test",
-  "stem": "Deniz and Selin have been friends since kindergarten. They have different hobbies: Deniz likes football, Selin likes painting. But they always help each other with homework and celebrate each other's birthdays.",
-  "q": "What can we understand from the text?",
-  "opts": [
-   "Selin plays football with Deniz.",
-   "They do homework separately.",
-   "Friends don't need the same hobbies.",
-   "Deniz and Selin met last year."
-  ],
-  "a": 2
- },
- {
-  "no": 6,
-  "tur": "normal",
-  "ders": "ingilizce",
-  "sinif": 8,
-  "unite": 1,
-  "cikti": null,
-  "zorluk": 2,
-  "amac": "test",
-  "stem": "Ece: I'm going to the cinema tonight. Do you want to join me? Mert: That sounds great! What time?",
-  "q": "How does Mert feel about the invitation?",
-  "opts": [
-   "happy",
-   "angry",
-   "bored",
-   "worried"
-  ],
-  "a": 0
- },
- {
-  "no": 7,
-  "tur": "normal",
-  "ders": "ingilizce",
-  "sinif": 8,
-  "unite": 2,
-  "cikti": null,
-  "zorluk": 1,
-  "amac": "test",
-  "stem": "Arda: I'm crazy about skateboarding. I do it every afternoon.",
-  "q": "What does \"crazy about\" mean here?",
-  "opts": [
-   "never try",
-   "can't do",
-   "really like",
-   "hate"
-  ],
-  "a": 2
- },
- {
-  "no": 8,
-  "tur": "normal",
-  "ders": "ingilizce",
-  "sinif": 8,
-  "unite": 2,
-  "cikti": null,
-  "zorluk": 2,
-  "amac": "test",
-  "stem": "Melis gets up at 7 a.m. on weekdays. She sometimes goes jogging before school. She never watches TV on weekdays, but she usually watches films at the weekend.",
-  "q": "Which of the following is true about Melis?",
-  "opts": [
-   "She often goes jogging before school.",
-   "She usually watches films at weekends.",
-   "She gets up at 9 a.m. on weekdays.",
-   "She sometimes watches TV on weekdays."
-  ],
-  "a": 1
- },
- {
-  "no": 9,
-  "tur": "normal",
-  "olumsuz": true,
-  "ders": "ingilizce",
-  "sinif": 8,
-  "unite": 2,
-  "cikti": null,
-  "zorluk": 2,
-  "amac": "test",
-  "stem": "Teen survey — Bora: I can't stand shopping. Ceyda: I enjoy reading comics. Doruk: I'm fond of playing chess. Ezgi: I'm keen on dancing.",
-  "q": "Who does NOT like their activity?",
-  "opts": [
-   "Bora",
-   "Ceyda",
-   "Doruk",
-   "Ezgi"
-  ],
-  "a": 0
- },
- {
-  "no": 10,
-  "tur": "normal",
-  "ders": "ingilizce",
-  "sinif": 8,
-  "unite": 2,
-  "cikti": null,
-  "zorluk": 2,
-  "amac": "test",
-  "stem": "Ahmet: How often do you go to the gym? Tuna: - - - -",
-  "q": "Which answer fits?",
-  "opts": [
-   "With my brother.",
-   "By bus.",
-   "Twice a week.",
-   "At the gym."
-  ],
-  "a": 2
- },
- {
-  "no": 11,
-  "tur": "normal",
-  "ders": "ingilizce",
-  "sinif": 8,
-  "unite": 2,
-  "cikti": null,
-  "zorluk": 3,
-  "amac": "test",
-  "stem": "Selin thinks teenagers spend too much time online. She believes they should do more outdoor activities like hiking and cycling. She also says sports help teens make new friends.",
-  "q": "What is Selin's main opinion?",
-  "opts": [
-   "Teens should use the internet more.",
-   "Sports are boring for most teenagers.",
-   "Hiking is too dangerous for teenagers.",
-   "Teens should spend more time outdoors."
-  ],
-  "a": 3
- },
- {
-  "no": 12,
-  "tur": "normal",
-  "ders": "ingilizce",
-  "sinif": 8,
-  "unite": 2,
-  "cikti": null,
-  "zorluk": 3,
-  "amac": "test",
-  "stem": "Kaan's weekly plan: Monday – guitar lesson, Wednesday – basketball, Friday – guitar lesson, Saturday – visiting grandparents.",
-  "q": "How often does Kaan have a guitar lesson?",
-  "opts": [
-   "once a week",
-   "twice a week",
-   "every day",
-   "three times a week"
-  ],
-  "a": 1
- },
- {
-  "no": 13,
-  "tur": "normal",
-  "ders": "ingilizce",
-  "sinif": 8,
-  "unite": 2,
-  "cikti": null,
-  "zorluk": 4,
-  "amac": "test",
-  "stem": "Four teens: Ada: \"I prefer staying home and reading.\" Batu: \"I'd rather go to concerts than watch TV.\" Cem: \"I enjoy both sports and music.\" Dila: \"I don't like crowded places.\"",
-  "q": "Who would probably enjoy a big music festival the most?",
-  "opts": [
-   "Ada",
-   "Batu",
-   "Cem",
-   "Dila"
-  ],
-  "a": 1
- },
- {
-  "no": 14,
-  "tur": "normal",
-  "ders": "ingilizce",
-  "sinif": 8,
-  "unite": 3,
-  "cikti": null,
-  "zorluk": 1,
-  "amac": "test",
-  "stem": "We use a - - - - to stir the soup.",
-  "q": "Which word fills in the blank?",
-  "opts": [
-   "spoon",
-   "knife",
-   "fridge",
-   "oven"
-  ],
-  "a": 0
- },
- {
-  "no": 15,
-  "tur": "normal",
-  "ders": "ingilizce",
-  "sinif": 8,
-  "unite": 3,
-  "cikti": null,
-  "zorluk": 2,
-  "amac": "test",
-  "stem": "Chocolate cake: Mix the sugar and butter. Add the eggs and flour. Pour the mixture into a cake tin. Bake it for 40 minutes.",
-  "q": "What do you do after adding the eggs and flour?",
-  "opts": [
-   "Mix the sugar and butter.",
-   "Bake it for 40 minutes.",
-   "Pour the mixture into a tin.",
-   "Eat the cake with your friends."
-  ],
-  "a": 2
- },
- {
-  "no": 16,
-  "tur": "normal",
-  "olumsuz": true,
-  "ders": "ingilizce",
-  "sinif": 8,
-  "unite": 3,
-  "cikti": null,
-  "zorluk": 2,
-  "amac": "test",
-  "stem": "Cooking methods: boil, fry, bake, grill.",
-  "q": "Which of the following is NOT a cooking method?",
-  "opts": [
-   "boil",
-   "bake",
-   "fry",
-   "grate"
-  ],
-  "a": 3
- },
- {
-  "no": 17,
-  "tur": "normal",
-  "ders": "ingilizce",
-  "sinif": 8,
-  "unite": 3,
-  "cikti": null,
-  "zorluk": 3,
-  "amac": "test",
-  "stem": "Mom: Dinner is at seven. Can you help me? Ali: Sure. Mom: First, wash the vegetables. Then chop them. I'll cook the rice.",
-  "q": "What will Ali do first?",
-  "opts": [
-   "chop the vegetables",
-   "wash the vegetables",
-   "set the table for seven",
-   "cook the rice for dinner"
-  ],
-  "a": 1
- },
- {
-  "no": 18,
-  "tur": "normal",
-  "ders": "ingilizce",
-  "sinif": 8,
-  "unite": 3,
-  "cikti": null,
-  "zorluk": 3,
-  "amac": "test",
-  "stem": "Ayran is a popular Turkish drink. To make it, you mix yogurt with cold water and add a little salt. Then you whisk it until it is foamy.",
-  "q": "Which ingredient is NOT in ayran?",
-  "opts": [
-   "yogurt",
-   "water",
-   "salt",
-   "sugar"
-  ],
-  "a": 3
- },
- {
-  "no": 19,
-  "tur": "normal",
-  "ders": "ingilizce",
-  "sinif": 8,
-  "unite": 3,
-  "cikti": null,
-  "zorluk": 2,
-  "amac": "test",
-  "stem": "Recipe: \"Grill the chicken for ten minutes on each side.\"",
-  "q": "How long do you grill the chicken in total?",
-  "opts": [
-   "twenty minutes",
-   "ten minutes",
-   "thirty minutes",
-   "five minutes"
-  ],
-  "a": 0
- },
- {
-  "no": 20,
-  "tur": "normal",
-  "ders": "ingilizce",
-  "sinif": 8,
-  "unite": 3,
-  "cikti": null,
-  "zorluk": 4,
-  "amac": "test",
-  "stem": "Four friends cook a meal together. Ela chops the onions. Mert fries them after Ela finishes. Sena adds the tomatoes after Mert. Kaya serves the meal at the end.",
-  "q": "Who does the third job?",
-  "opts": [
-   "Ela",
-   "Kaya",
-   "Mert",
-   "Sena"
-  ],
-  "a": 3
- }
+  {
+    "no": 1,
+    "tur": "normal",
+    "ders": "ingilizce",
+    "sinif": 8,
+    "unite": 1,
+    "cikti": null,
+    "zorluk": 1,
+    "amac": "test",
+    "stem": "Ali: Would you like to come to my birthday party on Sunday? Elif: - - - -",
+    "q": "Which response ACCEPTS the invitation?",
+    "opts": [
+      "I had a great time at your party.",
+      "Sure, I'd love to. See you there!",
+      "Thanks, but I'm visiting my grandma.",
+      "Happy birthday! This is for you."
+    ],
+    "a": 1,
+    "celd": [
+      "[zaman] parti henüz olmadı (Sunday)",
+      "",
+      "[işlev] reddetme",
+      "[zaman] yem 'birthday' → kilit: şimdi davet ediliyor, parti pazar günü"
+    ]
+  },
+  {
+    "no": 2,
+    "tur": "normal",
+    "ders": "ingilizce",
+    "sinif": 8,
+    "unite": 1,
+    "cikti": null,
+    "zorluk": 1,
+    "amac": "test",
+    "stem": "Kerem forgot his friend's birthday. He feels bad about it.",
+    "q": "What should Kerem say?",
+    "opts": [
+      "Please forgive me, I'm so sorry.",
+      "See you at school tomorrow.",
+      "Thank you for the lovely gift.",
+      "Happy birthday! Have a great day."
+    ],
+    "a": 0,
+    "celd": [
+      "",
+      "kilit: he feels bad",
+      "yem 'birthday' → kilit: he forgot, no gift",
+      "yem 'birthday' → kilit: he forgot, needs apology"
+    ]
+  },
+  {
+    "no": 3,
+    "tur": "normal",
+    "olumsuz": true,
+    "ders": "ingilizce",
+    "sinif": 8,
+    "unite": 1,
+    "cikti": null,
+    "zorluk": 2,
+    "amac": "test",
+    "stem": "Four people describe a true friend. Mina: \"A true friend keeps your secrets.\" Efe: \"A true friend supports you in hard times.\" Nil: \"A true friend tells lies to make you happy.\" Can: \"A true friend is always honest.\"",
+    "q": "Whose idea is NOT about a good friend?",
+    "opts": [
+      "Can",
+      "Efe",
+      "Mina",
+      "Nil"
+    ],
+    "a": 3,
+    "celd": [
+      "kilit: honest = good",
+      "kilit: supports = good",
+      "kilit: keeps secrets = good",
+      ""
+    ]
+  },
+  {
+    "no": 4,
+    "tur": "normal",
+    "ders": "ingilizce",
+    "sinif": 8,
+    "unite": 1,
+    "cikti": null,
+    "zorluk": 2,
+    "amac": "test",
+    "stem": "Zeynep: Can you help me with my science project tomorrow? Burak: I'd love to, but I have a piano lesson. How about Saturday?",
+    "q": "What does Burak do?",
+    "opts": [
+      "He cancels his piano lesson.",
+      "He asks Zeynep for help.",
+      "He refuses and offers another day.",
+      "He accepts the offer for tomorrow."
+    ],
+    "a": 2,
+    "celd": [
+      "yem 'piano lesson' → kilit: he keeps it",
+      "aktör: Zeynep asks for help",
+      "",
+      "yem 'I'd love to' → kilit: 'but'"
+    ]
+  },
+  {
+    "no": 5,
+    "tur": "normal",
+    "ders": "ingilizce",
+    "sinif": 8,
+    "unite": 1,
+    "cikti": null,
+    "zorluk": 3,
+    "amac": "test",
+    "stem": "Deniz and Selin have been friends since kindergarten. They have different hobbies: Deniz likes football, Selin likes painting. But they always help each other with homework and celebrate each other's birthdays.",
+    "q": "What can we understand from the text?",
+    "opts": [
+      "They do homework separately.",
+      "Deniz and Selin met last year.",
+      "Friends don't need the same hobbies.",
+      "Selin plays football with Deniz."
+    ],
+    "a": 2,
+    "celd": [
+      "kilit: help each other with homework",
+      "kilit: since kindergarten",
+      "",
+      "aktör: Deniz likes football"
+    ]
+  },
+  {
+    "no": 6,
+    "tur": "normal",
+    "ders": "ingilizce",
+    "sinif": 8,
+    "unite": 1,
+    "cikti": null,
+    "zorluk": 2,
+    "amac": "test",
+    "stem": "Ece: I'm going to the cinema tonight. Do you want to join me? Mert: That sounds great! What time?",
+    "q": "How does Mert feel about the invitation?",
+    "opts": [
+      "relieved",
+      "surprised",
+      "proud",
+      "happy"
+    ],
+    "a": 3,
+    "celd": [
+      "kilit: no worry before",
+      "kilit: no surprise words",
+      "kilit: no success",
+      ""
+    ]
+  },
+  {
+    "no": 7,
+    "tur": "normal",
+    "ders": "ingilizce",
+    "sinif": 8,
+    "unite": 2,
+    "cikti": null,
+    "zorluk": 1,
+    "amac": "test",
+    "stem": "Arda: I'm crazy about skateboarding. I do it every afternoon.",
+    "q": "What does \"crazy about\" mean here?",
+    "opts": [
+      "really like",
+      "sometimes try",
+      "be good at",
+      "often watch"
+    ],
+    "a": 0,
+    "celd": [
+      "",
+      "kilit: every afternoon",
+      "kilit: about liking",
+      "kilit: he does it"
+    ]
+  },
+  {
+    "no": 8,
+    "tur": "normal",
+    "ders": "ingilizce",
+    "sinif": 8,
+    "unite": 2,
+    "cikti": null,
+    "zorluk": 2,
+    "amac": "test",
+    "stem": "Melis gets up at 7 a.m. on weekdays. She sometimes goes jogging before school. She never watches TV on weekdays, but she usually watches films at the weekend.",
+    "q": "Which of the following is true about Melis?",
+    "opts": [
+      "She often goes jogging before school.",
+      "She usually watches films at weekends.",
+      "She gets up at 9 a.m. on weekdays.",
+      "She goes jogging at weekends."
+    ],
+    "a": 1,
+    "celd": [
+      "[modalite] sometimes → often",
+      "",
+      "[nicelik] 7 a.m. → 9 a.m.",
+      "[zaman] yem 'jogging' → kilit: before school, hafta içi"
+    ]
+  },
+  {
+    "no": 9,
+    "tur": "normal",
+    "olumsuz": true,
+    "ders": "ingilizce",
+    "sinif": 8,
+    "unite": 2,
+    "cikti": null,
+    "zorluk": 2,
+    "amac": "test",
+    "stem": "Teen survey — Bora: I can't stand shopping. Ceyda: I enjoy reading comics. Doruk: I'm fond of playing chess. Ezgi: I'm keen on dancing.",
+    "q": "Who does NOT like their activity?",
+    "opts": [
+      "Bora",
+      "Ceyda",
+      "Doruk",
+      "Ezgi"
+    ],
+    "a": 0,
+    "celd": [
+      "",
+      "enjoy = like",
+      "fond of = like",
+      "keen on = like"
+    ]
+  },
+  {
+    "no": 10,
+    "tur": "normal",
+    "ders": "ingilizce",
+    "sinif": 8,
+    "unite": 2,
+    "cikti": null,
+    "zorluk": 2,
+    "amac": "test",
+    "stem": "Ahmet: How often do you go to the gym? Tuna: - - - -",
+    "q": "Which answer fits?",
+    "opts": [
+      "At the gym.",
+      "With my brother.",
+      "Twice a week.",
+      "By bus."
+    ],
+    "a": 2,
+    "celd": [
+      "answers 'Where'",
+      "answers 'Who with'",
+      "",
+      "answers 'How'"
+    ]
+  },
+  {
+    "no": 11,
+    "tur": "normal",
+    "ders": "ingilizce",
+    "sinif": 8,
+    "unite": 2,
+    "cikti": null,
+    "zorluk": 3,
+    "amac": "test",
+    "stem": "Selin thinks teenagers spend too much time online. She believes they should do more outdoor activities like hiking and cycling. She also says sports help teens make new friends.",
+    "q": "What is Selin's main opinion?",
+    "opts": [
+      "Teenagers should make friends online.",
+      "Teens make new friends mostly through sports.",
+      "Cycling is better than hiking for teens.",
+      "Teens should spend more time outdoors."
+    ],
+    "a": 3,
+    "celd": [
+      "yem 'friends', 'online' → kilit: too much time online",
+      "yem detail → kilit: not the main opinion",
+      "yem 'hiking and cycling' → kilit: not compared",
+      ""
+    ]
+  },
+  {
+    "no": 12,
+    "tur": "normal",
+    "ders": "ingilizce",
+    "sinif": 8,
+    "unite": 2,
+    "cikti": null,
+    "zorluk": 3,
+    "amac": "test",
+    "stem": "Kaan's weekly plan: Monday – guitar lesson, Wednesday – basketball, Friday – guitar lesson, Saturday – visiting grandparents.",
+    "q": "How often does Kaan have a guitar lesson?",
+    "opts": [
+      "three times a week",
+      "twice a week",
+      "once a week",
+      "every day"
+    ],
+    "a": 1,
+    "celd": [
+      "yem Mon-Wed-Fri → kilit: Wednesday is basketball",
+      "",
+      "kilit: Monday and Friday",
+      "kilit: two days"
+    ]
+  },
+  {
+    "no": 13,
+    "tur": "normal",
+    "ders": "ingilizce",
+    "sinif": 8,
+    "unite": 2,
+    "cikti": null,
+    "zorluk": 4,
+    "amac": "test",
+    "stem": "Four teens talk about their free time. Ada: \"I prefer staying home and reading.\" Batu: \"I love being in big crowds at concerts.\" Cem: \"I enjoy listening to music at home.\" Dila: \"I don't like crowded places.\"",
+    "q": "Who would probably enjoy a big music festival the most?",
+    "opts": [
+      "Ada",
+      "Batu",
+      "Cem",
+      "Dila"
+    ],
+    "a": 1,
+    "celd": [
+      "kilit: stays home",
+      "",
+      "yem 'music' → kilit: at home",
+      "kilit: no crowds"
+    ]
+  },
+  {
+    "no": 14,
+    "tur": "normal",
+    "ders": "ingilizce",
+    "sinif": 8,
+    "unite": 3,
+    "cikti": null,
+    "zorluk": 1,
+    "amac": "test",
+    "stem": "We use a - - - - to stir the soup.",
+    "q": "Which word fills in the blank?",
+    "opts": [
+      "knife",
+      "fridge",
+      "spoon",
+      "oven"
+    ],
+    "a": 2,
+    "celd": [
+      "yem kitchen tool → kilit: cuts",
+      "kilit: keeps food cold",
+      "",
+      "kilit: bakes"
+    ]
+  },
+  {
+    "no": 15,
+    "tur": "normal",
+    "ders": "ingilizce",
+    "sinif": 8,
+    "unite": 3,
+    "cikti": null,
+    "zorluk": 2,
+    "amac": "test",
+    "stem": "Chocolate cake: Mix the sugar and butter. Add the eggs and flour. Pour the mixture into a cake tin. Bake it for 40 minutes.",
+    "q": "What do you do after adding the eggs and flour?",
+    "opts": [
+      "Bake it for 40 minutes.",
+      "Mix the sugar and butter.",
+      "Eat the cake with your friends.",
+      "Pour the mixture into a tin."
+    ],
+    "a": 3,
+    "celd": [
+      "kilit: last step",
+      "kilit: first step",
+      "kilit: not in recipe",
+      ""
+    ]
+  },
+  {
+    "no": 16,
+    "tur": "normal",
+    "olumsuz": true,
+    "ders": "ingilizce",
+    "sinif": 8,
+    "unite": 3,
+    "cikti": null,
+    "zorluk": 2,
+    "amac": "test",
+    "stem": "Cooking methods use heat to make food ready to eat.",
+    "q": "Which of the following is NOT a cooking method?",
+    "opts": [
+      "grate",
+      "bake",
+      "boil",
+      "grill"
+    ],
+    "a": 0,
+    "celd": [
+      "",
+      "uses heat",
+      "uses heat",
+      "uses heat"
+    ]
+  },
+  {
+    "no": 17,
+    "tur": "normal",
+    "ders": "ingilizce",
+    "sinif": 8,
+    "unite": 3,
+    "cikti": null,
+    "zorluk": 3,
+    "amac": "test",
+    "stem": "Mom: Dinner is at seven. Can you help me? Ali: Sure. Mom: First, wash the vegetables. Then chop them. I'll cook the rice.",
+    "q": "What will Ali do first?",
+    "opts": [
+      "chop the vegetables",
+      "wash the vegetables",
+      "set the table for seven",
+      "cook the rice for dinner"
+    ],
+    "a": 1,
+    "celd": [
+      "kilit: then",
+      "",
+      "yem 'seven' → kilit: dinner time",
+      "aktör: Mom cooks the rice"
+    ]
+  },
+  {
+    "no": 18,
+    "tur": "normal",
+    "ders": "ingilizce",
+    "sinif": 8,
+    "unite": 3,
+    "cikti": null,
+    "zorluk": 2,
+    "amac": "test",
+    "stem": "Ayran is a popular Turkish drink. To make it, you mix yogurt with cold water and add a little salt. Then you whisk it until it is foamy.",
+    "q": "What makes the ayran foamy?",
+    "opts": [
+      "whisking it for a while",
+      "adding a little salt",
+      "using very cold water",
+      "mixing yogurt with water"
+    ],
+    "a": 0,
+    "celd": [
+      "",
+      "yem ingredient → kilit: 'whisk it until it is foamy'",
+      "yem ingredient → kilit: whisk",
+      "yem first step → kilit: whisk"
+    ]
+  },
+  {
+    "no": 19,
+    "tur": "normal",
+    "ders": "ingilizce",
+    "sinif": 8,
+    "unite": 3,
+    "cikti": null,
+    "zorluk": 2,
+    "amac": "test",
+    "stem": "Recipe: \"Grill the chicken for ten minutes on each side.\"",
+    "q": "How long do you grill the chicken in total?",
+    "opts": [
+      "five minutes",
+      "thirty minutes",
+      "twenty minutes",
+      "ten minutes"
+    ],
+    "a": 2,
+    "celd": [
+      "kilit: ten per side",
+      "kilit: two sides",
+      "",
+      "yem 'ten minutes' → kilit: each side"
+    ]
+  },
+  {
+    "no": 20,
+    "tur": "normal",
+    "ders": "ingilizce",
+    "sinif": 8,
+    "unite": 3,
+    "cikti": null,
+    "zorluk": 4,
+    "amac": "test",
+    "stem": "Four friends cook a meal together. Kaya serves the meal at the end. Sena adds the tomatoes after Mert fries the onions. Mert can only start after Ela chops the onions.",
+    "q": "Who does the third job?",
+    "opts": [
+      "Ela",
+      "Kaya",
+      "Mert",
+      "Sena"
+    ],
+    "a": 3,
+    "celd": [
+      "kilit: first job",
+      "yem first name in text → kilit: at the end",
+      "kilit: second job",
+      ""
+    ]
+  }
 ]

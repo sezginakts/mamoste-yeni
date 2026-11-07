@@ -1,92 +1,245 @@
 [
   {
-    "no": 1, "tur": "normal", "ders": "inkilap", "sinif": 8, "unite": 4, "cikti": "İTA.8.4.9", "zorluk": 1,
+    "no": 1,
+    "tur": "normal",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 4,
+    "cikti": "İTA.8.4.9",
+    "zorluk": 1,
     "stem": "Atatürk: \"Dünyada her şey için, medeniyet için, hayat için, muvaffakiyet için en hakiki mürşit ilimdir, fendir.\"",
     "q": "Atatürk bu sözüyle Atatürk ilke ve inkılaplarını oluşturan esaslardan hangisine vurgu yapmıştır?",
-    "opts": ["Millî egemenlik", "Bağımsızlık ve özgürlük", "Akılcılık ve bilimsellik", "Millî birlik ve beraberlik"],
-    "a": 2
+    "opts": [
+      "Çağdaşlaşma",
+      "Akılcılık ve bilimsellik",
+      "Millî kültürün geliştirilmesi",
+      "Egemenliğin millete ait olması"
+    ],
+    "a": 1,
+    "celd": [
+      "yem 'medeniyet' → kilit: yol gösterici olan ilim",
+      "",
+      "yem 'hayat' → kilit: söz bilimi yol gösterici sayıyor",
+      "kilit: yönetimden söz yok"
+    ]
   },
   {
-    "no": 2, "tur": "oncul", "ders": "inkilap", "sinif": 8, "unite": 2, "cikti": "İTA.8.2.6", "zorluk": 2,
+    "no": 2,
+    "tur": "oncul",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 2,
+    "cikti": "İTA.8.2.6",
+    "zorluk": 2,
     "stem": "Son Osmanlı Mebusan Meclisi 28 Ocak 1920'de Misak-ı Millî'yi kabul etti. İtilaf Devletleri 16 Mart 1920'de İstanbul'u resmen işgal ederek meclisi dağıttı. Mustafa Kemal bunun üzerine yeni seçimlerin yapılmasını ve İstanbul'dan kaçabilen milletvekillerinin de katılımıyla Ankara'da olağanüstü yetkilere sahip bir meclis toplanmasını istedi. Türkiye Büyük Millet Meclisi 23 Nisan 1920'de açıldı. I. Millî iradenin yönetime yansıtılmasına önem verilmiştir. II. İstanbul'un işgali, Ankara'da yeni bir meclisin açılmasını hızlandırmıştır. III. Misak-ı Millî kararları Türkiye Büyük Millet Meclisinde alınmıştır.",
     "q": "Bu bilgilere göre yargılardan hangilerine ulaşılabilir?",
-    "opts": ["Yalnız I", "I ve II", "II ve III", "I, II ve III"],
-    "a": 1
+    "opts": [
+      "Yalnız I",
+      "I ve II",
+      "II ve III",
+      "I, II ve III"
+    ],
+    "a": 1,
+    "celd": [
+      "II atlandı: işgal → yeni meclis",
+      "",
+      "III yanlış: Misak'ı Mebusan Meclisi kabul etti (aktör)",
+      "III yanlış: aktör"
+    ]
   },
   {
-    "no": 3, "tur": "normal", "olumsuz": true, "ders": "inkilap", "sinif": 8, "unite": 3, "cikti": "İTA.8.3.1", "zorluk": 2,
+    "no": 3,
+    "tur": "normal",
+    "olumsuz": true,
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 3,
+    "cikti": "İTA.8.3.1",
+    "zorluk": 2,
     "stem": "Güney Cephesi'nde Fransızlara ve onlarla birlikte hareket eden Ermeni gruplarına karşı mücadeleyi, bölge halkından oluşan Kuvâ-yı Millîye yürütmüştür. Maraş, Antep ve Urfa'da halk büyük fedakârlık göstermiş; bu direnişler daha sonra bu şehirlere \"kahraman\", \"gazi\" ve \"şanlı\" unvanlarının verilmesiyle onurlandırılmıştır. Fransa, 1921'de TBMM ile Ankara Antlaşması'nı imzalayarak bölgeden çekilmiştir.",
     "q": "Bu bilgilere göre aşağıdakilerden hangisi SÖYLENEMEZ?",
     "opts": [
-      "Bölgedeki zafer, düzenli ordu sayesinde kazanılmıştır.",
-      "Fransızlar bölgede yerel gruplardan destek almıştır.",
+      "Bölgedeki direniş TBMM'nin düzenli birlikleriyle yürütülmüştür.",
+      "Halkın gösterdiği fedakârlık sonraki yıllarda unutulmamıştır.",
       "Mücadele, sonunda diplomatik bir anlaşmayla sonuçlanmıştır.",
-      "Halkın gösterdiği fedakârlık sonraki yıllarda unutulmamıştır."
+      "Fransızlar bölgede yerel gruplardan destek almıştır."
     ],
-    "a": 0
+    "a": 0,
+    "celd": [
+      "",
+      "metinde var: unvanlar",
+      "metinde var: Ankara Antlaşması",
+      "metinde var: Ermeni grupları"
+    ]
   },
   {
-    "no": 4, "tur": "normal", "ders": "inkilap", "sinif": 8, "unite": 3, "cikti": "İTA.8.3.4", "zorluk": 1,
-    "stem": "Sakarya Savaşı öncesinde Başkomutan Mustafa Kemal Paşa, Tekâlif-i Millîye emirleriyle her aileden bir kat çamaşır, bir çift çorap ve bir çift çarık verilmesini; halkın elindeki silah ve cephanenin orduya teslim edilmesini; tüccarların elindeki bazı malların yüzde kırkına orduya ait olmak üzere el konulmasını istemiştir. Halk, imkânlarını seferber ederek bu emirleri yerine getirmiştir.",
-    "q": "Bu durum aşağıdakilerden hangisinin göstergesidir?",
-    "opts": ["Laik devlet anlayışının", "Ulusal birlik ve dayanışmanın", "Ekonomide devletçilik ilkesinin", "Çok partili siyasi hayatın"],
-    "a": 1
+    "no": 4,
+    "tur": "normal",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 3,
+    "cikti": "İTA.8.3.4",
+    "zorluk": 1,
+    "stem": "Sakarya Savaşı öncesinde TBMM'nin verdiği yetkiyle Başkomutan Mustafa Kemal Paşa, Tekâlif-i Millîye emirlerini yayımladı. Bu emirlerle her aileden bir kat çamaşır, bir çift çorap ve bir çift çarık; halkın elindeki silah ve cephane; tüccarların elindeki bazı malların yüzde kırkı orduya istendi. Halk, kıt imkânlarına rağmen bu emirleri yerine getirdi.",
+    "q": "Halkın bu emirler karşısındaki tutumu aşağıdakilerden hangisinin göstergesidir?",
+    "opts": [
+      "Halkçılık ilkesinin uygulanmasının",
+      "Millî egemenliğin yönetime yansımasının",
+      "Ekonomide devletçilik ilkesinin",
+      "Ulusal birlik ve dayanışmanın"
+    ],
+    "a": 3,
+    "celd": [
+      "yem 'halk' → kilit: ilke değil, halkın tutumu soruluyor",
+      "yem 'TBMM'nin verdiği yetki' → kilit: yetkiyi kullanan yönetim, sorulan halk",
+      "yem 'tüccarın malı' → kilit: devletçilik 1930'lar",
+      ""
+    ]
   },
   {
-    "no": 5, "tur": "oncul", "ders": "inkilap", "sinif": 8, "unite": 3, "cikti": "İTA.8.3.6", "zorluk": 2,
+    "no": 5,
+    "tur": "oncul",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 3,
+    "cikti": "İTA.8.3.6",
+    "zorluk": 2,
     "stem": "Lozan Barış Antlaşması'nda bazı konularda alınan kararlar şunlardır: Kapitülasyonlar: Kaldırıldı. Osmanlı borçları: Osmanlı'dan ayrılan devletler arasında paylaştırıldı; Türkiye'ye düşen pay taksitlerle ödenecek. Boğazlar: Başkanı Türk olan uluslararası bir komisyon tarafından yönetilecek. Irak sınırı (Musul): Türkiye ile İngiltere arasında yapılacak görüşmelere bırakıldı. I. Bazı sorunlar konferansta çözülemeyip sonraya bırakılmıştır. II. Ekonomik bağımsızlığa yönelik kazanımlar elde edilmiştir. III. Boğazlar üzerinde tam egemenlik sağlanmıştır.",
     "q": "Bu bilgilere göre yargılardan hangilerine ulaşılabilir?",
-    "opts": ["Yalnız I", "Yalnız III", "I ve II", "II ve III"],
-    "a": 2
+    "opts": [
+      "Yalnız I",
+      "Yalnız III",
+      "I ve II",
+      "II ve III"
+    ],
+    "a": 2,
+    "celd": [
+      "II atlandı: kapitülasyonlar kalktı",
+      "III yanlış: yem 'Başkanı Türk' → kilit: uluslararası komisyon",
+      "",
+      "III yanlış: uluslararası komisyon"
+    ]
   },
   {
-    "no": 6, "tur": "normal", "olumsuz": true, "ders": "inkilap", "sinif": 8, "unite": 4, "cikti": "İTA.8.4.4", "zorluk": 2,
+    "no": 6,
+    "tur": "normal",
+    "olumsuz": true,
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 4,
+    "cikti": "İTA.8.4.4",
+    "zorluk": 2,
     "stem": "Cumhuriyet'in ilk yıllarında eğitim ve kültür alanında yapılan bazı çalışmalar şunlardır: 3 Mart 1924: Tevhid-i Tedrisat Kanunu ile bütün eğitim kurumları Maarif Vekâletine bağlandı. 1 Kasım 1928: Yeni Türk harfleri kabul edildi; ardından yetişkinler için Millet Mektepleri açıldı. 1931: Türk Tarihi Tetkik Cemiyeti kuruldu. 1932: Türk Dili Tetkik Cemiyeti kuruldu.",
     "q": "Bu çalışmalarla aşağıdakilerden hangisinin amaçlandığı SÖYLENEMEZ?",
     "opts": [
+      "Mesleki ve teknik eğitimin yaygınlaştırılması",
+      "Millî tarih ve dil bilincinin güçlendirilmesi",
       "Eğitimde birlik ve devlet denetiminin sağlanması",
-      "Okuma yazma oranının yükseltilmesi",
-      "Millî tarih ve dil bilincinin güçlenmesi",
-      "Eski eğitim anlayışının sürdürülmesi"
+      "Okuma yazma oranının yükseltilmesi"
     ],
-    "a": 3
+    "a": 0,
+    "celd": [
+      "",
+      "metinde var: Tarih ve Dil cemiyetleri",
+      "metinde var: Tevhid-i Tedrisat",
+      "metinde var: Millet Mektepleri"
+    ]
   },
   {
-    "no": 7, "tur": "oncul", "ders": "inkilap", "sinif": 8, "unite": 4, "cikti": "İTA.8.4.5", "zorluk": 2,
+    "no": 7,
+    "tur": "oncul",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 4,
+    "cikti": "İTA.8.4.5",
+    "zorluk": 2,
     "stem": "Türk kadınına 1930'da belediye seçimlerinde, 1933'te köylerde muhtar ve ihtiyar heyeti seçimlerinde, 1934'te ise milletvekili seçimlerinde seçme ve seçilme hakkı tanındı. 1935 seçimlerinde Türkiye Büyük Millet Meclisine 18 kadın milletvekili girdi. I. Kadınların siyasi hakları aşamalı olarak genişletilmiştir. II. Yerel yönetimlerle ilgili haklar, ülke yönetimiyle ilgili haklardan önce tanınmıştır. III. Bu düzenlemeler, toplumsal hayatta kadın-erkek eşitliğine katkı sağlamıştır.",
     "q": "Bu bilgilere göre yargılardan hangilerine ulaşılabilir?",
-    "opts": ["Yalnız I", "I ve II", "II ve III", "I, II ve III"],
-    "a": 3
+    "opts": [
+      "Yalnız I",
+      "I ve II",
+      "II ve III",
+      "I, II ve III"
+    ],
+    "a": 3,
+    "celd": [
+      "II ve III atlandı",
+      "III atlandı: eşitliğe katkı",
+      "I atlandı: aşamalı genişleme",
+      ""
+    ]
   },
   {
-    "no": 8, "tur": "normal", "ders": "inkilap", "sinif": 8, "unite": 6, "cikti": "İTA.8.6.2", "zorluk": 2,
+    "no": 8,
+    "tur": "normal",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 6,
+    "cikti": "İTA.8.6.2",
+    "zorluk": 2,
     "stem": "1930'lu yıllarda İtalya'nın Akdeniz'deki yayılmacı politikası ve Almanya'daki gelişmeler Avrupa'da yeni bir savaş endişesini artırmıştı. Türkiye 1934'te Yunanistan, Romanya ve Yugoslavya ile Balkan Antantı'nı; 1937'de İran, Irak ve Afganistan ile Sadabat Paktı'nı imzaladı.",
     "q": "Bu bilgilere göre Türkiye'nin dış politikası ile ilgili aşağıdakilerden hangisine ulaşılabilir?",
     "opts": [
-      "Yakın çevresinde iş birliğiyle güvenlik ortamı oluşturmaya çalışmıştır.",
+      "Batılı büyük devletlerle askerî ittifak kurmuştur.",
       "Akdeniz'deki gelişmeler karşısında İtalya ile ittifak kurmuştur.",
-      "Doğu komşularıyla olan sınır sorunlarını savaşla çözmüştür.",
+      "Yakın çevresinde iş birliğiyle güvenliği sağlamaya çalışmıştır.",
       "Avrupa'daki gelişmeler üzerine tarafsızlığını bırakmıştır."
     ],
-    "a": 0
+    "a": 2,
+    "celd": [
+      "yem 'Avrupa, Almanya' → kilit: antlaşmalar komşularla",
+      "yem 'İtalya' → kilit: İtalya tehdit kaynağı",
+      "",
+      "yem 'savaş endişesi' → kilit: antlaşmalar barış için"
+    ]
   },
   {
-    "no": 9, "tur": "normal", "olumsuz": true, "ders": "inkilap", "sinif": 8, "unite": 7, "cikti": "İTA.8.7.4", "zorluk": 2,
+    "no": 9,
+    "tur": "normal",
+    "olumsuz": true,
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 7,
+    "cikti": "İTA.8.7.4",
+    "zorluk": 2,
     "stem": "İkinci Dünya Savaşı sırasında Türkiye savaşa girmemek için denge politikası izledi. Şubat 1945'te kurulacak Birleşmiş Milletler'in kurucu üyesi olabilmek için Almanya ve Japonya'ya savaş ilan etti, ancak cephelere asker göndermedi. Savaş yıllarında ordunun sürekli hazır tutulması ekonomide sıkıntılara yol açtı; bazı şehirlerde ekmek karneyle dağıtıldı.",
     "q": "Bu bilgilere göre aşağıdakilerden hangisi SÖYLENEMEZ?",
     "opts": [
+      "Türkiye, savaş sonrası kurulacak uluslararası düzende yer almak istemiştir.",
       "Türkiye, çatışmaların dışında kalmaya çalışmıştır.",
-      "Savaş ortamı, ülkede geçim sıkıntısı yaratmıştır.",
       "Türk ordusu Mihver Devletleri'ne karşı savaşa katılmıştır.",
-      "Türkiye, savaş sonrası kurulacak uluslararası düzende yer almak istemiştir."
+      "Savaş ortamı, ülkede geçim sıkıntısı yaratmıştır."
     ],
-    "a": 2
+    "a": 2,
+    "celd": [
+      "metinde var: BM kurucu üyeliği",
+      "metinde var: denge politikası",
+      "",
+      "metinde var: karne"
+    ]
   },
   {
-    "no": 10, "tur": "oncul", "ders": "inkilap", "sinif": 8, "unite": 5, "cikti": "İTA.8.5.3", "zorluk": 2,
+    "no": 10,
+    "tur": "oncul",
+    "ders": "inkilap",
+    "sinif": 8,
+    "unite": 5,
+    "cikti": "İTA.8.5.3",
+    "zorluk": 2,
     "stem": "Cumhuriyet'in ilk yıllarında 1925'te Şeyh Sait İsyanı, 1926'da Mustafa Kemal'e yönelik İzmir suikast girişimi ve 1930'da Menemen Olayı yaşanmıştır. Bu olaylarda amaç yeni rejimi ve inkılapları ortadan kaldırmaktı. Hükûmet olayları kanun çerçevesinde bastırmış, inkılaplardan geri adım atılmamıştır. I. Cumhuriyet yönetimi iç tehditlerle karşılaşmıştır. II. İnkılaplara karşı direnç gösteren kesimler bulunmaktadır. III. Yaşanan olaylar üzerine inkılap süreci durdurulmuştur.",
     "q": "Bu bilgilere göre yargılardan hangilerine ulaşılabilir?",
-    "opts": ["Yalnız I", "I ve II", "II ve III", "I, II ve III"],
-    "a": 1
+    "opts": [
+      "Yalnız I",
+      "I ve II",
+      "II ve III",
+      "I, II ve III"
+    ],
+    "a": 1,
+    "celd": [
+      "II atlandı: inkılap karşıtları",
+      "",
+      "III yanlış: 'geri adım atılmamıştır'",
+      "III yanlış"
+    ]
   }
 ]

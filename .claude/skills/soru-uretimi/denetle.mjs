@@ -43,6 +43,10 @@ for (const it of items) {
     if (!sayisal) for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++)
       if (tr(it.opts[i]) === tr(it.opts[j])) uyari.push(`şık ${harf[i]} ile ${harf[j]} aynı`);
     if (new Set(it.opts.map((o) => tr(o.trim()))).size < 4 && sayisal) uyari.push('aynı şık var');
+    // Kısa şıkta doğru cevap kökte aynen geçiyorsa soru cevabı söylüyor demektir.
+    const kokMetin = tr(it.stem + ' ' + it.q);
+    const gecer = (o) => o.length >= 4 && kokMetin.includes(tr(o).slice(0, Math.max(4, o.length - 3)));
+    if (!sayisal && gecer(cevap) && !celdir.some(gecer)) uyari.push('doğru şık kökte geçiyor (cevap soruda yazılı)');
   } else if (!onc) {
     const ort = celdir.reduce((t, o) => t + o.length, 0) / celdir.length;
     const r = cevap.length / ort;
