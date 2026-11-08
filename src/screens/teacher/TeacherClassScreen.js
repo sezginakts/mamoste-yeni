@@ -99,7 +99,7 @@ export default function TeacherClassScreen({ route, navigation }) {
         }
       />
       <View style={[st.tabs, { borderColor: colors.border }]}>
-        {[['students', 'Öğrenciler'], ['homework', 'Ödevler']].map(([k, l]) => (
+        {[['students', `👥 Öğrenciler (${all.length})`], ['homework', `📝 Ödevler (${cls.homeworks.length})`]].map(([k, l]) => (
           <Pressable key={k} onPress={() => setTab(k)} style={[st.tab, tab === k && { borderBottomColor: col }]}>
             <Text style={{ color: tab === k ? colors.text : colors.textMuted, fontWeight: '800' }}>{l}</Text>
           </Pressable>
@@ -109,40 +109,6 @@ export default function TeacherClassScreen({ route, navigation }) {
       <ScrollView contentContainerStyle={{ padding: spacing.md, paddingBottom: spacing.xxl }} keyboardShouldPersistTaps="handled">
         {tab === 'students' ? (
           <>
-            {planWeek ? (
-              <Card onPress={() => navigation.navigate('YearPlan', { planId: gradePlan.id })} style={{ borderLeftWidth: 4, borderLeftColor: col }}>
-                <Text style={{ color: col, fontSize: font.tiny, fontWeight: '900', letterSpacing: 1 }}>
-                  📅 {gradePlan.name.toLocaleUpperCase('tr')} · {planWeek.status === 'next' ? 'SIRADAKİ HAFTA' : planWeek.status === 'ended' ? 'PLAN BİTTİ' : 'BU HAFTA'}
-                </Text>
-                <Text style={{ color: colors.text, fontWeight: '800', marginTop: 4 }} numberOfLines={1}>
-                  {planWeek.week.holiday ? '🏖️ Tatil / özel gün' : planWeek.week.unit || planWeek.week.topic || '—'}
-                </Text>
-                {bugunTatil ? (
-                  <Text style={{ color: colors.text, fontSize: font.small, fontWeight: '800', marginTop: 2 }}>🏖️ {bugunTatil.etiket}</Text>
-                ) : null}
-                {(() => {
-                  // Haftanın ham metni yerine ilk çıktının başlığı (Türkçe planında hafta metni binlerce karakter).
-                  const ilk = planWeek.week.holiday ? null : outcomeLines(planWeek.week)[0];
-                  if (!ilk) return null;
-                  const o = splitOutcome(ilk);
-                  return (
-                    <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 2 }} numberOfLines={3}>
-                      {o.code ? `${o.code} · ` : ''}{outcomeParts(o.text).title}
-                    </Text>
-                  );
-                })()}
-              </Card>
-            ) : null}
-            {drills && weak.patterns.length ? (
-              <Card style={{ borderLeftWidth: 4, borderLeftColor: colors.warning }}>
-                <Text style={{ color: colors.text, fontWeight: '800' }}>🩹 Önerilen ödev</Text>
-                <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 4 }}>
-                  Sınıfın en zorlandığı: {weak.patterns.map((p) => `${PATTERN_BY_ID[p.id].name} (%${Math.round(p.acc * 100)})`).join(', ')}
-                </Text>
-                <SmallButton title="Tek dokunuşla oluştur →" filled style={{ marginTop: spacing.sm, alignSelf: 'flex-start' }} onPress={() => navigation.navigate('HomeworkCreate', { classId, preset: 'weak' })} />
-              </Card>
-            ) : null}
-
             {/* Öğrencilerin evde uygulamaya yazacağı sınıf kodu */}
             <JoinCodeCard cls={cls} total={all.length} />
 
@@ -260,6 +226,40 @@ export default function TeacherClassScreen({ route, navigation }) {
           </>
         ) : (
           <>
+            {planWeek ? (
+              <Card onPress={() => navigation.navigate('YearPlan', { planId: gradePlan.id })} style={{ borderLeftWidth: 4, borderLeftColor: col }}>
+                <Text style={{ color: col, fontSize: font.tiny, fontWeight: '900', letterSpacing: 1 }}>
+                  📅 {gradePlan.name.toLocaleUpperCase('tr')} · {planWeek.status === 'next' ? 'SIRADAKİ HAFTA' : planWeek.status === 'ended' ? 'PLAN BİTTİ' : 'BU HAFTA'}
+                </Text>
+                <Text style={{ color: colors.text, fontWeight: '800', marginTop: 4 }} numberOfLines={1}>
+                  {planWeek.week.holiday ? '🏖️ Tatil / özel gün' : planWeek.week.unit || planWeek.week.topic || '—'}
+                </Text>
+                {bugunTatil ? (
+                  <Text style={{ color: colors.text, fontSize: font.small, fontWeight: '800', marginTop: 2 }}>🏖️ {bugunTatil.etiket}</Text>
+                ) : null}
+                {(() => {
+                  // Haftanın ham metni yerine ilk çıktının başlığı (Türkçe planında hafta metni binlerce karakter).
+                  const ilk = planWeek.week.holiday ? null : outcomeLines(planWeek.week)[0];
+                  if (!ilk) return null;
+                  const o = splitOutcome(ilk);
+                  return (
+                    <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 2 }} numberOfLines={3}>
+                      {o.code ? `${o.code} · ` : ''}{outcomeParts(o.text).title}
+                    </Text>
+                  );
+                })()}
+              </Card>
+            ) : null}
+            {drills && weak.patterns.length ? (
+              <Card style={{ borderLeftWidth: 4, borderLeftColor: colors.warning }}>
+                <Text style={{ color: colors.text, fontWeight: '800' }}>🩹 Önerilen ödev</Text>
+                <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 4 }}>
+                  Sınıfın en zorlandığı: {weak.patterns.map((p) => `${PATTERN_BY_ID[p.id].name} (%${Math.round(p.acc * 100)})`).join(', ')}
+                </Text>
+                <SmallButton title="Tek dokunuşla oluştur →" filled style={{ marginTop: spacing.sm, alignSelf: 'flex-start' }} onPress={() => navigation.navigate('HomeworkCreate', { classId, preset: 'weak' })} />
+              </Card>
+            ) : null}
+
             <View style={{ flexDirection: 'row', gap: spacing.sm }}>
               {drills ? (
                 <>
