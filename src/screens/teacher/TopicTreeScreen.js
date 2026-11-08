@@ -214,8 +214,10 @@ function GonderPaneli({ t, ders, sinif, sorular, baslik, startClassId, onIptal, 
   const [due, setDue] = useState(nextWeekDue);
   const [title, setTitle] = useState('');
 
+  // Seçim bir kez yapılır; düğmede yazan sayı ile giden soru sayısı aynı olsun (çakışan sorular yüzünden n'den az olabilir).
+  const secim = useMemo(() => dengeliSec(sorular, n), [sorular, n]);
   const gonder = () => {
-    const qs = dengeliSec(sorular, n).map(odevSorusu);
+    const qs = secim.map(odevSorusu);
     const ad = (title.trim() || `${baslik ? `Tekrar: ${baslik}` : 'Konu testi'} · ${qs.length} soru`).slice(0, 80);
     const { list } = t.addHomeworks(classId, [{ type: 'quiz', title: ad, qs, src: 'havuz', due }]);
     onGonder(classId, list.map((h) => h.id));
@@ -241,15 +243,15 @@ function GonderPaneli({ t, ders, sinif, sorular, baslik, startClassId, onIptal, 
             ))}
             <Chip label={`Hepsi (${sorular.length})`} active={n === sorular.length} onPress={() => setN(sorular.length)} />
           </View>
-          {n > 10 && sorular.some((q) => q.catisir && q.catisir.length) ? (
-            <Text style={{ color: colors.textMuted, marginTop: spacing.xs }}>Birbirinin cevabını veren sorular aynı teste konmaz; test biraz kısa olabilir.</Text>
+          {secim.length < n ? (
+            <Text style={{ color: colors.textMuted, marginTop: spacing.xs }}>Birbirinin cevabını veren sorular aynı teste konmaz: {secim.length} soru gidecek.</Text>
           ) : null}
           <SectionTitle>SON GÜN</SectionTitle>
           <DuePicker value={due} onChange={setDue} />
           <Field label="Başlık (isteğe bağlı)" value={title} onChangeText={setTitle} placeholder={baslik ? `Tekrar: ${baslik}` : 'Konu testi'} maxLength={80} />
           <View style={[st.row, { marginTop: spacing.md, gap: spacing.sm }]}>
             <SmallButton title="Vazgeç" onPress={onIptal} />
-            <SmallButton title={`${n} soruyu gönder`} filled onPress={gonder} disabled={!classId} />
+            <SmallButton title={`${secim.length} soruyu gönder`} filled onPress={gonder} disabled={!classId} />
           </View>
         </>
       )}
