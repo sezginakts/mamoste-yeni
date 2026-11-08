@@ -18,11 +18,17 @@
 - Her sorunun cevabını programla hesapla. Her çeldiriciyi de bir hatalı yolu programla çalıştırarak üret (bkz. Güçlü çeldirici).
 - Bir soruda ölçülen tek bir ana çıktı olsun; ara işlemler başka konudan olabilir.
 
-## Olgu tuzakları
-- √a + √b ≠ √(a+b); (a+b)² ≠ a² + b².
-- Negatif sayının çift kuvveti pozitif; −2⁴ ile (−2)⁴ farklıdır.
-- Bilimsel gösterimde katsayı 1 ≤ a < 10.
-- Eğim = dikey değişim / yatay değişim.
+## Şekilli soru denetimi — HER soru ayrı; bir madde geçmezse soru atılır ya da baştan yazılır
+Hedef: hatalı soru ≈ 0. Şekil SVG değil sayıyla yazılır (`sekil: { kalip, ...değerler }`); kök ve şekil AYNI değerlerden üretilir, sayı elle iki kez yazılmaz.
+1. **Birebir eşleşme:** kökteki her sayı, harf, birim şekilde aynen var; şekilde kökle çelişen ya da gereksiz etiket yok.
+2. **Şekil mümkün mü (kodla):** üçgen eşitsizliği; açı toplamları (üçgen 180°, dörtgen 360°, doğru açı 180°); Pisagor; paralelde yöndeş/iç ters açılar eşit; daire grafiği %100 = 360°; sütun değeri eksen ölçeğinde; nokta eksen aralığında; benzerlik oranı tutarlı.
+3. **Cevap kodla:** doğru cevap şekil değerlerinden hesaplanır ve `a` ile karşılaştırılır; her çeldirici adı konmuş bir hata yolundan kodla çıkar; şıklar birbirinden ve doğru cevaptan farklı.
+4. **Tek cevap:** sorulan açı/kenar/nokta şekilde tek anlamlı işaretli; ikinci bir okuma başka cevap vermez.
+5. **Cevap şekilden okunmaz:** bilinmeyen `?` ya da harf; cetvelle ölçülebilecek çizimde "Şekil ölçekli değildir".
+6. **Görsel kontrol:** PNG'ye çevrilip bakılır — yazı taşması, üst üste binme, yazının üstünden çizgi, telefonda (~360 px) okunurluk; renk tek başına anlam taşımaz.
+7. **Bağımsız ikinci çözüm:** soru cevaba bakmadan bir kez daha çözülür; sonuç farklıysa soru girmez.
+Sunumda her soruya tek satır: `✓ 1–7` ya da takıldığı madde. Bir maddede hata çıktıysa nedeni genel kural olarak bu dosyaya yazılır.
+Olgu tuzakları (Yedek hata listesine ek): bilimsel gösterimde 1 ≤ a < 10 · eğim = dikey / yatay değişim.
 
 ## Güçlü çeldirici (MEB LGS soru havuzu 1–6. ünite, ~15 soru çözülerek incelendi, 2026-11-07)
 MEB'de yanlış şık rastgele sayı değildir. Kökteki bir koşulu atlayan, yarıda duran ya da kolay yolu seçen öğrencinin bulduğu sayıdır. Gözlenen türler:
