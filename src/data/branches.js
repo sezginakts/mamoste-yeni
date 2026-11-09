@@ -6,6 +6,10 @@
 //   hwKinds: verilebilecek ödev türleri — 'sentences' (cümle çalışması) | 'task' (görev/proje)
 //   board: akıllı tahta etkinlik seti
 export const BRANCHES = [
+  // ---- İlkokul ----
+  { id: 'sinif', short: 'SÖ', level: 'ilkokul', name: 'Sınıf Öğretmeni', emoji: '🍎', color: '#E2574C', grades: [1, 2, 3, 4], enabled: true, drills: false, hwKinds: ['task'], board: 'plan' },
+  { id: 'secmeli-ilkokul', short: 'SDİ', level: 'ilkokul', name: 'Seçmeli Ders', emoji: '➕', color: '#0D9488', grades: [1, 2, 3, 4], enabled: true, drills: false, hwKinds: ['task'], board: 'plan' },
+
   // ---- Ortaokul ----
   { id: 'ingilizce', short: 'İNG', level: 'ortaokul', name: 'İngilizce', emoji: '🇬🇧', color: '#0D9488', grades: [2, 3, 4, 5, 6, 7, 8], enabled: true, drills: true, hwKinds: ['sentences', 'task'], board: 'english' },
   { id: 'teknoloji-tasarim', short: 'TVT', level: 'ortaokul', name: 'Teknoloji ve Tasarım', emoji: '🛠️', color: '#0284C7', grades: [7, 8], enabled: true, drills: false, hwKinds: ['task'], board: 'plan' },
@@ -31,6 +35,16 @@ export const BRANCHES = [
   { id: 'tarih', short: 'TAR', level: 'lise', name: 'Tarih', emoji: '📜', color: '#E2574C', grades: [9, 10, 11, 12], enabled: true, drills: false, hwKinds: ['task'], board: 'plan' },
   { id: 'cografya', short: 'COĞ', level: 'lise', name: 'Coğrafya', emoji: '🗺️', color: '#0284C7', grades: [9, 10, 11, 12], enabled: true, drills: false, hwKinds: ['task'], board: 'plan' },
   { id: 'felsefe', short: 'FEL', level: 'lise', name: 'Felsefe', emoji: '💭', color: '#0D9488', grades: [10, 11, 12], enabled: true, drills: false, hwKinds: ['task'], board: 'plan' },
+  // Lise ortak derslerinden eksik olanlar (MEB haftalık ders çizelgesi) + seçmeli ders.
+  { id: 'lise-matematik', short: 'MAT', level: 'lise', name: 'Matematik', emoji: '➗', color: '#0D9488', grades: [9, 10, 11, 12], enabled: true, drills: false, hwKinds: ['task'], board: 'plan' },
+  { id: 'lise-ingilizce', short: 'İNG', level: 'lise', name: 'İngilizce (Yabancı Dil)', emoji: '🇬🇧', color: '#0284C7', grades: [9, 10, 11, 12], enabled: true, drills: true, hwKinds: ['sentences', 'task'], board: 'english' },
+  { id: 'lise-din', short: 'DKAB', level: 'lise', name: 'Din Kültürü ve Ahlak Bilgisi', emoji: '📿', color: '#0D9488', grades: [9, 10, 11, 12], enabled: true, drills: false, hwKinds: ['task'], board: 'plan' },
+  { id: 'lise-beden', short: 'BES', level: 'lise', name: 'Beden Eğitimi ve Spor', emoji: '⚽', color: '#0284C7', grades: [9, 10, 11, 12], enabled: true, drills: false, hwKinds: ['task'], board: 'plan' },
+  { id: 'lise-gorsel', short: 'GS', level: 'lise', name: 'Görsel Sanatlar', emoji: '🎨', color: '#E2574C', grades: [9, 10, 11, 12], enabled: true, drills: false, hwKinds: ['task'], board: 'plan' },
+  { id: 'lise-muzik', short: 'MÜZ', level: 'lise', name: 'Müzik', emoji: '🎵', color: '#0D9488', grades: [9, 10, 11, 12], enabled: true, drills: false, hwKinds: ['task'], board: 'plan' },
+  { id: 'lise-bilisim', short: 'BB', level: 'lise', name: 'Bilgisayar Bilimi', emoji: '💻', color: '#E2574C', grades: [9, 10, 11, 12], enabled: true, drills: false, hwKinds: ['task'], board: 'plan' },
+  { id: 'saglik', short: 'SGT', level: 'lise', name: 'Sağlık Bilgisi ve Trafik Kültürü', emoji: '🩺', color: '#0284C7', grades: [9], enabled: true, drills: false, hwKinds: ['task'], board: 'plan' },
+  { id: 'secmeli-lise', short: 'SDL', level: 'lise', name: 'Seçmeli Ders', emoji: '➕', color: '#0D9488', grades: [9, 10, 11, 12], enabled: true, drills: false, hwKinds: ['task'], board: 'plan' },
 ];
 
 export const BRANCH_BY_ID = Object.fromEntries(BRANCHES.map((b) => [b.id, b]));

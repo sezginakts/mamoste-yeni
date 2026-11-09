@@ -9,12 +9,16 @@ import { useRole, MAX_BRANCHES } from '../context/RoleContext';
 import { useAuth } from '../context/AuthContext';
 import { BRANCHES, branchOf } from '../data/branches';
 import Button from '../components/Button';
-import Collapsible from '../components/Collapsible';
 
+// Bölümler blok olarak gösterilir; bloğa dokununca dersler açılır.
 const SECTIONS = [
-  { key: 'ortaokul', label: 'ORTAOKUL' },
-  { key: 'lise', label: 'LİSE' },
+  { key: 'ilkokul', label: 'İLKOKUL', emoji: '🧒', color: '#E2574C', alt: '1–4. sınıf' },
+  { key: 'ortaokul', label: 'ORTAOKUL', emoji: '🎒', color: '#0D9488', alt: '5–8. sınıf' },
+  { key: 'lise', label: 'LİSE', emoji: '🎓', color: '#0284C7', alt: '9–12. sınıf' },
 ];
+
+// Seçmeli ders kimlikleri (adları sonradan değiştirilebilir): seçmeli-1, secmeli-lise, secmeli-ilkokul…
+const SECMELI_IDLERI = BRANCHES.filter((b) => b.id.startsWith('secmeli')).map((b) => b.id);
 
 export default function BranchSelectScreen() {
   const insets = useSafeAreaInsets();
@@ -23,19 +27,22 @@ export default function BranchSelectScreen() {
   const { isAdmin } = useAuth();
   // Profilden gelindiğinde mevcut derslerin HEPSİ seçili gelsin (kaydederken ders kaybolmasın).
   const [picked, setPicked] = useState(() => (myBranches && myBranches.length ? myBranches : prevBranch ? [prevBranch] : []));
-  // Seçmeli derslerin adı: "Seçmeli Ders 1" → ör. "Yaşayan Diller"
-  const [adlar, setAdlar] = useState(() => ({ 'secmeli-1': branchNames['secmeli-1'] || '', 'secmeli-2': branchNames['secmeli-2'] || '' }));
+  // Seçmeli derslerin adı: "Seçmeli Ders" → ör. "Yaşayan Diller"
+  const [adlar, setAdlar] = useState(() => Object.fromEntries(SECMELI_IDLERI.map((id) => [id, branchNames[id] || ''])));
   useEffect(() => {
-    setAdlar((a) => ({ 'secmeli-1': branchNames['secmeli-1'] || a['secmeli-1'], 'secmeli-2': branchNames['secmeli-2'] || a['secmeli-2'] }));
+    setAdlar((a) => Object.fromEntries(SECMELI_IDLERI.map((id) => [id, branchNames[id] !== undefined ? branchNames[id] : a[id] || ''])));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [branchNames['secmeli-1'], branchNames['secmeli-2']]);
-  const secmeliler = picked.filter((id) => id === 'secmeli-1' || id === 'secmeli-2');
+  }, [JSON.stringify(branchNames)]);
+  const secmeliler = picked.filter((id) => SECMELI_IDLERI.includes(id));
   const adKaydet = (id) => renameBranch(id, adlar[id] || '');
+  // Açık bölümler (varsayılan: ortaokul açık)
+  const [acik, setAcik] = useState({ ortaokul: true });
+  const bolumAc = (key) => setAcik((a) => ({ ...a, [key]: !a[key] }));
   // En çok 3 ders: seçiliyse çıkar, değilse ekle (3'ü geçemez).
   const toggle = (id) => {
     const ekleniyor = !picked.includes(id) && picked.length < MAX_BRANCHES;
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= MAX_BRANCHES ? p : [...p, id]));
-    if (ekleniyor && (id === 'secmeli-1' || id === 'secmeli-2')) setOdak(id);
+    if (ekleniyor && SECMELI_IDLERI.includes(id)) setOdak(id);
   };
   // Seçmeli ders seçilince ad kutusu listenin altında kalıp görünmüyordu: ekranı oraya kaydır ve kutuya odaklan.
   const scrollRef = useRef(null);
@@ -84,14 +91,37 @@ export default function BranchSelectScreen() {
         {SECTIONS.map((sec) => {
           const items = BRANCHES.filter((b) => b.level === sec.key);
           if (!items.length) return null;
+          const secili = picked.filter((id) => items.some((b) => b.id === id)).length;
+          const acikMi = !!acik[sec.key];
           return (
-            <Collapsible key={sec.key} title={sec.label} defaultOpen={sec.key === 'ortaokul'} style={{ marginTop: spacing.lg }}>
-              <View style={st.grid}>
-                {items.map((b) => (
-                  <BranchCard key={b.id} b={branchOf(b.id)} selected={picked.includes(b.id)} onPress={() => toggle(b.id)} colors={colors} shadow={shadow} />
-                ))}
-              </View>
-            </Collapsible>
+            <View key={sec.key} style={{ marginTop: spacing.md }}>
+              {/* Bölüm başlığı: blok kart, dokununca dersler açılır */}
+              <Pressable
+                onPress={() => bolumAc(sec.key)}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: acikMi }}
+                accessibilityLabel={`${sec.label} bölümünü ${acikMi ? 'kapat' : 'aç'}`}
+                style={[st.bolum, { backgroundColor: colors.card, borderColor: acikMi ? sec.color : colors.border }]}
+              >
+                <View style={[st.bolumIcon, { backgroundColor: sec.color + '22' }]}>
+                  <Text style={{ fontSize: 26 }}>{sec.emoji}</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={[st.bolumAd, { color: colors.text }]}>{sec.label}</Text>
+                  <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 2 }}>
+                    {sec.alt} · {items.length} ders{secili ? ` · ${secili} seçili` : ''}
+                  </Text>
+                </View>
+                <Text style={{ color: sec.color, fontSize: 20, fontWeight: '900' }}>{acikMi ? '⌃' : '⌄'}</Text>
+              </Pressable>
+              {acikMi ? (
+                <View style={[st.grid, { marginTop: spacing.sm }]}>
+                  {items.map((b) => (
+                    <BranchCard key={b.id} b={branchOf(b.id)} selected={picked.includes(b.id)} onPress={() => toggle(b.id)} colors={colors} shadow={shadow} />
+                  ))}
+                </View>
+              ) : null}
+            </View>
           );
         })}
 
@@ -105,7 +135,7 @@ export default function BranchSelectScreen() {
             {secmeliler.map((id) => (
               <View key={id} style={{ marginBottom: spacing.sm }}>
                 <Text style={{ color: colors.textMuted, fontSize: font.tiny, fontWeight: '800', marginBottom: 4 }}>
-                  {id === 'secmeli-1' ? '1. SEÇMELİ DERS' : '2. SEÇMELİ DERS'}
+                  {branchOf(id).name.toLocaleUpperCase('tr')}
                 </Text>
                 <TextInput
                   ref={(r) => (inputs.current[id] = r)}
@@ -157,7 +187,10 @@ function BranchCard({ b, selected, onPress, colors, shadow }) {
 
 const st = StyleSheet.create({
   title: { fontSize: font.h2, fontWeight: '900' },
-  sub: { fontSize: font.body, marginTop: spacing.xs, marginBottom: spacing.lg },
+  sub: { fontSize: font.body, marginTop: spacing.xs, marginBottom: spacing.sm },
+  bolum: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderWidth: 2, borderRadius: radius.lg, padding: spacing.md },
+  bolumIcon: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  bolumAd: { fontSize: font.h3, fontWeight: '900', letterSpacing: 0.5 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: spacing.sm },
   card: { width: '48.5%', borderRadius: radius.lg, borderWidth: 2, padding: spacing.md, minHeight: 128 },
   icon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
