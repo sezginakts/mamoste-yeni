@@ -12,7 +12,7 @@ import Button from '../components/Button';
 
 // Bölümler blok olarak gösterilir; bloğa dokununca dersler açılır.
 const SECTIONS = [
-  { key: 'ilkokul', label: 'İLKOKUL', emoji: '🧒', color: '#E2574C', alt: '1–4. sınıf' },
+  { key: 'ilkokul', label: 'İLKOKUL', icon: require('../../assets/branches/sinif.png'), color: '#E2574C', alt: '1–4. sınıf' },
   { key: 'ortaokul', label: 'ORTAOKUL', emoji: '🎒', color: '#0D9488', alt: '5–8. sınıf' },
   { key: 'lise', label: 'LİSE', emoji: '🎓', color: '#0284C7', alt: '9–12. sınıf' },
 ];
@@ -103,8 +103,12 @@ export default function BranchSelectScreen() {
                 accessibilityLabel={`${sec.label} bölümünü ${acikMi ? 'kapat' : 'aç'}`}
                 style={[st.bolum, { backgroundColor: colors.card, borderColor: acikMi ? sec.color : colors.border }]}
               >
-                <View style={[st.bolumIcon, { backgroundColor: sec.color + '22' }]}>
-                  <Text style={{ fontSize: 26 }}>{sec.emoji}</Text>
+                <View style={[st.bolumIcon, { backgroundColor: sec.icon ? 'transparent' : sec.color + '22' }]}>
+                  {sec.icon ? (
+                    <Image source={sec.icon} style={{ width: 48, height: 48, borderRadius: 16 }} />
+                  ) : (
+                    <Text style={{ fontSize: 26 }}>{sec.emoji}</Text>
+                  )}
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[st.bolumAd, { color: colors.text }]}>{sec.label}</Text>
