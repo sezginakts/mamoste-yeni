@@ -1,7 +1,7 @@
 // Öğretmen: branşını seç (ilk açılışta; sonra Ayarlar'dan değiştirilebilir, her branşın verisi ayrı).
 // Branşlar ORTAOKUL / LİSE başlıkları altında, katlanır bölüm olarak listelenir.
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
+import { View, Text, Pressable, ScrollView, StyleSheet, TextInput, Image } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, spacing, font } from '../theme';
 import { useTheme } from '../context/ThemeContext';
@@ -173,8 +173,12 @@ function BranchCard({ b, selected, onPress, colors, shadow }) {
       accessibilityState={{ selected: on, disabled: !b.enabled }}
       style={[st.card, shadow, { backgroundColor: colors.card, borderColor: on ? b.color : colors.border }, !b.enabled && { opacity: 0.45 }]}
     >
-      <View style={[st.icon, { backgroundColor: b.color + '22' }]}>
-        <Text style={/^[a-z]+$/i.test(b.emoji) ? { fontSize: 17, fontWeight: '900', color: b.color } : { fontSize: 24 }}>{b.emoji}</Text>
+      <View style={[st.icon, { backgroundColor: b.icon ? 'transparent' : b.color + '22', padding: b.icon ? 0 : undefined }]}>
+        {b.icon ? (
+          <Image source={b.icon} style={{ width: 44, height: 44, borderRadius: 14 }} />
+        ) : (
+          <Text style={/^[a-z]+$/i.test(b.emoji) ? { fontSize: 17, fontWeight: '900', color: b.color } : { fontSize: 24 }}>{b.emoji}</Text>
+        )}
       </View>
       <Text style={[st.name, { color: colors.text }]} numberOfLines={2}>{b.name}</Text>
       <Text style={{ color: b.enabled ? colors.textMuted : colors.textFaint, fontSize: font.tiny, marginTop: 2 }}>
