@@ -10,6 +10,7 @@ import { useTeacherProfile, PROFILE_LIMITS } from '../../teacher/profile';
 import { Header, Card, SectionTitle, Field, SmallButton, Stat, formatJoinCode, confirmAction, Chip } from '../../teacher/ui';
 import { TEACHER_AVATARS } from '../../data/avatars';
 import { activitiesFor, ACTIVITY_TYPES } from '../../data/activities';
+import PaylasKarti from '../../components/PaylasKarti';
 
 export default function TeacherProfileScreen({ navigation }) {
   const { colors } = useTheme();
@@ -91,6 +92,9 @@ export default function TeacherProfileScreen({ navigation }) {
             {branch ? `${branch.emoji} ${branch.name}` : ''}{form.school.trim() ? ` · ${form.school.trim()}` : ''}
           </Text>
         </Card>
+
+        {/* Uygulamayı paylaş: sistem paylaşım sayfası (WhatsApp, mesaj, e-posta…) */}
+        <PaylasKarti ad="Okul" colors={colors} style={{ marginTop: spacing.md }} />
 
         <SectionTitle>AVATAR</SectionTitle>
         <Card>

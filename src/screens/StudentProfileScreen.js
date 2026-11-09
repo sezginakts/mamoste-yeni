@@ -12,6 +12,7 @@ import { POINT_EMOJI } from '../teacher/analytics';
 import { branchOf } from '../data/branches';
 import { dayKey } from '../utils/helpers';
 import { scheduleDaily, cancelReminder } from '../utils/notify';
+import PaylasKarti from '../components/PaylasKarti';
 
 const WEEK_DAYS = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 const REMINDER_TIMES = ['16:00', '17:00', '18:00', '19:00', '20:00', '21:00'];
@@ -172,6 +173,14 @@ export default function StudentProfileScreen({ navigation }) {
             <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 2 }}>{classes.length} ders · {hw.done} ödev bitti</Text>
           )}
         </Card>
+
+        {/* Uygulamayı paylaş: sistem paylaşım sayfası (WhatsApp, mesaj, e-posta…) */}
+        <PaylasKarti
+          ad="Okul Öğrenci"
+          aciklama="Ödev, test ve gelişim takibi tek uygulamada."
+          colors={colors}
+          style={{ marginTop: spacing.md }}
+        />
 
         {/* Yıldızlar ve haftalık sınıf sıralaması (her ders ayrı) */}
         <SectionTitle>YILDIZLARIM</SectionTitle>
