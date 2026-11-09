@@ -8,7 +8,6 @@
 export const BRANCHES = [
   // ---- İlkokul ----
   { id: 'sinif', short: 'SÖ', level: 'ilkokul', name: 'Sınıf Öğretmeni', emoji: '🍎', color: '#E2574C', grades: [1, 2, 3, 4], enabled: true, drills: false, hwKinds: ['task'], board: 'plan' },
-  { id: 'secmeli-ilkokul', short: 'SDİ', level: 'ilkokul', name: 'Seçmeli Ders', emoji: '➕', color: '#0D9488', grades: [1, 2, 3, 4], enabled: true, drills: false, hwKinds: ['task'], board: 'plan' },
 
   // ---- Ortaokul ----
   { id: 'ingilizce', short: 'İNG', level: 'ortaokul', name: 'İngilizce', emoji: '🇬🇧', color: '#0D9488', grades: [2, 3, 4, 5, 6, 7, 8], enabled: true, drills: true, hwKinds: ['sentences', 'task'], board: 'english' },
