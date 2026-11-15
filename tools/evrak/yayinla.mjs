@@ -32,7 +32,7 @@ const KATEGORILER = ['takvim', 'zumre', 'sok', 'sinav', 'olcme', 'kulup', 'sinif
 // ---------- örnek veri ----------
 const ADLAR = ['Ali Yılmaz', 'Ayşe Kaya', 'Mehmet Demir', 'Zeynep Çelik', 'Emre Şahin', 'Elif Öztürk', 'Can Aydın', 'Ece Arslan', 'Burak Doğan', 'İrem Koç'];
 const ogrenciler = Array.from({ length: 35 }, (_, i) => ({ no: String(100 + i * 3), ad: `${ADLAR[i % 10]} ${i + 1}` }));
-const mebPlan = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/yearPlans/ingilizce.json'), 'utf8'))[6];
+const mebPlan = JSON.parse(fs.readFileSync(path.join(ROOT, 'icerik/plan/ingilizce.json'), 'utf8'))[6];
 const TARIH = new Date(2026, 9, 29, 12);
 const tamVeri = evrakVerisi({
   tarih: TARIH,

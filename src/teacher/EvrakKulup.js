@@ -1,7 +1,7 @@
 // Kulübüm: kulüp adı, danışman, üyeler (sınıf listelerinden işaretlenir ya da elle yazılır), başkan (üyede “Başkan yap”).
 // Kulüp evraklarının üye tabloları, başkanı ve üye sayısı buradan dolar. Kayıt Okul bilgileri ile aynı yerde (docs.js → kulup).
-import React, { useEffect, useState } from 'react';
-import { Modal, View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Modal, View, Text, Pressable, ScrollView, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { spacing, font, radius } from '../theme';
 import { useTheme } from '../context/ThemeContext';
@@ -25,6 +25,10 @@ export default function EvrakKulup({ visible, kulup, classes, ogretmen, onClose,
   const [k, setK] = useState(kulup);
   const [acik, setAcik] = useState(null); // açık sınıf (üye seçimi)
   const [elle, setElle] = useState('');
+  const kaydir = useRef(null);
+  // Klavye açılınca yazılan kutu klavyenin altında kalmasın: KeyboardAvoidingView (iki platformda da 'padding';
+  // pencere zaten küçülüyorsa çakışma 0 olur, çift boşluk çıkmaz) + kutuya odaklanınca sona kaydır.
+  const sonaKaydir = () => setTimeout(() => kaydir.current && kaydir.current.scrollToEnd({ animated: true }), 300);
 
   useEffect(() => {
     if (!visible) return;
@@ -53,7 +57,7 @@ export default function EvrakKulup({ visible, kulup, classes, ogretmen, onClose,
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top }}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top }}>
         <View style={[st.ust, { borderColor: colors.border }]}>
           <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button">
             <Text style={{ color: colors.textMuted, fontWeight: '800' }}>Vazgeç</Text>
@@ -71,9 +75,9 @@ export default function EvrakKulup({ visible, kulup, classes, ogretmen, onClose,
             <Text style={{ color: colors.accent, fontWeight: '900' }}>Kaydet</Text>
           </Pressable>
         </View>
-        <ScrollView contentContainerStyle={{ padding: spacing.md, paddingBottom: insets.bottom + spacing.xxl }} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={kaydir} contentContainerStyle={{ padding: spacing.md, paddingBottom: insets.bottom + spacing.xxl }} keyboardShouldPersistTaps="handled">
           <Field label="Kulüp adı" value={k.ad} onChangeText={(v) => setK({ ...k, ad: v })} placeholder="ör. Satranç" />
-          <Field label="Danışman öğretmen" value={k.danisman} onChangeText={(v) => setK({ ...k, danisman: v })} placeholder={ogretmen || 'Boşsa senin adın yazılır'} />
+          <Field label="Danışman öğretmen (boşsa senin adın yazılır)" value={k.danisman} onChangeText={(v) => setK({ ...k, danisman: v })} />
 
           <View style={[st.baskanKutu, { borderColor: k.baskan ? colors.accent : colors.danger, backgroundColor: (k.baskan ? colors.accent : colors.danger) + '12' }]}>
             <Text style={[st.baslik, { color: colors.textMuted, marginBottom: 2 }]}>KULÜP BAŞKANI</Text>
@@ -145,10 +149,10 @@ export default function EvrakKulup({ visible, kulup, classes, ogretmen, onClose,
           )}
 
           <Text style={[st.baslik, { color: colors.textMuted, marginTop: spacing.md }]}>ELLE EKLE</Text>
-          <Field value={elle} onChangeText={setElle} placeholder={'Her satıra (ya da virgülle) bir öğrenci: 123 Ali Veli'} multiline />
+          <Field value={elle} onChangeText={setElle} onFocus={sonaKaydir} placeholder={'Her satıra bir öğrenci: önce numara, sonra adı'} multiline />
           <SmallButton title="Listeye ekle" onPress={elleEkle} disabled={!elle.trim()} style={{ alignSelf: 'flex-start' }} />
         </ScrollView>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

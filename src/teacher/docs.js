@@ -13,20 +13,24 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { TAHTA_URL } from './BoardLink';
 import { fillDocx, schoolYear, trDate, OGRENCI_SAYI } from './docFill';
 import { doldur } from './evrak/motor';
+import { varsayilanlar, varsayilanlariDoldur } from './evrak/varsayilan';
 import { evrakVerisi, eksikler } from './evrak/baglam';
 import { ETIKETLER } from './evrak/sozluk';
 import { varsayilanTarih, egitimYili } from './evrak/takvim';
 import { ogleOf } from './DeskContext';
 
 // Ekrandaki başlıklar (sıra tools/evrak/yayinla.mjs → KATEGORILER ile aynı).
+// 'takvim' (Eğitim-öğretim yılı takvimi) evraklarda GÖSTERİLMEZ (2026-11-14): aynı takvim ana sayfada tarihe dokununca
+// açılıyor (TakvimScreen). liste3.json'da duruyor (yayındaki 1.0.x sürümleri için); burada başlığı olmadığı için listelenmez.
 export const CATEGORIES = [
-  { id: 'takvim', icon: '🗓️', name: 'Eğitim-öğretim yılı takvimi' },
   { id: 'zumre', icon: '👥', name: 'Zümre tutanakları (okul ve ilçe)' },
   { id: 'sok', icon: '🏫', name: 'ŞÖK tutanakları ve yıllık plan' },
   { id: 'sinav', icon: '📝', name: 'Sınav evrakları' },
   { id: 'olcme', icon: '📊', name: 'Ölçme ve değerlendirme araçları' },
   { id: 'kulup', icon: '🎭', name: 'Kulüp dosyaları' },
-  { id: 'sinif', icon: '🧑‍🏫', name: 'Sınıf ve danışman evrakları' },
+  // Sınıf rehber öğretmeninin evrakları (sınıf rehberlik planı/raporu, veli toplantıları, öğrenci tanıma, oturma planı…).
+  // Okul bilgileri → "Sınıf rehber öğretmenliğim" (rehberSinif) seçiliyse o sınıf hazır seçili gelir.
+  { id: 'sinif', icon: '🧑‍🏫', name: 'Sınıf rehber öğretmeni evrakları' },
   { id: 'bep', icon: '🧩', name: 'BEP (bireyselleştirilmiş eğitim programı)' },
 ];
 // Eski listedeki (liste.json) ayrı başlıklar yeni başlığa düşer.
@@ -95,8 +99,8 @@ export function useDocList() {
 //   sinif / ogrenci / danisman: ESKİ tek alanlar (yalnız liste.json şablonları için)
 const EMPTY_KULUP = { ad: '', baskan: '', danisman: '', uyeler: [] };
 export const EMPTY_INFO = {
-  ad: '', okul: '', il: '', ilce: '', mudur: '', mudurYrd: '', rehber: '',
-  zumreler: {}, zumreBaskanlari: {}, danismanlar: {}, kulup: EMPTY_KULUP, sonSinif: '',
+  ad: '', okul: '', okulKodu: '', il: '', ilce: '', mudur: '', mudurYrd: '', rehber: '',
+  zumreler: {}, zumreBaskanlari: {}, danismanlar: {}, kulup: EMPTY_KULUP, sonSinif: '', rehberSinif: '',
   danisman: '', sinif: '', ogrenci: '',
 };
 export async function loadDocInfo() {
@@ -258,20 +262,33 @@ async function sablonIndir(doc) {
   return r.arrayBuffer();
 }
 
-// Yeni şablon (liste3, surum 3): girdi = evrakGirdisi(...). Web'de { url, name } döner (indirme engellenirse yedek bağlantı).
-export async function downloadDocV3(doc, girdi) {
-  const bytes = doldur(await sablonIndir(doc), evrakVerisi(girdi));
+// Yeni şablon (liste3, surum 3) doldurulur: { bytes, name }. İndirme ve önizleme aynı dosyayı kullanır.
+export async function docBytesV3(doc, girdi) {
+  // Doldurduktan sonra boş kalan bilinen alanlar (ör. Toplantı yeri) varsayılanla dolar (evrak/varsayilan.js).
+  const bytes = varsayilanlariDoldur(doldur(await sablonIndir(doc), evrakVerisi(girdi)), varsayilanlar(doc, girdi));
   // Dosya adında sınıf / düzey: "Gözlem formu — 6-A.docx", "İngilizce 7. sınıf yıllık planı.docx"
   const ad = girdi.duzey
     ? `${girdi.brans} ${girdi.duzey.duzey}. sınıf yıllık planı`
     : girdi.sinif && girdi.sinif.ad
       ? `${doc.ad} — ${girdi.sinif.ad}`
       : doc.ad;
-  return saveBytes(bytes, fileName({ ad }));
+  return { bytes, name: fileName({ ad }) };
+}
+// Doldurulmuş dosyayı kaydet / paylaş (web'de indirir). Web'de { url, name } döner.
+export const saveDocBytes = (bytes, name) => saveBytes(bytes, name);
+
+// Yeni şablon: girdi = evrakGirdisi(...). Web'de { url, name } döner (indirme engellenirse yedek bağlantı).
+export async function downloadDocV3(doc, girdi) {
+  const { bytes, name } = await docBytesV3(doc, girdi);
+  return saveBytes(bytes, name);
 }
 
 // ESKİ şablon (liste.json, {OGRETMEN} biçimi). extra: { sinif, tarih }.
 export async function downloadDoc(doc, info, branchName, extra = {}) {
+  const { bytes, name } = await docBytesOld(doc, info, branchName, extra);
+  return saveBytes(bytes, name);
+}
+export async function docBytesOld(doc, info, branchName, extra = {}) {
   const adlar = String((info && info.ogrenci) || '')
     .split(/[,;\n]+/)
     .map((s) => s.trim())
@@ -294,5 +311,5 @@ export async function downloadDoc(doc, info, branchName, extra = {}) {
   };
   for (let i = 1; i <= OGRENCI_SAYI; i++) degerler[`OGRENCI${i}`] = adlar[i - 1] || '';
   const bytes = await fillDocx(await sablonIndir(doc), degerler);
-  return saveBytes(bytes, fileName(doc));
+  return { bytes, name: fileName(doc) };
 }

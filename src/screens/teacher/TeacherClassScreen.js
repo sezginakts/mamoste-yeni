@@ -7,7 +7,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useTeacher } from '../../teacher/TeacherContext';
 import { PATTERNS, PATTERN_BY_ID } from '../../data/patterns';
 import { studentPatternStats, studentEvaluation, EVAL_LEVELS, weakSuggestion, homeworkStatus, accColor, classPatternStats } from '../../teacher/analytics';
-import { Header, Card, SectionTitle, Field, SmallButton, Chip, Empty, formatDate, formatJoinCode, shareText, confirmAction, HW_DELETE_MSG } from '../../teacher/ui';
+import { Header, Card, SectionTitle, Field, SmallButton, Chip, Empty, formatDate, formatJoinCode, shareText, confirmAction, HW_DELETE_MSG, sinifAdiBicim, SINIF_ALANI } from '../../teacher/ui';
 import { hwSummary } from '../../utils/homework';
 import { dayKey } from '../../utils/helpers';
 import { usePlans } from '../../teacher/PlanContext';
@@ -214,7 +214,7 @@ export default function TeacherClassScreen({ route, navigation }) {
             <SectionTitle>SINIF AYARLARI</SectionTitle>
             {rename != null ? (
               <Card>
-                <Field label="Sınıf adı" value={rename} onChangeText={setRename} />
+                <Field label="Sınıf adı" value={rename} onChangeText={(v) => setRename(sinifAdiBicim(v))} {...SINIF_ALANI} />
                 <SmallButton title="Kaydet" filled onPress={() => { t.renameClass(classId, rename.trim() || cls.name); setRename(null); }} />
               </Card>
             ) : (

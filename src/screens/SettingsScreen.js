@@ -118,7 +118,7 @@ export default function SettingsScreen({ navigation }) {
                       <View style={[styles.orderBadge, { backgroundColor: on ? d.color : colors.border }]}>
                         <Text style={styles.orderText}>{i + 1}</Text>
                       </View>
-                      <Text style={[styles.toggleLabel, { flex: 1 }]} numberOfLines={1}>
+                      <Text style={[styles.toggleLabel, { flex: 1 }]}>
                         {d.short ? `${d.short} · ` : ''}
                         {d.name}
                         {ana ? '  (ana ders)' : ''}

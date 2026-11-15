@@ -6,8 +6,8 @@
 //      Her satır: kural ("b" = cevap o harfle başlar, "i" = içinde o harf geçer), ipucu, doğru, yanlış, seviye (1 kolay · 2 orta · 3 zor).
 //      Harf başına birkaç soru olursa her oyunda farklıları gelir; gösterilenler cihazda hatırlanır.
 //   2. Aşağıda o branşın listesine bir satır ekle: { type: 'pasaparola', grade, unit, unitName, pool: () => require('./…').default }.
-// İngilizce oyunlarda okunan cümleler gömülü doğal sesle çalar: `sesler` → ingilizce/ses/<havuz>.js
-//   (havuz değişince `node tools/etkinlik/sesler.mjs` çalıştır).
+// İngilizce oyunlarda okunan cümleler doğal sesle çalar: `ses: '<havuz>'` → icerik/ses/<havuz>.json (uygulamaya GÖMÜLMEZ,
+//   yayın sitesinden iner — teacher/etkinlikSes.js; havuz değişince `node tools/etkinlik/sesler.mjs` + `node tools/icerik/uret.mjs`).
 // Branş kimlikleri: data/branches.js (ingilizce, teknoloji-tasarim, turkce, matematik, fen, sosyal, inkilap, din, gorsel, muzik, beden, bilisim).
 
 // Etkinlik türleri. Yeni bir oyun türü eklenirse motoru (HTML) buraya bağlanır.
@@ -205,28 +205,25 @@ const zamanHavuzu = (g) => {
   return { sinif: g, seviye: GRADE_LEVELS[g], setler: TIMELINE_SETS };
 };
 
-const DKAB_IMZA = 'Hazırlayan: <b>Ejder AKÇİÇEK</b> · Din Kültürü ve Ahlak Bilgisi Öğretmeni';
-
 const LIST = {
-  din: [
-    { type: 'pasaparola', grade: 9, unit: 1, unitName: 'Allah-İnsan İlişkisi', imza: DKAB_IMZA, pool: () => require('./din/pasaparola9_u1.js').default },
-    { type: 'pasaparola', grade: 10, unit: 1, unitName: "İslam'da Varlık ve Bilgi", imza: DKAB_IMZA, pool: () => require('./din/pasaparola10_u1.js').default },
-  ],
+  // Ortaokul DKAB: eski pasaparola (9–10. sınıf, lise konusu) kaldırıldı (2026-11-14). Havuz dosyaları
+  // din/pasaparola9_u1.js, pasaparola10_u1.js duruyor; lise DKAB testlerinde (quizSources) kullanılıyor.
+  din: [],
   // Diğer branşların içeriği eklenecek (yukarıdaki açıklamaya bak).
   ingilizce: [
     { type: 'paso', grade: 5, unit: null, unitName: 'Okul, şehir, sağlık, hayvanlar · A–Z', pool: () => require('./ingilizce/paso5.js').default },
     { type: 'paso', grade: 6, unit: null, unitName: 'Kahvaltı, hava ve duygular, meslekler · A–Z', pool: () => require('./ingilizce/paso6.js').default },
     { type: 'paso', grade: 7, unit: null, unitName: 'Görünüş ve kişilik, televizyon, gezegenler · A–Z', pool: () => require('./ingilizce/paso7.js').default },
     { type: 'paso', grade: 8, unit: null, unitName: 'Arkadaşlık, mutfak, internet, doğal afetler · A–Z', pool: () => require('./ingilizce/paso8.js').default },
-    { type: 'kalip', grade: null, unit: null, unitName: 'Kalıp cümleleri', pool: () => require('./ingilizce/kalip.js').default, sesler: () => require('./ingilizce/ses/kalip.js').default },
-    { type: 'cumle', grade: 5, unit: 1, unitName: 'School Life', pool: () => require('./ingilizce/cumle5_u1.js').default, sesler: () => require('./ingilizce/ses/cumle5_u1.js').default },
-    { type: 'cumle', grade: 6, unit: 1, unitName: 'School Life', pool: () => require('./ingilizce/cumle6_u1.js').default, sesler: () => require('./ingilizce/ses/cumle6_u1.js').default },
-    { type: 'cumle', grade: 7, unit: 1, unitName: 'Appearance and Personality', pool: () => require('./ingilizce/cumle7_u1.js').default, sesler: () => require('./ingilizce/ses/cumle7_u1.js').default },
-    { type: 'cumle', grade: 8, unit: 1, unitName: 'Friendship', pool: () => require('./ingilizce/cumle8_u1.js').default, sesler: () => require('./ingilizce/ses/cumle8_u1.js').default },
-    { type: 'cark', grade: 5, unit: 1, unitName: 'School Life', pool: () => require('./ingilizce/cark5_u1.js').default, sesler: () => require('./ingilizce/ses/cark5_u1.js').default },
-    { type: 'cark', grade: 6, unit: 1, unitName: 'School Life', pool: () => require('./ingilizce/cark6_u1.js').default, sesler: () => require('./ingilizce/ses/cark6_u1.js').default },
-    { type: 'cark', grade: 7, unit: 1, unitName: 'Appearance and Personality', pool: () => require('./ingilizce/cark7_u1.js').default, sesler: () => require('./ingilizce/ses/cark7_u1.js').default },
-    { type: 'cark', grade: 8, unit: 1, unitName: 'Friendship', pool: () => require('./ingilizce/cark8_u1.js').default, sesler: () => require('./ingilizce/ses/cark8_u1.js').default },
+    { type: 'kalip', grade: null, unit: null, unitName: 'Kalıp cümleleri', pool: () => require('./ingilizce/kalip.js').default, ses: 'kalip' },
+    { type: 'cumle', grade: 5, unit: 1, unitName: 'School Life', pool: () => require('./ingilizce/cumle5_u1.js').default, ses: 'cumle5_u1' },
+    { type: 'cumle', grade: 6, unit: 1, unitName: 'School Life', pool: () => require('./ingilizce/cumle6_u1.js').default, ses: 'cumle6_u1' },
+    { type: 'cumle', grade: 7, unit: 1, unitName: 'Appearance and Personality', pool: () => require('./ingilizce/cumle7_u1.js').default, ses: 'cumle7_u1' },
+    { type: 'cumle', grade: 8, unit: 1, unitName: 'Friendship', pool: () => require('./ingilizce/cumle8_u1.js').default, ses: 'cumle8_u1' },
+    { type: 'cark', grade: 5, unit: 1, unitName: 'School Life', pool: () => require('./ingilizce/cark5_u1.js').default, ses: 'cark5_u1' },
+    { type: 'cark', grade: 6, unit: 1, unitName: 'School Life', pool: () => require('./ingilizce/cark6_u1.js').default, ses: 'cark6_u1' },
+    { type: 'cark', grade: 7, unit: 1, unitName: 'Appearance and Personality', pool: () => require('./ingilizce/cark7_u1.js').default, ses: 'cark7_u1' },
+    { type: 'cark', grade: 8, unit: 1, unitName: 'Friendship', pool: () => require('./ingilizce/cark8_u1.js').default, ses: 'cark8_u1' },
   ],
   // grade: null → sınıf düzeyine bağlı değil (branşın tüm sınıfları).
   'teknoloji-tasarim': [

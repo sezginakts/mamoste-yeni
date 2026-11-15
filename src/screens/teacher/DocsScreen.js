@@ -4,17 +4,24 @@
 //   Kulübüm (kulüp evrakları: üyeler sınıf listelerinden), yıllık plan düzeyi (öğretmenin planı ya da MEB planı).
 // Boş kalacak bilgi varsa indirmeden önce söylenir. Evrak tarihi normalde düzenlendiği gün (evrak/takvim.js); 📅 ile değişir.
 // Kulüp dosyaları: belgeler listesi + aylık raporlar ızgarası (grup 'aylik').
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, ScrollView, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
 import { spacing, font, radius } from '../../theme';
 import { useTheme } from '../../context/ThemeContext';
 import { useRole } from '../../context/RoleContext';
-import { Header, Field, SmallButton, notify, confirmAction } from '../../teacher/ui';
+import { Header, Field, SmallButton, notify, confirmAction, sinifAdiBicim, SINIF_ALANI } from '../../teacher/ui';
 import { useTeacherProfile } from '../../teacher/profile';
 import { useTeacher } from '../../teacher/TeacherContext';
 import { useDesk, gradeOfName } from '../../teacher/DeskContext';
 import { usePlans } from '../../teacher/PlanContext';
-import { CATEGORIES, kategoriOf, useDocList, useDocDates, loadDocInfo, saveDocInfo, downloadDoc, downloadDocV3, evrakGirdisi, evrakEksikleri, EMPTY_INFO } from '../../teacher/docs';
+import { CATEGORIES, kategoriOf, useDocList, useDocDates, loadDocInfo, saveDocInfo, downloadDoc, downloadDocV3, docBytesV3, docBytesOld, saveDocBytes, evrakGirdisi, evrakEksikleri, EMPTY_INFO } from '../../teacher/docs';
+import EvrakOnizleme from '../../teacher/EvrakOnizleme';
+import ListedenSec from '../../teacher/ListedenSec';
+import { PLATE_OF } from '../../data/mapFeatures';
+import { ilceleriOf, okullariYukle } from '../../data/ilceler';
+
+// İl listesi (81 il, plaka sırasıyla değil alfabetik) — Okul bilgileri → İl "Seç".
+const ILLER = Object.keys(PLATE_OF).sort((a, b) => a.localeCompare(b, 'tr'));
 import { trTarih } from '../../teacher/evrak/takvim';
 import { adListesi } from '../../teacher/evrak/baglam';
 import EvrakSecim from '../../teacher/EvrakSecim';
@@ -28,7 +35,7 @@ export default function DocsScreen({ navigation }) {
   const { colors, shadow } = useTheme();
   const { branchId, branch } = useRole();
   const { profile } = useTeacherProfile();
-  const { classes } = useTeacher();
+  const { classes: dersSiniflari, allClasses } = useTeacher();
   const desk = useDesk();
   const { lessons } = desk;
   const { plans, planForGrade } = usePlans();
@@ -36,10 +43,54 @@ export default function DocsScreen({ navigation }) {
   const dates = useDocDates();
   const [tarihDoc, setTarihDoc] = useState(null); // tarihi değiştirilen evrak (DateWheel açık)
   const [secimDoc, setSecimDoc] = useState(null); // sınıf / düzey sorulan evrak
+  const [secimMod, setSecimMod] = useState('indir'); // 'indir' | 'onizle'
   const [kulupAcik, setKulupAcik] = useState(false);
   const [info, setInfo] = useState(null);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(null);
+  const [oniz, setOniz] = useState(null); // { doc, bytes, name } — tam ekran önizleme
+  const [onizBusy, setOnizBusy] = useState(false);
+  const [onizIndiriyor, setOnizIndiriyor] = useState(false);
+  const kaydir = useRef(null);
+  // İl → ilçe → okul seçimi: listeler yalnız form açıkken hesaplanır (okul listesi ilk kullanımda yüklenir).
+  const [acIlce, setAcIlce] = useState(0);
+  const [acOkul, setAcOkul] = useState(0);
+  const ilceSecenek = useMemo(() => (editing && info ? ilceleriOf(info.il) : []), [editing, info && info.il]);
+  // Okul listesi uygulamada değil: seçilen ilin listesi sitesinden iner, telefonda saklanır (data/ilceler.js).
+  const [okulSecenek, setOkulSecenek] = useState([]);
+  const [okulDurum, setOkulDurum] = useState(''); // '' | 'iniyor' | 'yok'
+  useEffect(() => {
+    setOkulSecenek([]);
+    if (!editing || !info || !info.il || !info.ilce) return undefined;
+    let iptal = false;
+    setOkulDurum('iniyor');
+    okullariYukle(info.il, info.ilce).then((l) => {
+      if (iptal) return;
+      setOkulDurum(l ? '' : 'yok');
+      setOkulSecenek((l || []).map((o) => ({ ad: o.ad, alt: `Kurum kodu ${o.kod}`, kod: o.kod })));
+    });
+    return () => {
+      iptal = true;
+    };
+  }, [editing, info && info.il, info && info.ilce]);
+  const bilgileriAc = () => {
+    setEditing(true);
+    if (kaydir.current) kaydir.current.scrollTo({ y: 0, animated: true });
+  };
+
+  // Sınıf rehber öğretmeni olunan şube (Okul bilgileri → rehberSinif) başka dersin sınıfı olabilir: evrakta sınıf
+  // seçerken o da listede olsun (bu dersin sınıfları + rehberlik sınıfı).
+  const rehberSinifAdi = ((info && info.rehberSinif) || '').trim();
+  const classes = useMemo(() => {
+    const list = [...(dersSiniflari || [])];
+    if (rehberSinifAdi && !list.some((c) => c.name.trim() === rehberSinifAdi)) {
+      const adaylar = (allClasses || []).filter((c) => c.name.trim() === rehberSinifAdi);
+      const enCok = adaylar.sort((a, b) => Object.keys(b.students || {}).length - Object.keys(a.students || {}).length)[0];
+      if (enCok) list.push(enCok);
+    }
+    return list;
+  }, [dersSiniflari, allClasses, rehberSinifAdi]);
+  const sinifAdlari = useMemo(() => [...new Set((allClasses || []).map((c) => c.name.trim()))].sort((a, b) => a.localeCompare(b, 'tr', { numeric: true })), [allClasses]);
 
   // Bilgiler: kayıtlıysa o; yoksa öğretmen profilindeki ad ve okul.
   useEffect(() => {
@@ -95,16 +146,55 @@ export default function DocsScreen({ navigation }) {
     }
   };
 
-  // Doldur → boş kalacak bilgi varsa önce söyle (Vazgeç = bilgileri tamamla).
-  const hazirla = (doc, secim = {}) => {
+  // Önizleme: aynı bilgilerle doldurulur, indirilmez; tam ekran gösterilir (üstteki ⬇ İndir aynı dosyayı kaydeder).
+  const onizle = async (doc, girdi) => {
+    setOnizBusy(true);
+    try {
+      const r = doc.surum === 3 ? await docBytesV3(doc, girdi) : await docBytesOld(doc, info || EMPTY_INFO, branch ? branch.name : '', { sinif: (info || EMPTY_INFO).sinif || '', tarih: dates.dateOf(doc) });
+      setOniz({ doc, ...r });
+    } catch (e) {
+      notify('Önizleme açılamadı', `Sebep: ${(e && e.message) || 'bilinmeyen hata'}`);
+    } finally {
+      setOnizBusy(false);
+    }
+  };
+  // bytes: önizlemede elle düzenlenmiş dosya (EvrakOnizleme → docxDuzenle); düzenleme yoksa doldurulmuş hâli.
+  const onizIndir = async (bytes) => {
+    if (!oniz) return;
+    setOnizIndiriyor(true);
+    try {
+      await saveDocBytes(bytes || oniz.bytes, oniz.name);
+      docs.markSeen(oniz.doc);
+    } catch (e) {
+      notify('İndirilemedi', `Evrak indirilemedi. Sebep: ${(e && e.message) || 'bilinmeyen hata'}`);
+    } finally {
+      setOnizIndiriyor(false);
+    }
+  };
+
+  // Doldur → boş kalacak bilgi varsa önce söyle (Vazgeç = bilgileri tamamla). Önizlemede sorulmaz: "……" belgede görünür.
+  const hazirla = (doc, secim = {}, mod = 'indir') => {
+    // Sınıf bilgisi elden geldiğince dolu gelsin (öğretmen az uğraşsın):
+    //  - Sınıf seçilmediyse (uygulamada sınıf yok ya da "Sınıf seçmeden") ama Okul bilgileri'nde rehberlik sınıfı
+    //    yazılıysa: sınıf adı o şube, rehber öğretmen öğretmenin kendisi (öğrenci tablosu boş satırlarla kalır).
+    //  - Sınıf rehber öğretmeni evraklarında (veli toplantısı, sınıf rehberlik…) rehber öğretmen boşsa öğretmenin adı:
+    //    bu evrakları indiren zaten o sınıfın rehber öğretmenidir.
+    const rehberEvraki = kategoriOf(doc) === 'sinif';
+    let sinifV = sinifVerisi(secim.sinif, secim.danisman, secim.ogrenci);
+    const ister = doc.ister || [];
+    if (!sinifV && (ister.includes('sinif') || ister.includes('ogrenci')) && rehberSinifAdi) {
+      sinifV = { ad: rehberSinifAdi, danisman: info.ad || '', ogrenciler: [], haftalikSaat: 0, plan: null, secili: null };
+    }
+    if (sinifV && !String(sinifV.danisman || '').trim() && rehberEvraki) sinifV = { ...sinifV, danisman: info.ad || '' };
     const girdi = evrakGirdisi(doc, info, {
       brans: branch ? branch.name : '',
       branchId,
       tarih: dates.dateOf(doc),
       desk, // toplantı saati: o günün öğle arası (docs.js → toplantiSaati)
-      sinif: sinifVerisi(secim.sinif, secim.danisman, secim.ogrenci),
+      sinif: sinifV,
       duzey: secim.duzey ? { duzey: secim.duzey.grade, weeks: secim.duzey.weeks, kaynak: secim.duzey.builtin ? 'Millî Eğitim Bakanlığının çerçeve yıllık planı' : 'öğretmenin yıllık planı' } : null,
     });
+    if (mod === 'onizle') return onizle(doc, girdi);
     const eksik = evrakEksikleri(doc, girdi);
     if (!eksik.length) return indir(doc, girdi);
     const nereden = [...new Set(eksik.map((e) => ({ profil: 'Okul bilgileri', sinif: 'sınıf listesi', kulup: 'Kulübüm', plan: 'yıllık plan', program: 'ders programı' }[e.yer])).filter(Boolean))];
@@ -116,8 +206,9 @@ export default function DocsScreen({ navigation }) {
     });
   };
 
-  const indirBas = (doc) => {
-    if (doc.surum !== 3) return indir(doc);
+  // mod: 'indir' (doldur ve kaydet) | 'onizle' (doldur ve tam ekran göster).
+  const indirBas = (doc, mod = 'indir') => {
+    if (doc.surum !== 3) return mod === 'onizle' ? onizle(doc, null) : indir(doc);
     const ister = doc.ister || [];
     if (ister.includes('kulup') && !(info.kulup && info.kulup.ad)) {
       notify('Önce kulübünü kaydet', 'Kulüp evraklarına kulüp adı, başkanı ve üyeleri Kulübüm’den yazılır.');
@@ -125,14 +216,16 @@ export default function DocsScreen({ navigation }) {
       return undefined;
     }
     if (ister.includes('sinif') || ister.includes('ogrenci') || ister.includes('duzey')) {
+      setSecimMod(mod);
       setSecimDoc(doc);
       return undefined;
     }
-    return hazirla(doc);
+    return hazirla(doc, {}, mod);
   };
 
   const secimTamam = (secim) => {
     const doc = secimDoc;
+    const mod = secimMod;
     setSecimDoc(null);
     if (secim.sinif) {
       // Sınıf rehber öğretmeni ve son seçilen sınıf hatırlanır.
@@ -140,7 +233,7 @@ export default function DocsScreen({ navigation }) {
       if ((doc.etiketler || []).includes('danisman')) next.danismanlar = { ...(info.danismanlar || {}), [secim.sinif.name]: secim.danisman };
       kaydet(next);
     }
-    hazirla(doc, secim);
+    hazirla(doc, secim, mod);
   };
 
   // Evrak tarihi: dokununca tekerlekli takvim; elle değiştirilmişse ↺ varsayılana döndürür.
@@ -168,14 +261,14 @@ export default function DocsScreen({ navigation }) {
   };
 
   const zumreSayisi = info ? adListesi((info.zumreler || {})[branchId]).length : 0;
-  const summary = info ? [info.ad, info.okul, [info.ilce, info.il].filter(Boolean).join(' / '), info.mudur ? `Müdür: ${info.mudur}` : null].filter(Boolean).join(' · ') : '';
+  const summary = info ? [info.ad, info.okul, [info.ilce, info.il].filter(Boolean).join(' / '), info.mudur ? `Müdür: ${info.mudur}` : null, info.rehberSinif ? `${info.rehberSinif} sınıf rehber öğretmeni` : null].filter(Boolean).join(' · ') : '';
   const kulup = (info && info.kulup) || {};
   const kulupOzet = kulup.ad ? [`${kulup.ad.replace(/\s+kul[uü]b[uü]$/i, '')} Kulübü`, `${(kulup.uyeler || []).length} üye`, kulup.baskan ? `Başkan: ${kulup.baskan}` : 'başkan seçilmedi'].join(' · ') : 'Henüz kaydedilmedi';
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Header title="Evraklar" subtitle={branch ? `${branch.emoji} ${branch.name}` : ''} onBack={() => navigation.goBack()} />
-      <ScrollView contentContainerStyle={{ padding: spacing.md, paddingBottom: spacing.xxl, gap: spacing.md }} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={kaydir} contentContainerStyle={{ padding: spacing.md, paddingBottom: spacing.xxl, gap: spacing.md }} keyboardShouldPersistTaps="handled">
         {/* Okul bilgileri */}
         <View style={[st.card, shadow, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <View style={st.row}>
@@ -197,28 +290,87 @@ export default function DocsScreen({ navigation }) {
           {editing && info ? (
             <View style={{ marginTop: spacing.sm }}>
               <Text style={{ color: colors.textMuted, fontSize: font.small, marginBottom: spacing.sm }}>Bir kez gir, bütün evraklara yazılır. Yalnız bu cihazda saklanır.</Text>
-              <Field label="Adın soyadın" value={info.ad} onChangeText={set('ad')} placeholder="ör. Ayşe Yılmaz" />
-              <Field label="Okul" value={info.okul} onChangeText={set('okul')} placeholder="ör. Atatürk Ortaokulu" />
-              <View style={st.row}>
-                <View style={{ flex: 1 }}>
-                  <Field label="İl" value={info.il} onChangeText={set('il')} placeholder="ör. Ankara" />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Field label="İlçe" value={info.ilce} onChangeText={set('ilce')} placeholder="ör. Çankaya" />
-                </View>
-              </View>
-              <Field label="Okul müdürü" value={info.mudur} onChangeText={set('mudur')} placeholder="Adı soyadı" />
-              <Field label="Müdür yardımcısı" value={info.mudurYrd} onChangeText={set('mudurYrd')} placeholder="Adı soyadı" />
-              <Field label="Okul rehber öğretmeni (PDR)" value={info.rehber} onChangeText={set('rehber')} placeholder="Adı soyadı" />
+              <Field label="Adın soyadın" value={info.ad} onChangeText={set('ad')} />
+              {/* Sıra hiyerarşik: il → ilçe → okul → okul müdürü (data/ilceler.js: MEB okul listesi). Listeden il seçilince
+                  ilçe listesi, ilçe seçilince okul listesi kendiliğinden açılır; başka il/ilçe seçilince alttakiler
+                  boşalır. Her alan elle de yazılabilir (listede olmayan okul için). Okul listeden seçilirse kurum kodu
+                  da saklanır (info.okulKodu). */}
+              <ListedenSec
+                label="İl"
+                value={info.il}
+                onChange={(v) => setInfo((x) => ({ ...x, il: v }))}
+                onSec={(v) => {
+                  setInfo((x) => (v === x.il ? x : { ...x, il: v, ilce: '', okul: '', okulKodu: '' }));
+                  setAcIlce((n) => n + 1);
+                }}
+                secenekler={ILLER}
+                placeholder="ör. Ankara"
+              />
+              <ListedenSec
+                label="İlçe"
+                value={info.ilce}
+                onChange={set('ilce')}
+                onSec={(v) => {
+                  setInfo((x) => (v === x.ilce ? x : { ...x, ilce: v, okul: '', okulKodu: '' }));
+                  setAcOkul((n) => n + 1);
+                }}
+                secenekler={ilceSecenek}
+                acSinyal={acIlce}
+                placeholder="ör. Çankaya"
+                bosNot="Önce ili seç; ilçeler listelenir."
+              />
+              <ListedenSec
+                label="Okul"
+                value={info.okul}
+                onChange={(v) => setInfo((x) => ({ ...x, okul: v, okulKodu: '' }))}
+                onSec={(v, s) => setInfo((x) => ({ ...x, okul: v, okulKodu: (s && s.kod) || '' }))}
+                secenekler={okulSecenek}
+                acSinyal={acOkul}
+                placeholder="ör. Atatürk Ortaokulu"
+                bosNot={okulDurum === 'iniyor' ? 'Okul listesi indiriliyor…' : okulDurum === 'yok' ? 'Okul listesi indirilemedi (internet yok). Okulun adını elle yazabilirsin.' : 'Önce ilçeyi seç; okullar listelenir.'}
+              />
+              <Field label="Okul müdürü" value={info.mudur} onChangeText={set('mudur')} />
+              <Field label="Müdür yardımcısı" value={info.mudurYrd} onChangeText={set('mudurYrd')} />
+              <Field label="Okul rehber öğretmeni (PDR)" value={info.rehber} onChangeText={set('rehber')} />
+              {/* Sınıf rehber öğretmenliği: öğretmenin rehberlik yaptığı şube. Sınıf rehber öğretmeni evraklarında o sınıf
+                  hazır seçili gelir, rehber öğretmen adına öğretmenin adı yazılır. */}
+              {/* Sınıf rehber öğretmenliği: tek yazı alanı (boş = rehberlik sınıfı yok). Uygulamada sınıfları varsa üstte
+                  kısayol olarak çıkar; seçili olana yeniden dokunmak seçimi kaldırır. Eskiden burada "Yok" diye bir
+                  düğme vardı; sınıf yokken tek başına kalıp "sınıf rehber öğretmeni yok" diye okunuyordu. */}
               <Field
-                label={`${branch ? branch.name : 'Branş'} zümre öğretmenleri (sen hariç)`}
+                label="Sınıf rehber öğretmeni olduğun şube"
+                value={info.rehberSinif || ''}
+                onChangeText={(v) => set('rehberSinif')(sinifAdiBicim(v))}
+                {...SINIF_ALANI}
+                placeholder="ör. 7-B · değilsen boş bırak"
+              />
+              {sinifAdlari.length ? (
+                <View style={[st.row, { flexWrap: 'wrap', gap: 6, marginTop: -spacing.sm, marginBottom: spacing.md }]}>
+                  {sinifAdlari.map((ad) => {
+                    const on = (info.rehberSinif || '').trim() === ad;
+                    return (
+                      <Pressable
+                        key={ad}
+                        onPress={() => set('rehberSinif')(on ? '' : ad)}
+                        accessibilityRole="radio"
+                        accessibilityState={{ checked: on }}
+                        accessibilityLabel={`${ad} sınıf rehber öğretmeniyim`}
+                        style={[st.chip, { paddingVertical: 6, borderColor: on ? colors.accent : colors.border, backgroundColor: on ? colors.accent + '18' : colors.card }]}
+                      >
+                        <Text style={{ color: on ? colors.accent : colors.text, fontWeight: '800', fontSize: font.small }}>{on ? `✓ ${ad}` : ad}</Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              ) : null}
+              <Field
+                label={`${branch ? branch.name : 'Branş'} zümre öğretmenleri (sen hariç · virgülle ayır)`}
                 value={(info.zumreler || {})[branchId] || ''}
                 onChangeText={setBrans('zumreler')}
-                placeholder="Virgülle ayır: Ali Veli, Ayşe Kaya"
               />
-              <Field label="Zümre başkanı" value={(info.zumreBaskanlari || {})[branchId] || ''} onChangeText={setBrans('zumreBaskanlari')} placeholder="Adı soyadı" />
+              <Field label="Zümre başkanı" value={(info.zumreBaskanlari || {})[branchId] || ''} onChangeText={setBrans('zumreBaskanlari')} />
               <Text style={{ color: colors.textMuted, fontSize: font.tiny, marginBottom: spacing.sm }}>
-                Öğrenci adları sınıflarından gelir (sınıf ekranında öğrencinin adını yaz); sınıf rehber öğretmeni evrak indirirken sorulur.
+                Öğrenci adları sınıflarından gelir (sınıf ekranında öğrencinin adını yaz). Başka sınıfların rehber öğretmeni evrak indirirken sorulur.
               </Text>
               <SmallButton title="Kaydet" filled onPress={saveInfo} style={{ alignSelf: 'flex-start' }} />
             </View>
@@ -226,20 +378,6 @@ export default function DocsScreen({ navigation }) {
             <Text style={{ color: colors.textMuted, fontSize: font.tiny, marginTop: spacing.sm }}>Zümre öğretmenleri girilmedi — zümre tutanaklarında imza satırları boş kalır.</Text>
           ) : null}
         </View>
-
-        {/* Kulübüm */}
-        <Pressable onPress={() => setKulupAcik(true)} accessibilityRole="button" style={[st.card, shadow, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <View style={st.row}>
-            <Text style={{ fontSize: 22 }}>🎭</Text>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.text, fontWeight: '900', fontSize: font.body }}>Kulübüm</Text>
-              <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 2 }} numberOfLines={2}>
-                {kulupOzet}
-              </Text>
-            </View>
-            <Text style={{ color: colors.accent, fontWeight: '800' }}>Düzenle</Text>
-          </View>
-        </Pressable>
 
         {docs.error && !docs.list ? (
           <View style={[st.card, { backgroundColor: colors.card, borderColor: colors.border, alignItems: 'center' }]}>
@@ -254,10 +392,40 @@ export default function DocsScreen({ navigation }) {
             return (
               <Collapsible key={g.id} title={`${g.icon} ${g.name.toLocaleUpperCase('tr')}`} style={{ marginTop: spacing.sm }}>
                 <View style={{ gap: spacing.sm }}>
+                  {/* Kulüp bilgileri (Kulübüm) kulüp dosyalarının başında: evraklar buradan dolar. */}
+                  {g.id === 'kulup' ? (
+                    <Pressable onPress={() => setKulupAcik(true)} accessibilityRole="button" style={[st.card, { backgroundColor: tint + '10', borderColor: tint + '55' }]}>
+                      <View style={st.row}>
+                        <Text style={{ fontSize: 22 }}>🎭</Text>
+                        <View style={{ flex: 1 }}>
+                          <Text style={{ color: colors.text, fontWeight: '900', fontSize: font.body }}>Kulüp bilgilerim</Text>
+                          <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 2 }} numberOfLines={2}>
+                            {kulupOzet}
+                          </Text>
+                        </View>
+                        <Text style={{ color: colors.accent, fontWeight: '800' }}>Düzenle</Text>
+                      </View>
+                    </Pressable>
+                  ) : null}
+                  {/* Sınıf rehber öğretmeni evrakları: rehberlik sınıfı hazır seçili gelir. */}
+                  {g.id === 'sinif' ? (
+                    <Pressable onPress={bilgileriAc} accessibilityRole="button" style={[st.card, { backgroundColor: tint + '10', borderColor: tint + '55' }]}>
+                      <Text style={{ color: colors.text, fontWeight: '900', fontSize: font.small }}>
+                        {rehberSinifAdi ? `🧑‍🏫 ${rehberSinifAdi} sınıf rehber öğretmenisin` : '🧑‍🏫 Sınıf rehber öğretmenliğin girilmedi'}
+                      </Text>
+                      <Text style={{ color: colors.textMuted, fontSize: font.tiny, marginTop: 2 }}>
+                        {rehberSinifAdi
+                          ? 'Bu evraklarda sınıfın hazır seçili gelir, rehber öğretmen olarak adın yazılır. Değiştirmek için dokun.'
+                          : 'Rehberlik yaptığın şubeyi Okul bilgileri’nde seç: sınıf rehberlik planı, veli toplantısı, öğrenci tanıma… o sınıfla dolar.'}
+                      </Text>
+                    </Pressable>
+                  ) : null}
                   {g.items
                     .filter((d) => d.grup !== 'aylik')
                     .map((d) => {
-                      const isNew = docs.seen[d.id] !== d.tarih;
+                      // "GÜNCELLENDİ": öğretmen bu evrakı daha önce indirdi, şablon o günden sonra değişti. Hiç indirilmemiş
+                      // evrakta etiket YOK (eskiden her evrakta "YENİ" yazıyordu, anlamsızdı).
+                      const isNew = !!docs.seen[d.id] && docs.seen[d.id] !== d.tarih;
                       return (
                         <View key={d.id} style={[st.doc, shadow, { backgroundColor: colors.card, borderColor: colors.border, borderLeftColor: tint }]}>
                           <View style={{ flex: 1 }}>
@@ -265,7 +433,7 @@ export default function DocsScreen({ navigation }) {
                               <Text style={{ color: colors.text, fontWeight: '800', fontSize: font.body, flexShrink: 1 }}>{d.kisa || d.ad}</Text>
                               {isNew ? (
                                 <View style={[st.badge, { backgroundColor: tint }]}>
-                                  <Text style={st.badgeT}>YENİ</Text>
+                                  <Text style={st.badgeT}>GÜNCELLENDİ</Text>
                                 </View>
                               ) : null}
                             </View>
@@ -274,15 +442,26 @@ export default function DocsScreen({ navigation }) {
                             </Text>
                             <DateChip doc={d} tint={tint} />
                           </View>
-                          <Pressable
-                            onPress={() => indirBas(d)}
-                            disabled={!!busy}
-                            accessibilityRole="button"
-                            accessibilityLabel={`${d.ad} indir`}
-                            style={({ pressed }) => [st.dl, { backgroundColor: tint }, (pressed || (busy && busy !== d.id)) && { opacity: 0.6 }]}
-                          >
-                            {busy === d.id ? <ActivityIndicator color="#fff" size="small" /> : <Text style={{ color: '#fff', fontWeight: '900' }}>⬇ İndir</Text>}
-                          </Pressable>
+                          <View style={{ gap: 6 }}>
+                            <Pressable
+                              onPress={() => indirBas(d)}
+                              disabled={!!busy}
+                              accessibilityRole="button"
+                              accessibilityLabel={`${d.ad} indir`}
+                              style={({ pressed }) => [st.dl, { backgroundColor: tint }, (pressed || (busy && busy !== d.id)) && { opacity: 0.6 }]}
+                            >
+                              {busy === d.id ? <ActivityIndicator color="#fff" size="small" /> : <Text style={{ color: '#fff', fontWeight: '900' }}>⬇ İndir</Text>}
+                            </Pressable>
+                            <Pressable
+                              onPress={() => indirBas(d, 'onizle')}
+                              disabled={!!busy || onizBusy}
+                              accessibilityRole="button"
+                              accessibilityLabel={`${d.ad} önizle`}
+                              style={({ pressed }) => [st.dl, st.oniz, { borderColor: tint }, pressed && { opacity: 0.6 }]}
+                            >
+                              <Text style={{ color: tint, fontWeight: '900' }}>👁 Önizle</Text>
+                            </Pressable>
+                          </View>
                         </View>
                       );
                     })}
@@ -307,6 +486,9 @@ export default function DocsScreen({ navigation }) {
                               >
                                 {busy === d.id ? <ActivityIndicator color="#fff" size="small" /> : <Text style={{ color: '#fff', fontWeight: '900', fontSize: font.small }}>⬇ İndir</Text>}
                               </Pressable>
+                              <Pressable onPress={() => indirBas(d, 'onizle')} disabled={!!busy || onizBusy} accessibilityRole="button" accessibilityLabel={`${d.ad} önizle`} style={({ pressed }) => [st.dlSmall, st.oniz, { marginTop: 6, borderColor: tint }, pressed && { opacity: 0.6 }]}>
+                                <Text style={{ color: tint, fontWeight: '900', fontSize: font.small }}>👁 Önizle</Text>
+                              </Pressable>
                             </View>
                           ))}
                       </View>
@@ -329,7 +511,8 @@ export default function DocsScreen({ navigation }) {
         onClose={() => setTarihDoc(null)}
         onPick={(ms) => tarihDoc && dates.setDate(tarihDoc, ms)}
       />
-      {info ? <EvrakSecim doc={secimDoc} classes={classes} plans={plans} info={info} onClose={() => setSecimDoc(null)} onOk={secimTamam} /> : null}
+      {info ? <EvrakSecim doc={secimDoc} mod={secimMod} classes={classes} plans={plans} info={info} onClose={() => setSecimDoc(null)} onOk={secimTamam} /> : null}
+      <EvrakOnizleme onizleme={oniz} busy={onizBusy} indiriliyor={onizIndiriyor} onClose={() => { setOniz(null); setOnizBusy(false); }} onDownload={onizIndir} />
       {info ? (
         <EvrakKulup
           visible={kulupAcik}
@@ -355,6 +538,7 @@ const st = StyleSheet.create({
   badge: { borderRadius: radius.pill, paddingHorizontal: 7, paddingVertical: 2 },
   badgeT: { color: '#fff', fontWeight: '900', fontSize: 10, letterSpacing: 0.5 },
   dl: { borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 10, minWidth: 92, alignItems: 'center' },
+  oniz: { borderWidth: 1.5, backgroundColor: 'transparent' },
   chip: { borderRadius: radius.pill, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 4 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   month: { flexGrow: 1, flexBasis: '30%', maxWidth: '33%', minWidth: 96, borderRadius: radius.lg, borderWidth: 1, padding: spacing.sm, alignItems: 'center' },

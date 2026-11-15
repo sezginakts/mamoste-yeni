@@ -436,8 +436,12 @@ export function parseYearPlan(rawRows, today = new Date(), forceYear = null) {
 
 // Bugün hangi haftada? Hafta sonu da o haftaya sayılır. Yoksa sıradaki hafta.
 // Döner { week, status: 'now' | 'weekend' | 'next' | 'ended' }
-export function weekForDay(weeks, day = dayKey()) {
-  if (!weeks || !weeks.length) return null;
+// Planın TATİL satırları (holiday: "DÖNEM ARA TATİLİ" vb.) hafta sayılmaz: bazı MEB planlarında tatil satırı var,
+// bazılarında (Teknoloji Tasarım, Matematik…) yok. Hepsi aynı davransın diye tatil haftasında sıradaki ders haftası
+// (öğrenme çıktısıyla) döner; tatilin kendisi takvimden (takvim.tatilBilgisi) şeritle belirtilir.
+export function weekForDay(tumHaftalar, day = dayKey()) {
+  const weeks = (tumHaftalar || []).filter((w) => !w.holiday);
+  if (!weeks.length) return null;
   const plus2 = (k) => {
     const d = new Date(k + 'T00:00:00');
     d.setDate(d.getDate() + 2);

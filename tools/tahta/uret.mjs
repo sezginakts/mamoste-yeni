@@ -16,6 +16,8 @@ const OUT = path.join(ROOT, 'tahta-site');
 register(pathToFileURL(path.join(ROOT, 'tools/tahta/uzanti.mjs')).href);
 const base = createRequire(pathToFileURL(path.join(ROOT, 'src/data/activities/index.js')).href);
 globalThis.require = (p) => {
+  // Resimler (branş simgeleri vb.) Metro'da modül; tahta sayfası onları kullanmaz.
+  if (/\.(png|jpe?g|gif|webp|ttf|wav|mp3)$/i.test(p)) return {};
   try {
     return base(p);
   } catch (e) {
@@ -47,7 +49,10 @@ for (const b of BRANCHES) {
   for (const a of activitiesFor(b.id)) {
     let html;
     try {
-      html = buildHtml(a);
+      // İngilizce oyunların sesleri uygulamada gömülü değil (icerik/ses/); tahta sayfasına gömülür (internetsiz çalsın).
+      const sesDosya = a.ses ? path.join(ROOT, 'icerik/ses', `${a.ses}.json`) : null;
+      const sesler = sesDosya && fs.existsSync(sesDosya) ? JSON.parse(fs.readFileSync(sesDosya, 'utf8')) : {};
+      html = buildHtml(a, { sesler });
     } catch (e) {
       console.warn(`! ${a.id} üretilemedi, önceki sürüm kalıyor: ${String(e.message).split(/\n/)[0]}`);
       continue;

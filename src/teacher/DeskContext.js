@@ -388,6 +388,8 @@ export function DeskProvider({ children }) {
   const lessonsOf = (lesson) => {
     const same = (l) => {
       if (lesson.ders && l.ders && lesson.ders !== l.ders) return false;
+      // Sınıf öğretmeni: aynı sınıfın Türkçe ve Matematik saatleri ayrı sayılır (her alt dersin kendi planı var).
+      if ((lesson.alt || l.alt) && lesson.alt !== l.alt) return false;
       if (lesson.label && l.label) return String(lesson.label).trim() === String(l.label).trim();
       if (lesson.classId || l.classId) return lesson.classId === l.classId;
       return l.grade === lesson.grade;

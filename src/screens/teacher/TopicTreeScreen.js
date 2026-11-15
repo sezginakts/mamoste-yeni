@@ -9,7 +9,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useRole } from '../../context/RoleContext';
 import { useTeacher } from '../../teacher/TeacherContext';
 import { usePlans } from '../../teacher/PlanContext';
-import { mebPlans } from '../../data/yearPlans';
+import { mebPlans, usePlanSurumu } from '../../data/yearPlans';
 import { BRANCH_BY_ID } from '../../data/branches';
 import DuePicker, { nextWeekDue } from '../../teacher/DuePicker';
 import { Header, Card, SectionTitle, Field, SmallButton, Chip, Empty } from '../../teacher/ui';
@@ -63,11 +63,12 @@ export default function TopicTreeScreen({ route, navigation }) {
   );
 
   // Plan: aktif dersse öğretmenin planı (yoksa MEB), değilse MEB çerçeve planı.
+  const planSurumu = usePlanSurumu(); // MEB planı sitesinden inince yeniden
   const weeks = useMemo(() => {
     const p = ders === branchId ? plans.planForGrade(sinif) : null;
     if (p && p.weeks) return p.weeks;
     return (mebPlans(ders) || {})[sinif] || [];
-  }, [ders, sinif, branchId, plans]);
+  }, [ders, sinif, branchId, plans, planSurumu]);
   const agac = useMemo(() => konuAgaci(weeks), [weeks]);
   const say = useMemo(() => sayilar(havuz), [havuz]);
   const kendiBurada = useMemo(() => kendi.filter((q) => q.ders === ders && q.sinif === sinif), [kendi, ders, sinif]);

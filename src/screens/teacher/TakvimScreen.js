@@ -48,12 +48,22 @@ export default function TakvimScreen({ navigation }) {
   const siradaki = olaylar.filter((o) => o.b >= bugunIso && ['resmi', 'ders', 'donem'].includes(o.tur)).slice(0, 3);
   const bugunDurum = gunDurumu(bugun);
 
+  // Açılışta bulunduğumuz ay ekranın başında görünür (yukarı/aşağı kaydırınca diğer aylar). Eskiden 250 ms'lik bir
+  // zamanlayıcı vardı; ay kartları o sürede yerleşmemişse kaydırma olmuyor, takvim Eylül'den açılıyordu. Artık o ayın
+  // kartı yerleşince (onLayout) bir kez kaydırılır. Başka yıl seçilince o yılın ilk ayı (Eylül) üstte kalır.
+  const buAyKey = `${bugun.getFullYear()}-${bugun.getMonth()}`;
+  const kaydirildi = useRef(false);
+  const buAyaKay = () => {
+    const y = ayY.current[buAyKey];
+    if (kaydirildi.current || y == null || !scroll.current) return;
+    kaydirildi.current = true;
+    scroll.current.scrollTo({ y: Math.max(0, y - 8), animated: false });
+  };
   useEffect(() => {
-    // Açılışta bulunulan aya kay
-    const t = setTimeout(() => {
-      const k = `${bugun.getFullYear()}-${bugun.getMonth()}`;
-      if (ayY.current[k] != null && scroll.current) scroll.current.scrollTo({ y: Math.max(0, ayY.current[k] - 8), animated: false });
-    }, 250);
+    if (yil !== ilkYil(bugun)) return undefined;
+    // Kart zaten yerleşmişse (yıl değiştirip geri dönülünce) hemen kay; yerleşmemişse onLayout kaydırır.
+    kaydirildi.current = false;
+    const t = setTimeout(buAyaKay, 0);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [yil]);
@@ -150,7 +160,10 @@ export default function TakvimScreen({ navigation }) {
           return (
             <View
               key={`${y}-${m}`}
-              onLayout={(e) => (ayY.current[`${y}-${m}`] = e.nativeEvent.layout.y)}
+              onLayout={(e) => {
+                ayY.current[`${y}-${m}`] = e.nativeEvent.layout.y;
+                if (`${y}-${m}` === buAyKey) buAyaKay();
+              }}
               style={[st.kart, shadow, { backgroundColor: colors.card, borderColor: colors.border }]}
             >
               <Text style={{ color: colors.text, fontWeight: '900', fontSize: font.h3, marginBottom: spacing.sm }}>

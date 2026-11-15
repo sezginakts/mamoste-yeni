@@ -53,18 +53,24 @@ export const PALETTES = { light: LIGHT, dark: DARK };
 // Uygulamada dört renk var: mercan, turkuaz, gök mavisi, fuşya (griler ve beyaz dışında).
 export const BRAND = { coral: '#E2574C', ocean: '#0D9488', sky: '#0284C7', fuchsia: '#DB2777' };
 export const BRAND_CYCLE = [BRAND.ocean, BRAND.sky, BRAND.coral];
-// Sınıf düzeyi rengi SABİT — tema değişse de aynı kalır.
-// 8 turkuaz · 7 mercan · 6 mavi · 5 turkuaz · 4 mercan · 3 mavi · 2 turkuaz · 1 mercan
-// (kural: 3'e bölümünde kalan 2 → turkuaz, 1 → mercan, 0 → mavi)
+// Sınıf düzeyi rengi SABİT — tema değişse de aynı kalır. Kural (2026-11-14): her KADEMENİN İÇİNDE dört düzey dört ayrı
+// renk (ilkokul 1–4, ortaokul 5–8, lise 9–12); kademeler arasında aynı renk olabilir (9. sınıf da 8. sınıf da turkuaz).
+// Renkler uygulamanın renkleri: turkuaz, gök mavisi, mercan + ders programındaki sarı. Ana sayfa sınıf kutusu ve ders
+// programı AYNI rengi kullanır (eskiden 5 ile 8, 1 ile 4 aynı renkti; programda 2. sınıf fuşyaydı).
+export const SINIF_SARI = '#F5B301';
 export const GRADE_COLORS = {
   1: BRAND.coral,
   2: BRAND.ocean,
   3: BRAND.sky,
-  4: BRAND.coral,
-  5: BRAND.ocean,
+  4: SINIF_SARI,
+  5: SINIF_SARI,
   6: BRAND.sky,
   7: BRAND.coral,
   8: BRAND.ocean,
+  9: BRAND.ocean,
+  10: BRAND.sky,
+  11: BRAND.coral,
+  12: SINIF_SARI,
 };
 export const gradeColor = (grade) => GRADE_COLORS[+grade] || BRAND_CYCLE[(+grade || 0) % BRAND_CYCLE.length];
 
@@ -77,7 +83,7 @@ export const classColorFor = (label) => CLASS_COLORS[classKey(label)] || gradeCo
 // Yalnız DERS PROGRAMI zemininde kullanılan renkler (ana sayfa sınıf kutusunu etkilemez):
 // şube bazlı (5C) ve düzey bazlı (2. sınıf) istisnalar.
 export const TIMETABLE_COLORS = {}; // 5-C de 5. sınıflar gibi sarı (eskiden fuşyaydı)
-export const TIMETABLE_GRADE_COLORS = { 2: BRAND.fuchsia, 5: '#F5B301' };
+export const TIMETABLE_GRADE_COLORS = {}; // düzey renkleri artık GRADE_COLORS'ta tek (kademe içinde hepsi farklı)
 export const timetableColorFor = (label) => {
   const key = classKey(label);
   if (TIMETABLE_COLORS[key]) return TIMETABLE_COLORS[key];

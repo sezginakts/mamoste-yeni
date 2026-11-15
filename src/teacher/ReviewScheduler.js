@@ -11,7 +11,7 @@ import { useRole } from '../context/RoleContext';
 import { useTeacher } from './TeacherContext';
 import { useDesk } from './DeskContext';
 import { usePlans } from './PlanContext';
-import { mebPlans } from '../data/yearPlans';
+import { mebPlans, planYukle } from '../data/yearPlans';
 import { weekForDay } from './yearPlan';
 import { ciktilarOf, uniteNo } from './konuAgaci';
 import { BANK_DERSLER } from './bank';
@@ -91,6 +91,7 @@ export default function ReviewScheduler() {
         if (!cls.rid || !cls.review || !cls.review.on || !BANK_DERSLER.includes(cls.branch)) continue;
         const grade = sinifNo(cls);
         const p = cls.branch === branchId ? plans.planForGrade(grade) : null;
+        if (!(p && p.weeks)) await planYukle(cls.branch); // MEB planı sitesinden iner (telefonda saklanır)
         const weeks = (p && p.weeks) || (mebPlans(cls.branch) || {})[grade] || [];
         const rows = reviewRows(cls, desk, weeks);
         const imza = JSON.stringify(rows);

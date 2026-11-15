@@ -88,7 +88,18 @@ export function SmallButton({ title, onPress, color, filled, style, disabled }) 
 }
 
 // Davet kodu tahtada okunaklı olsun: K7MQ4XPA → K7MQ-4XPA
-export const formatJoinCode = (c) => (c && c.length === 8 ? `${c.slice(0, 4)}-${c.slice(4)}` : c || '');
+// Sınıf adı yazarken biçim kendiliğinden: "7b", "7 b", "7/b", "7.b" → "7-B"; "12a" → "12-A". Şube harfi Türkçe
+// kuralla büyür (i → İ). Rakamla başlamayan ad (ör. "Anasınıfı") olduğu gibi kalır; "7-" (silerken) bozulmaz.
+export function sinifAdiBicim(metin) {
+  const s = String(metin || '');
+  const m = /^\s*(\d{1,2})\s*[-/.\s]?\s*([A-Za-zÇĞİÖŞÜçğıöşü])(.*)$/.exec(s);
+  if (!m) return s.replace(/^\s+/, '');
+  return `${m[1]}-${m[2].toLocaleUpperCase('tr')}${m[3]}`;
+}
+// Sınıf adı kutusu için ortak ayarlar: büyük harf klavye, otomatik düzeltme kapalı.
+export const SINIF_ALANI = { autoCapitalize: 'characters', autoCorrect: false };
+
+export const formatJoinCode =(c) => (c && c.length === 8 ? `${c.slice(0, 4)}-${c.slice(4)}` : c || '');
 
 // Metni panoya kopyala / paylaş (WhatsApp vb.). Web'de panoya kopyalar.
 export async function shareText(message) {
@@ -172,9 +183,10 @@ const s = StyleSheet.create({
   card: { borderRadius: radius.md, borderWidth: 1, padding: spacing.md, marginBottom: spacing.sm },
   secRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.lg, marginBottom: spacing.sm },
   sec: { fontSize: font.tiny, fontWeight: '800', letterSpacing: 1 },
-  chip: { borderWidth: 1.5, borderRadius: radius.pill, paddingVertical: 8, paddingHorizontal: 14, marginRight: 6, marginBottom: 6 },
+  // maxWidth + flexShrink: uzun ders adı (ör. DKAB · Din Kültürü ve Ahlak Bilgisi) kesilmez, alt satıra geçer.
+  chip: { borderWidth: 1.5, borderRadius: 18, paddingVertical: 8, paddingHorizontal: 14, marginRight: 6, marginBottom: 6, maxWidth: '100%' },
   chipSmall: { paddingVertical: 4, paddingHorizontal: 10 },
-  chipText: { fontSize: font.small, fontWeight: '700' },
+  chipText: { fontSize: font.small, fontWeight: '700', flexShrink: 1 },
   label: { fontSize: font.tiny, fontWeight: '700', marginBottom: 4 },
   input: { borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10, fontSize: font.body },
   sb: { borderWidth: 1.5, borderRadius: radius.sm, paddingVertical: 8, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },

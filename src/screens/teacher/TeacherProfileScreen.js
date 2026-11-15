@@ -114,7 +114,7 @@ export default function TeacherProfileScreen({ navigation }) {
 
         <SectionTitle>ÖĞRENCİLERİN GÖRDÜĞÜ BİLGİLER</SectionTitle>
         <Card>
-          <Field label="Görünen ad" value={form.display_name} onChangeText={set('display_name')} placeholder="ör. Sezgin Öğretmen" />
+          <Field label="Görünen ad" value={form.display_name} onChangeText={set('display_name')} placeholder="ör. Deniz Öğretmen" />
           <Field label="Okul" value={form.school} onChangeText={set('school')} placeholder="ör. Atatürk Ortaokulu" />
           <Field label="İletişim saatleri" value={form.contact_hours} onChangeText={set('contact_hours')} placeholder="ör. Hafta içi 16.00–18.00" />
           <Field label={`Tanıtım notu (${form.bio.length}/${PROFILE_LIMITS.bio})`} value={form.bio} onChangeText={set('bio')} placeholder="ör. Ödevler pazar akşamına kadar. Sorularını derste sor." multiline />

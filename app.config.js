@@ -13,7 +13,8 @@ module.exports = ({ config }) => {
     ...config,
     name: 'Okul Öğrenci',
     scheme: 'okulogrenci',
-    ios: { ...config.ios, bundleIdentifier: 'com.ingapp.ogrenci' },
+    // Apple ile giriş yalnız öğretmen uygulamasında (öğrenci hesapsız): öğrenci paketinde yetki istenmez.
+    ios: { ...config.ios, bundleIdentifier: 'com.ingapp.ogrenci', usesAppleSignIn: false },
     android: { ...config.android, package: 'com.ingapp.ogrenci' },
     extra,
   };

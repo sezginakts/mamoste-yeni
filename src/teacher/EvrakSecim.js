@@ -10,7 +10,9 @@ import { Field } from './ui';
 
 const BOS_SINIF = '__bos';
 
-export default function EvrakSecim({ doc, classes, plans, info, onClose, onOk }) {
+// mod: 'indir' | 'onizle' (yalnız düğmenin yazısı değişir). Sınıf rehber öğretmeni evraklarında (kategori 'sinif')
+// öğretmenin rehberlik sınıfı (info.rehberSinif) hazır seçili gelir; o sınıfın rehber öğretmeni = öğretmenin kendisi.
+export default function EvrakSecim({ doc, mod = 'indir', classes, plans, info, onClose, onOk }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const ister = (doc && doc.ister) || [];
@@ -27,14 +29,17 @@ export default function EvrakSecim({ doc, classes, plans, info, onClose, onOk })
 
   useEffect(() => {
     if (!doc) return;
-    const son = classes.find((c) => c.name === info.sonSinif) || classes[0];
+    const rehber = (info.rehberSinif || '').trim();
+    const rehberlik = doc.kategori === 'sinif' || doc.kategori === 'veli' || doc.kategori === 'rehberlik';
+    const son = (rehberlik && rehber && classes.find((c) => c.name.trim() === rehber)) || classes.find((c) => c.name === info.sonSinif) || classes[0];
     setSinifId(son ? son.id : BOS_SINIF);
     setDuzey(duzeyler.length ? duzeyler[0].grade : null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doc]);
   const sinif = classes.find((c) => c.id === sinifId) || null;
   useEffect(() => {
-    setDanisman(sinif ? (info.danismanlar || {})[sinif.name] || '' : '');
+    const kendi = sinif && (info.rehberSinif || '').trim() === sinif.name.trim() ? info.ad || '' : '';
+    setDanisman(sinif ? (info.danismanlar || {})[sinif.name] || kendi : '');
     setOgrenciId(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sinifId]);
@@ -74,10 +79,15 @@ export default function EvrakSecim({ doc, classes, plans, info, onClose, onOk })
             {sinifIster ? (
               <>
                 <Text style={[st.baslik, { color: colors.textMuted }]}>HANGİ SINIF İÇİN?</Text>
-                {classes.map((c) => secenek(sinifId === c.id, () => setSinifId(c.id), c.name, ogrenciOzeti(c), c.id))}
-                {ogrenciIster ? null : secenek(sinifId === BOS_SINIF, () => setSinifId(BOS_SINIF), 'Sınıf seçmeden', 'Öğrenci tablosu boş satırlarla gelir', BOS_SINIF)}
+                {classes.map((c) => secenek(sinifId === c.id, () => setSinifId(c.id), (info.rehberSinif || '').trim() === c.name.trim() ? `${c.name} · rehberlik sınıfım` : c.name, ogrenciOzeti(c), c.id))}
+                {/* Seçilen sınıf yoksa evraka Okul bilgileri'ndeki rehberlik sınıfı yazılır (DocsScreen → hazirla). */}
+                {ogrenciIster
+                  ? null
+                  : (info.rehberSinif || '').trim() && !classes.some((c) => c.name.trim() === info.rehberSinif.trim())
+                    ? secenek(sinifId === BOS_SINIF, () => setSinifId(BOS_SINIF), `${info.rehberSinif.trim()} · rehberlik sınıfın`, 'Öğrenci listesi uygulamada yok: öğrenci tablosu boş satırlarla gelir', BOS_SINIF)
+                    : secenek(sinifId === BOS_SINIF, () => setSinifId(BOS_SINIF), 'Sınıf seçmeden', 'Öğrenci tablosu boş satırlarla gelir', BOS_SINIF)}
                 {danismanIster && sinif ? (
-                  <Field label={`${sinif.name} sınıf rehber öğretmeni`} value={danisman} onChangeText={setDanisman} placeholder={info.ad ? `ör. ${info.ad}` : 'Adı soyadı'} />
+                  <Field label={`${sinif.name} sınıf rehber öğretmeni`} value={danisman} onChangeText={setDanisman} />
                 ) : null}
                 {ogrenciIster && sinif ? (
                   <>
@@ -127,7 +137,7 @@ export default function EvrakSecim({ doc, classes, plans, info, onClose, onOk })
             accessibilityRole="button"
             style={({ pressed }) => [st.tamam, { backgroundColor: colors.accent }, (pressed || (duzeyIster && !duzeyler.length) || eksikOgrenci) && { opacity: 0.5 }]}
           >
-            <Text style={{ color: colors.onAccent, fontWeight: '900', fontSize: font.body }}>{eksikOgrenci ? 'Önce öğrenciyi seç' : '⬇ Doldur ve indir'}</Text>
+            <Text style={{ color: colors.onAccent, fontWeight: '900', fontSize: font.body }}>{eksikOgrenci ? 'Önce öğrenciyi seç' : mod === 'onizle' ? '👁 Doldur ve önizle' : '⬇ Doldur ve indir'}</Text>
           </Pressable>
         </Pressable>
       </Pressable>

@@ -12,9 +12,31 @@ import { useDesk, weekdayOf, periodAt } from '../../teacher/DeskContext';
 import { Header, Card, SectionTitle, Field, SmallButton, Chip, formatDate, formatDateLong, confirmAction } from '../../teacher/ui';
 import { dayKey } from '../../utils/helpers';
 import { useRole } from '../../context/RoleContext';
-import { mebPlans, MEB_PLAN_YEAR } from '../../data/yearPlans';
+import { mebPlans, mebPlanlariAlt, MEB_PLAN_YEAR } from '../../data/yearPlans';
+import { altDersOf, altDerslerFor, altDersli, rehberlikSecilir, REHBERLIK } from '../../data/sinifDersleri';
+import { branchOf } from '../../data/branches';
 
-const GRADES = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const GRADES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+// Dosya adından / başlığından sınıf öğretmeninin dersi: "3. Sınıf Matematik Yıllık Planı.docx" → matematik.
+const ALT_IPUCU = [
+  ['ihvd', /insan\s*haklar|vatanda[şs]l[ıi]k/i],
+  ['trafik', /trafik/i],
+  ['rehberlik', /rehberlik/i],
+  ['ingilizce', /ingilizce|english/i],
+  ['hayat', /hayat\s*bilgisi/i],
+  ['turkce', /t[üu]rk[çc]e/i],
+  ['matematik', /matemat/i],
+  ['fen', /fen\s*bil/i],
+  ['sosyal', /sosyal/i],
+  ['din', /din\s*k[üu]lt|dkab/i],
+  ['gorsel', /g[öo]rsel/i],
+  ['muzik', /m[üu]zik/i],
+  ['beden', /beden|oyun\s*ve\s*fiz/i],
+  ['serbest', /serbest/i],
+];
+const altTahmin = (metin) => (ALT_IPUCU.find(([, re]) => re.test(metin || '')) || [])[0];
+// Plan bu derse mi ait? Sınıf öğretmeninde düzey + alt ders (Türkçe planı Matematik saatinde açılmaz).
+const planinDersi = (plan, l) => !!plan && l.grade === plan.grade && (plan.alt ? l.alt === plan.alt : l.alt !== REHBERLIK); // dersin planı Rehberlik saatinde açılmaz
 const DAY_NAMES = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
 const DAY_SHORT = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum'];
 const STATUS_LABEL ={ now: 'BU HAFTA', weekend: 'BU HAFTA (hafta sonu)', next: 'SIRADAKİ HAFTA', ended: 'PLANIN SON HAFTASI' };
@@ -28,7 +50,8 @@ export default function YearPlanScreen({ route, navigation }) {
   // Haftanın dersleri (ders programından). Plan her zaman TEK bir dersi gösterir:
   // bugünkü / şimdiki ders, bugün yoksa o sınıfla bir sonraki ders.
   const todayDay = weekdayOf();
-  const allWeek = desk.weekLessons(branchId).filter((l) => planForGrade(l.grade));
+  const altGerek = altDersli(branchId);
+  const allWeek = desk.weekLessons(branchId).filter((l) => planForGrade(l.grade, l.alt));
   const at = periodAt(desk.todayPeriods);
   const hasTimes = desk.todayPeriods.some((p) => p.start);
   const isUpcoming = (l) => l.day > todayDay || (l.day === todayDay && (!hasTimes || (at && l.period >= at.period)));
@@ -38,19 +61,20 @@ export default function YearPlanScreen({ route, navigation }) {
   const initialPlan =
     (params.planId && plans.find((p) => p.id === params.planId)) ||
     (params.grade && planForGrade(params.grade)) ||
-    (firstLesson && planForGrade(firstLesson.grade)) ||
+    (firstLesson && planForGrade(firstLesson.grade, firstLesson.alt)) ||
     plans[0];
   // Bu düzeyin bu haftaki dersleri bittiyse (ör. pazartesi dersi, bugün çarşamba) gelecek haftanın dersine geç.
-  const rollsOver = (grade) => {
-    const gl = allWeek.filter((l) => l.grade === grade);
+  const rollsOver = (p) => {
+    const gl = allWeek.filter((l) => planinDersi(p, l));
     return gl.length > 0 && !gl.some(isUpcoming);
   };
   const [planId, setPlanId] = useState(initialPlan && initialPlan.id);
-  const [lessonKey, setLessonKey] = useState(firstLesson && !params.lessonKey && initialPlan && firstLesson.grade !== initialPlan.grade ? null : firstLesson ? keyOf(firstLesson) : null);
+  const [lessonKey, setLessonKey] = useState(firstLesson && !params.lessonKey && initialPlan && !planinDersi(initialPlan, firstLesson) ? null : firstLesson ? keyOf(firstLesson) : null);
   const [full, setFull] = useState(false); // haftanın tamamı açık mı
-  const [rolled, setRolled] = useState(!params.lessonKey && !!initialPlan && rollsOver(initialPlan.grade));
+  const [rolled, setRolled] = useState(!params.lessonKey && !!initialPlan && rollsOver(initialPlan));
   const [offset, setOffset] = useState(rolled ? 1 : 0); // bugünün haftasına göre kaç hafta ileri/geri
   const [showAll, setShowAll] = useState(false);
+  const [acikHafta, setAcikHafta] = useState(null); // TÜM HAFTALAR'da açılan haftanın sırası
   const [draft, setDraft] = useState(null); // yükleme önizlemesi
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -66,7 +90,7 @@ export default function YearPlanScreen({ route, navigation }) {
   const [slotIdx, setSlotIdx] = useState(null);
   useEffect(() => setSlotIdx(null), [offset, planId, lessonKey]);
   // Bu düzeyin haftadaki dersleri (7-A, 7-B… farklı günler). Seçili ders yoksa bugünkü/sıradaki.
-  const gradeLessons = plan ? allWeek.filter((l) => l.grade === plan.grade) : [];
+  const gradeLessons = plan ? allWeek.filter((l) => planinDersi(plan, l)) : [];
   const picked = gradeLessons.find((l) => keyOf(l) === lessonKey) || (offset === 0 ? pickDefault(gradeLessons) : gradeLessons[0]) || null;
   const nextWeekLesson = rolled && offset === 1;
   const lesson = picked
@@ -108,6 +132,7 @@ export default function YearPlanScreen({ route, navigation }) {
       setDraft({
         file: f.name,
         grade: guessGrade(f.name) || res.grade,
+        alt: altGerek ? altTahmin(`${f.name} ${f.title || ''}`) : altTahmin(`${f.name} ${f.title || ''}`) === REHBERLIK ? REHBERLIK : undefined,
         weeks: res.weeks,
         undated: res.undated,
         needsStart: !!res.needsStart,
@@ -127,7 +152,7 @@ export default function YearPlanScreen({ route, navigation }) {
   const draftWeeks = draft ? (draft.needsStart ? (firstMonday ? assignDates(draft.entries, firstMonday) : []) : draft.weeks) : [];
 
   const saveDraft = () => {
-    const id = addPlan({ grade: draft.grade, name: draft.file.replace(/\.[^.]+$/, ''), file: draft.file, weeks: draftWeeks });
+    const id = addPlan({ grade: draft.grade, alt: altGerek ? draft.alt : rehberlikSecilir(branchId, draft.grade) && draft.alt === REHBERLIK ? REHBERLIK : undefined, name: draft.file.replace(/\.[^.]+$/, ''), file: draft.file, weeks: draftWeeks });
     setDraft(null);
     setPlanId(id);
     setOffset(0);
@@ -140,7 +165,7 @@ export default function YearPlanScreen({ route, navigation }) {
       setOffset(0);
     };
     // Kendi planı silinince o düzeyde MEB planı (varsa) yeniden kullanılır (PlanContext).
-    const meb = plan.grade && mebPlans(branchId)[plan.grade];
+    const meb = plan.grade && (plan.alt ? (mebPlanlariAlt(branchId)[plan.alt] || {})[plan.grade] : mebPlans(branchId)[plan.grade]);
     const msg = `“${plan.name}” planı silinsin mi?\n\n${meb ? `${plan.grade}. sınıf için yeniden MEB'in ${MEB_PLAN_YEAR} çerçeve yıllık planı kullanılacak.` : 'Bu sınıf için MEB planı yok; ana sayfada öğrenme çıktısı görünmez.'}`;
     confirmAction({ title: 'Planı sil', message: msg, ok: 'Sil', destructive: true, onOk: go });
   };
@@ -149,8 +174,11 @@ export default function YearPlanScreen({ route, navigation }) {
   if (draft) {
     const first = draftWeeks[0];
     const last = draftWeeks[draftWeeks.length - 1];
-    const replaces = draft.grade ? planForGrade(draft.grade) : null;
-    const canSave = !!draft.grade && draftWeeks.length > 0;
+    const rhbTaslak = rehberlikSecilir(branchId, draft.grade) && draft.alt === REHBERLIK;
+    const replaces = draft.grade && (!altGerek || draft.alt) ? planForGrade(draft.grade, altGerek ? draft.alt : rhbTaslak ? REHBERLIK : undefined) : null;
+    const canSave = !!draft.grade && (!altGerek || !!draft.alt) && draftWeeks.length > 0;
+    const dersGrades = (branchOf(branchId) && branchOf(branchId).grades) || [];
+    const planGrades = altGerek && dersGrades.length ? GRADES.filter((g) => dersGrades.includes(g)) : GRADES;
     return (
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
         <Header title="Planı kontrol et" subtitle={draft.file} onBack={() => setDraft(null)} />
@@ -158,10 +186,32 @@ export default function YearPlanScreen({ route, navigation }) {
           <Card>
             <Text style={[st.label, { color: colors.textMuted }]}>BU PLAN HANGİ SINIF İÇİN?</Text>
             <View style={[st.chips, { marginTop: spacing.sm }]}>
-              {GRADES.map((g) => (
+              {planGrades.map((g) => (
                 <Chip key={g} small label={`${g}. sınıf`} active={draft.grade === g} onPress={() => setDraft({ ...draft, grade: g })} />
               ))}
             </View>
+            {altGerek ? (
+              <>
+                <Text style={[st.label, { color: colors.textMuted, marginTop: spacing.sm }]}>HANGİ DERSİN PLANI?</Text>
+                <View style={[st.chips, { marginTop: spacing.sm }]}>
+                  {altDerslerFor(draft.grade).map((a) => (
+                    <Chip key={a.id} small label={a.name} active={draft.alt === a.id} onPress={() => setDraft({ ...draft, alt: a.id })} />
+                  ))}
+                </View>
+                <Text style={{ color: colors.textMuted, fontSize: font.tiny, marginBottom: spacing.sm }}>
+                  Her ders için planını ayrı yükle (Türkçe, Matematik, Hayat Bilgisi…). Ders programında o saate hangi dersi yazdıysan o dersin planı açılır.
+                </Text>
+              </>
+            ) : null}
+            {!altGerek && rehberlikSecilir(branchId, draft.grade) ? (
+              <>
+                <Text style={[st.label, { color: colors.textMuted, marginTop: spacing.sm }]}>HANGİ DERSİN PLANI?</Text>
+                <View style={[st.chips, { marginTop: spacing.sm }]}>
+                  <Chip small label={branchOf(branchId).name} active={draft.alt !== REHBERLIK} onPress={() => setDraft({ ...draft, alt: undefined })} />
+                  <Chip small label="Rehberlik ve Yönlendirme" active={draft.alt === REHBERLIK} onPress={() => setDraft({ ...draft, alt: REHBERLIK })} />
+                </View>
+              </>
+            ) : null}
             {replaces ? (
               <Text style={{ color: colors.warning, fontSize: font.small }}>
                 {replaces.builtin
@@ -202,7 +252,7 @@ export default function YearPlanScreen({ route, navigation }) {
               </Text>
             ) : null}
             <SmallButton
-              title={!draft.grade ? 'Önce sınıfı seç' : !draftWeeks.length ? 'Önce tarihi gir' : 'Planı kaydet'}
+              title={!draft.grade ? 'Önce sınıfı seç' : altGerek && !draft.alt ? 'Önce dersi seç' : !draftWeeks.length ? 'Önce tarihi gir' : 'Planı kaydet'}
               filled
               disabled={!canSave}
               onPress={saveDraft}
@@ -254,7 +304,7 @@ export default function YearPlanScreen({ route, navigation }) {
                     <Pressable
                       key={p.id}
                       onPress={() => {
-                        const r = rollsOver(p.grade);
+                        const r = rollsOver(p);
                         setPlanId(p.id);
                         setRolled(r);
                         setOffset(r ? 1 : 0);
@@ -371,15 +421,29 @@ export default function YearPlanScreen({ route, navigation }) {
             <SectionTitle right={<SmallButton title={showAll ? 'Gizle' : 'Göster'} onPress={() => setShowAll(!showAll)} />}>TÜM HAFTALAR</SectionTitle>
             {showAll ? (
               <View style={[st.list, { backgroundColor: colors.card, borderColor: colors.border }]}>
-                {plan.weeks.map((w, i) => (
-                  <Pressable key={`${w.start}-${i}`} onPress={() => { setOffset(i - baseIndex); setShowAll(false); }} style={[st.row, { borderColor: colors.border }, i === index && { backgroundColor: colors.cardSoft }]}>
-                    <View style={[st.dot, { backgroundColor: unitColor(w) }]} />
-                    <Text style={{ color: colors.textMuted, fontSize: font.tiny, width: 44 }}>{w.week ? `${w.week}.` : '—'}</Text>
-                    <Text style={{ color: w.holiday ? colors.textMuted : colors.text, fontSize: font.small, flex: 1, fontWeight: i === index ? '800' : '500' }} numberOfLines={1}>
-                      {w.holiday ? '🏖️ ' : ''}{w.unit || w.topic || firstLine(w.outcomes) || firstLine(w.notes) || '—'}
-                    </Text>
-                  </Pressable>
-                ))}
+                {/* Haftalar alt alta ("1. hafta", "2. hafta"…); dokununca o haftanın çıktıları ve ayrıntıları altında açılır. */}
+                {plan.weeks.map((w, i) => {
+                  const acik = acikHafta === i;
+                  return (
+                    <View key={`${w.start}-${i}`} style={[{ borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border }, i === index && { backgroundColor: colors.cardSoft }]}>
+                      <Pressable onPress={() => setAcikHafta(acik ? null : i)} style={[st.row, { borderBottomWidth: 0 }]} accessibilityRole="button" accessibilityState={{ expanded: acik }}>
+                        <View style={[st.dot, { backgroundColor: unitColor(w) }]} />
+                        <Text style={{ color: w.holiday ? colors.textMuted : colors.text, fontSize: font.body, fontWeight: i === index ? '900' : '700', flex: 1 }}>
+                          {w.holiday ? '🏖️ Tatil' : w.week ? `${w.week}. hafta` : 'Hafta'}
+                          {i === index ? <Text style={{ color: colors.accent, fontSize: font.tiny, fontWeight: '800' }}>  · BU HAFTA</Text> : null}
+                        </Text>
+                        {w.start ? <Text style={{ color: colors.textFaint, fontSize: font.tiny }}>{haftaTarihi(w)}</Text> : null}
+                        <Text style={{ color: colors.textFaint, fontSize: font.small, marginLeft: 4 }}>{acik ? '▴' : '▾'}</Text>
+                      </Pressable>
+                      {acik ? (
+                        <View style={{ paddingHorizontal: spacing.sm, paddingBottom: spacing.md }}>
+                          <WeekCard w={w} />
+                          <SmallButton title="Bu haftaya git" onPress={() => { setOffset(i - baseIndex); setShowAll(false); setAcikHafta(null); }} style={{ alignSelf: 'flex-start', marginTop: spacing.sm }} />
+                        </View>
+                      ) : null}
+                    </View>
+                  );
+                })}
               </View>
             ) : null}
             {calOpen ? (
@@ -401,6 +465,17 @@ export default function YearPlanScreen({ route, navigation }) {
 }
 
 const firstLine = (s) => (s || '').split('\n')[0];
+// "14–18 Eyl" / "28 Eyl–2 Eki"
+const AY_KISA = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+function haftaTarihi(w) {
+  const a = new Date(w.start + 'T00:00:00');
+  const b = w.end ? new Date(w.end + 'T00:00:00') : null;
+  if (isNaN(a)) return '';
+  if (!b || isNaN(b)) return `${a.getDate()} ${AY_KISA[a.getMonth()]}`;
+  return a.getMonth() === b.getMonth()
+    ? `${a.getDate()}–${b.getDate()} ${AY_KISA[a.getMonth()]}`
+    : `${a.getDate()} ${AY_KISA[a.getMonth()]}–${b.getDate()} ${AY_KISA[b.getMonth()]}`;
+}
 
 const MONTHS_LONG = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const WEEKDAYS_LONG = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];

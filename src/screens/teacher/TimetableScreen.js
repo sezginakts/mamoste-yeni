@@ -11,10 +11,19 @@ import { usePruneStaleLessons } from '../../teacher/pruneLessons';
 import { Header, Chip } from '../../teacher/ui';
 import { useRole } from '../../context/RoleContext';
 import { branchOf } from '../../data/branches';
+import { altDersOf, altDerslerFor, altDersli, rehberlikSecilir, REHBERLIK } from '../../data/sinifDersleri';
+import { PROGRAM_TEMALARI, useProgramTemasi, programTemasiSec } from '../../teacher/programTemasi';
+import HomeTimetable from '../../teacher/HomeTimetable';
 
 const DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
 const SHORT = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum'];
-const GRADES = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const GRADES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+// Hücredeki ders kısaltması: sınıf öğretmeninde alt ders (TÜR, MAT, HB…), diğerlerinde branş (TVT, SB…).
+const dersEtiketi = (l) => {
+  const a = altDersOf(l.alt);
+  const b = branchOf(l.ders);
+  return a ? { short: a.short, color: b.color } : { short: b.short, color: b.color };
+};
 // Sınıf rengi: önce şubeye özel renk (ör. 5-C fuşya), yoksa düzey rengi.
 // Düzey rengi sabit: 5 sarı, 6 gök mavisi, 7 mercan, 8 turkuaz (tema değişse de aynı).
 export function classColor(label) {
@@ -54,6 +63,7 @@ export default function TimetableScreen({ navigation }) {
   };
 
   const lessonCount = Object.keys(desk.lessons).length;
+  const tema = useProgramTemasi(); // ana sayfadaki programın görünümü
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -78,7 +88,7 @@ export default function TimetableScreen({ navigation }) {
             </Pressable>
           </View>
           <Text style={{ color: colors.textFaint, fontSize: font.tiny, marginTop: 4 }}>
-            Gün başlığındaki harfe dokun: o gün hangi okulun saatleri geçerli olsun. Saat sütunu seçili okulundur; ana sayfadaki programda da seçili okulun saatleri görünür ve sen değiştirene kadar kalır.
+            Gün başlığındaki harfe dokun: o gün hangi okulun saatleri geçerli olsun. Bu ekrandaki saat sütunu seçili okulundur; ana sayfadaki programda her gün o günün okulunun saatleri kendiliğinden görünür.
           </Text>
         </View>
 
@@ -205,7 +215,7 @@ export default function TimetableScreen({ navigation }) {
                           <>
                             <Text style={[st.cellT, { color: colors.text }]} numberOfLines={2} maxFontSizeMultiplier={1.15}>{l.label}</Text>
                             {l.ders ? (
-                              <Text style={[st.dersTag, { color: branchOf(l.ders).color, borderColor: branchOf(l.ders).color + '66' }]}>{branchOf(l.ders).short}</Text>
+                              <Text style={[st.dersTag, { color: dersEtiketi(l).color, borderColor: dersEtiketi(l).color + '66' }]}>{dersEtiketi(l).short}</Text>
                             ) : null}
                           </>
                         ) : (
@@ -219,6 +229,20 @@ export default function TimetableScreen({ navigation }) {
               </React.Fragment>
             );
           })}
+        </View>
+
+        {/* Ana sayfadaki programın görünümü (tema): seçince hemen değişir, altta önizleme. Program aynı kalır. */}
+        <View style={[st.schedBar, { backgroundColor: colors.card, borderColor: colors.border, marginTop: spacing.lg }]}>
+          <Text style={{ color: colors.textMuted, fontSize: font.tiny, fontWeight: '900', letterSpacing: 1 }}>ANA SAYFA GÖRÜNÜMÜ</Text>
+          <View style={{ flexDirection: 'row', gap: 6, marginTop: spacing.xs, flexWrap: 'wrap' }}>
+            {PROGRAM_TEMALARI.map((t) => (
+              <Chip key={t.id} label={t.ad} active={tema === t.id} onPress={() => programTemasiSec(t.id)} />
+            ))}
+          </View>
+          <Text style={{ color: colors.textFaint, fontSize: font.tiny, marginTop: 2, marginBottom: spacing.sm }}>
+            {(PROGRAM_TEMALARI.find((t) => t.id === tema) || {}).aciklama}
+          </Text>
+          <HomeTimetable />
         </View>
       </ScrollView>
 
@@ -247,6 +271,7 @@ export default function TimetableScreen({ navigation }) {
                 grade: pick.grade,
                 label: existing ? existing.name : label,
                 ders,
+                ...(pick.alt ? { alt: pick.alt } : {}),
               });
             }
             setCell(null);
@@ -354,7 +379,7 @@ function Sheet({ title, subtitle, onClose, children, footer }) {
 // en büyük boyda da sığar.
 const SIGDIR = { numberOfLines: 1, maxFontSizeMultiplier: 1.15 };
 
-const BRANCHES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+const BRANCHES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M'];
 
 // "7-B", "7B", "7/b", "7 - B" -> { grade: 7, branch: 'B' }
 export function parseClassName(name) {
@@ -374,6 +399,18 @@ function ClassPicker({ cell, lesson, period, classes, dersler = [], varsayilanDe
   const [branch, setBranch] = useState(cur.branch);
   const name = grade && branch ? `${grade}-${branch}` : null;
   const known = (classes || []).filter((c) => parseClassName(c.name).branch && (!ders || (c.branch || varsayilanDers) === ders));
+  // Sınıf öğretmeni: bu saatte hangi ders (Türkçe, Matematik…)? Sınıf aynı kalır, plan alt derse göre açılır.
+  const altGerek = altDersli(ders);
+  const [alt, setAlt] = useState((lesson && lesson.alt) || null);
+  const altlar = altGerek ? altDerslerFor(grade) : [];
+  const altTamam = !altGerek || (alt && altlar.some((a) => a.id === alt));
+  const dersGrades = (branchOf(ders) && branchOf(ders).grades) || [];
+  const sinifGrades = dersGrades.length ? GRADES.filter((g) => dersGrades.includes(g)) : GRADES;
+  const ok = !!name && altTamam;
+  // Branş öğretmeni, 7. sınıf ve lise: sınıf seçilince "3. Bu saatteki ders" → kendi dersi ya da Rehberlik (alt 'rehberlik').
+  const rhbGrade = (g) => rehberlikSecilir(ders, g);
+  const rhbVar = rhbGrade(grade);
+  const pickOf = (p) => ({ ...p, ders, ...(altGerek ? { alt } : rhbGrade(p.grade) && alt === REHBERLIK ? { alt: REHBERLIK } : {}) });
 
   return (
     <Sheet
@@ -382,12 +419,12 @@ function ClassPicker({ cell, lesson, period, classes, dersler = [], varsayilanDe
       onClose={onClose}
       footer={
         <Pressable
-          onPress={() => name && onPick({ grade, branch, ders })}
-          disabled={!name}
-          style={[st.primary, { marginTop: 0, backgroundColor: name ? classColor(name) : colors.accent }, !name && { opacity: 0.4 }]}
+          onPress={() => ok && onPick(pickOf({ grade, branch }))}
+          disabled={!ok}
+          style={[st.primary, { marginTop: 0, backgroundColor: name ? classColor(name) : colors.accent }, !ok && { opacity: 0.4 }]}
         >
           <Text style={{ color: inkOn(name ? classColor(name) : colors.accent), fontWeight: '900', fontSize: font.body }}>
-            {name ? `${name} olarak kaydet` : !grade ? 'Sınıfı seç' : 'Şubeyi seç'}
+            {!grade ? 'Sınıfı seç' : !branch ? 'Şubeyi seç' : !altTamam ? 'Dersi seç' : `${name}${alt && altGerek ? ` · ${altDersOf(alt).name}` : ''} olarak kaydet`}
           </Text>
         </Pressable>
       }
@@ -408,7 +445,7 @@ function ClassPicker({ cell, lesson, period, classes, dersler = [], varsayilanDe
           <Text style={[st.pickLbl, { color: colors.textMuted }]}>DERS</Text>
           <View style={st.chips}>
             {dersler.map((d) => (
-              <Chip key={d.id} label={`${d.short} · ${d.name}`} color={d.color} active={ders === d.id} onPress={() => setDers(d.id)} />
+              <Chip key={d.id} label={`${d.short} · ${d.name}`} color={d.color} active={ders === d.id} onPress={() => { setDers(d.id); if (!altDersli(d.id)) setAlt(null); }} />
             ))}
           </View>
         </>
@@ -420,7 +457,8 @@ function ClassPicker({ cell, lesson, period, classes, dersler = [], varsayilanDe
           <View style={st.chips}>
             {known.map((c) => {
               const p = parseClassName(c.name);
-              return <Chip key={c.id} label={c.name} color={classColor(`${p.grade}-${p.branch}`)} active={grade === p.grade && branch === p.branch} onPress={() => onPick({ ...p, ders })} />;
+              // Sınıf öğretmeninde önce sınıf seçilir, sonra aşağıdan ders (kaydet düğmesiyle).
+              return <Chip key={c.id} label={c.name} color={classColor(`${p.grade}-${p.branch}`)} active={grade === p.grade && branch === p.branch} onPress={() => ((altGerek && !altTamam) || rhbGrade(p.grade) ? (setGrade(p.grade), setBranch(p.branch)) : onPick(pickOf(p)))} />;
             })}
           </View>
           <Text style={[st.pickLbl, { color: colors.textMuted, marginTop: spacing.md }]}>YA DA YENİ SINIF</Text>
@@ -429,7 +467,7 @@ function ClassPicker({ cell, lesson, period, classes, dersler = [], varsayilanDe
 
       <Text style={[st.stepLbl, { color: colors.text }]}>1. Sınıf</Text>
       <View style={st.chips}>
-        {GRADES.map((g) => (
+        {sinifGrades.map((g) => (
           <Chip key={g} label={String(g)} active={grade === g} onPress={() => setGrade(g)} />
         ))}
       </View>
@@ -439,6 +477,50 @@ function ClassPicker({ cell, lesson, period, classes, dersler = [], varsayilanDe
           <Chip key={b} label={b} active={branch === b} onPress={() => setBranch(b)} />
         ))}
       </View>
+      {altGerek ? (
+        <>
+          <Text style={[st.stepLbl, { color: name ? colors.text : colors.textFaint }]}>3. Bu saatteki ders</Text>
+          {/* Düzenli ızgara: iki sütun, eşit kutular, yalnız ders adı (sıra sinifDersleri.js'teki sıra). */}
+          <View style={[st.altGrid, !grade && { opacity: 0.4 }]} pointerEvents={grade ? 'auto' : 'none'}>
+            {altlar.map((a) => {
+              const secili = alt === a.id;
+              const c = branchOf(ders).color;
+              return (
+                <Pressable
+                  key={a.id}
+                  onPress={() => setAlt(a.id)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: secili }}
+                  style={[st.altKutu, { borderColor: secili ? c : colors.border, backgroundColor: secili ? c + '22' : colors.card }]}
+                >
+                  <Text style={[st.altKutuT, { color: secili ? c : colors.text }]} numberOfLines={2}>{a.name}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </>
+      ) : rhbVar ? (
+        <>
+          <Text style={[st.stepLbl, { color: name ? colors.text : colors.textFaint }]}>3. Bu saatteki ders</Text>
+          <View style={st.altGrid}>
+            {[{ id: null, name: branchOf(ders).name }, { id: REHBERLIK, name: 'Rehberlik ve Yönlendirme' }].map((a) => {
+              const secili = (alt === REHBERLIK ? REHBERLIK : null) === a.id;
+              const c = branchOf(ders).color;
+              return (
+                <Pressable
+                  key={a.id || 'ders'}
+                  onPress={() => setAlt(a.id)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: secili }}
+                  style={[st.altKutu, { borderColor: secili ? c : colors.border, backgroundColor: secili ? c + '22' : colors.card }]}
+                >
+                  <Text style={[st.altKutuT, { color: secili ? c : colors.text }]} numberOfLines={2}>{a.name}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </>
+      ) : null}
     </Sheet>
   );
 }
@@ -691,6 +773,9 @@ const st = StyleSheet.create({
   pickLbl: { fontSize: font.tiny, fontWeight: '800', letterSpacing: 1, marginBottom: 6, marginTop: 4 },
   stepLbl: { fontSize: font.body, fontWeight: '900', marginTop: spacing.sm, marginBottom: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap' },
+  altGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 },
+  altKutu: { width: '48.5%', minHeight: 48, borderWidth: 1, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6, justifyContent: 'center' },
+  altKutuT: { fontSize: 14, fontWeight: '700', lineHeight: 18 },
   sheetBtn: { borderWidth: 1.5, borderRadius: radius.md, paddingVertical: 11, paddingHorizontal: spacing.lg, alignItems: 'center' },
   wheelBox: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: radius.md, paddingHorizontal: 6 },
   wheelBand: { position: 'absolute', left: 4, right: 4, height: ITEM, borderRadius: 10, borderWidth: 1.5 },

@@ -60,6 +60,14 @@
         "APP_VARIANT": "ogretmen"
       },
       "port": 8085
+    },
+    {
+      "name": "icerik",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tools/icerik/sun.mjs"
+      ],
+      "port": 8091
     }
   ]
 }

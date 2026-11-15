@@ -9,6 +9,7 @@ import { weekForDay } from '../../teacher/yearPlan';
 import { useDesk, weekdayOf, sortNotes, gradeOfName } from '../../teacher/DeskContext';
 import { outcomesForLesson, splitOutcome, outcomeParts, unitColor, lessonSlot, TatilSeridi } from '../../teacher/planUi';
 import { tatilBilgisi } from '../../teacher/evrak/takvim';
+import { altDersOf } from '../../data/sinifDersleri';
 import { usePruneStaleLessons } from '../../teacher/pruneLessons';
 import { classColor } from './TimetableScreen';
 import { branchOf } from '../../data/branches';
@@ -20,7 +21,7 @@ import StatusBarCover from '../../components/StatusBarCover';
 import Collapsible from '../../components/Collapsible';
 import LineIcon from '../../components/LineIcon';
 import { attentionItems, studentTotals } from '../../teacher/analytics';
-import { Card, SectionTitle, Field, SmallButton, formatJoinCode } from '../../teacher/ui';
+import { Card, SectionTitle, Field, SmallButton, formatJoinCode, sinifAdiBicim, SINIF_ALANI } from '../../teacher/ui';
 import { useTeacherProfile } from '../../teacher/profile';
 import HomeTimetable from '../../teacher/HomeTimetable';
 import { yatayKilitle, dikeyKilitle } from '../../utils/orientation';
@@ -186,7 +187,7 @@ export default function TeacherHomeScreen({ navigation }) {
   // Dersin o haftaki planı ve bu derse düşen öğrenme çıktıları (kazanımlar).
   // day: dersin günü (yarının dersi gösterilirken yarının haftası seçilsin).
   const planOf = (l, day = today) => {
-    const p = planForGrade(l.grade);
+    const p = planForGrade(l.grade, l.alt);
     const cur = p ? weekForDay(p.weeks, day) : null;
     const w = cur && cur.status !== 'ended' ? cur.week : null;
     const slot = w ? lessonSlot(w, l) : { idx: l.idx, count: l.count };
@@ -269,7 +270,7 @@ export default function TeacherHomeScreen({ navigation }) {
     !focus && !desk.hasTimetable && plans.length
       ? plans.find((p) => p.id === weekPlanId) || plans.find((p) => myGrades.includes(p.grade)) || plans[0]
       : null;
-  const openLesson = (l) => navigation.navigate('YearPlan', planForGrade(l.grade) ? { lessonKey: `${l.day}-${l.period}` } : {});
+  const openLesson = (l) => navigation.navigate('YearPlan', planForGrade(l.grade, l.alt) ? { lessonKey: `${l.day}-${l.period}` } : {});
 
   const create = () => {
     if (!newName.trim()) return;
@@ -315,7 +316,8 @@ export default function TeacherHomeScreen({ navigation }) {
               </Pressable>
             </View>
             {branch ? (
-              <Text style={[st.branchUnderIcons, { color: colors.onAccent }]} numberOfLines={1}>
+              // Uzun ders adı (Din Kültürü ve Ahlak Bilgisi) kesilmez, alt satıra geçer (en çok 3 satır).
+              <Text style={[st.branchUnderIcons, { color: colors.onAccent }]} numberOfLines={3}>
                 {branch.name}
               </Text>
             ) : null}
@@ -341,7 +343,7 @@ export default function TeacherHomeScreen({ navigation }) {
                 {/* Tarih satırı ile sınıf rozeti aynı hizada (üstte fazladan satır yok) */}
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
                   <Text style={[st.when, { color: colors.text, fontSize: font.small, flex: 1 }]}>
-                    {noktaliTarih(focusDay)} · {focus.period}. ders
+                    {noktaliTarih(focusDay)} · {focus.period}. ders{altDersOf(focus.alt) ? ` · ${altDersOf(focus.alt).name}` : ''}
                     {focus.start ? <Text style={{ color: colors.textMuted }}>{`  ${focus.start}–${focus.end}`}</Text> : null}
                   </Text>
                   <View style={[st.classBadge, { backgroundColor: c, marginTop: 0 }]}>
@@ -351,7 +353,7 @@ export default function TeacherHomeScreen({ navigation }) {
 
                 {!p ? (
                   <View style={{ marginTop: spacing.md }}>
-                    <Text style={[st.outText, { color: colors.text }]}>{focus.grade ? `${focus.grade}. sınıf` : 'Bu sınıfın'} yıllık planı yüklü değil.</Text>
+                    <Text style={[st.outText, { color: colors.text }]}>{focus.grade ? `${focus.grade}. sınıf` : 'Bu sınıfın'}{altDersOf(focus.alt) ? ` ${altDersOf(focus.alt).name}` : ''} yıllık planı yüklü değil.</Text>
                     <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 4 }}>Planı yükleyince bu dersin öğrenme çıktısı burada görünür.</Text>
                     <Text style={[st.more, { color: colors.accent }]}>Yıllık plan yükle ›</Text>
                   </View>
@@ -423,7 +425,7 @@ export default function TeacherHomeScreen({ navigation }) {
                       style={({ pressed }) => [st.puanBtn, { backgroundColor: c, opacity: pressed ? 0.85 : 1 }]}
                       accessibilityLabel={`${sinif.name} ders içi puan`}
                     >
-                      <Text style={{ color: inkOn(c), fontWeight: '900', fontSize: font.small }}>⭐ Ders içi puan · {sinif.name}</Text>
+                      <Text style={[{ color: inkOn(c), fontWeight: '900', fontSize: font.small }]}>⭐ Ders içi puan · {sinif.name}</Text>
                     </Pressable>
                   );
                 })()}
@@ -437,7 +439,7 @@ export default function TeacherHomeScreen({ navigation }) {
           >
             <Text style={{ fontSize: 34 }}>{!desk.hasTimetable ? '🗓️' : bugunTatil ? '🏖️' : dayOver ? '🌇' : '☕'}</Text>
             <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.text, fontWeight: '900', fontSize: font.body }}>
+              <Text style={[{ color: colors.text, fontWeight: '900', fontSize: font.body }]}>
                 {!desk.hasTimetable ? 'Ders programını gir' : bugunTatil ? bugunTatil.ad : dayOver ? 'Bugünkü derslerin bitti' : 'Bugün dersin yok'}
               </Text>
               <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 2 }}>
@@ -496,20 +498,21 @@ export default function TeacherHomeScreen({ navigation }) {
 
         {/* ---- Kısayollar ---- */}
         {/* defaultOpen: ana sayfa açıldığında kısayollar görünür başlar; kullanıcı isterse kapatır. */}
-        <Collapsible title="KISAYOLLAR" defaultOpen style={{ marginTop: spacing.lg }}>
+        <Collapsible title="KISAYOLLAR" renk={colors.accent} defaultOpen style={{ marginTop: spacing.lg }}>
         <View style={st.grid}>
-          <Tile icon="📁" tint={colors.second} title="Evraklar" onPress={() => navigation.navigate('Docs')} />
-          <Tile icon="🏫" tint={colors.second} title="Sınıf" onPress={() => navigation.navigate('Classes')} />
-          <Tile icon="🎯" tint={colors.accent} title="Etkinlikler" onPress={() => navigation.navigate('Activities')} />
-          <Tile icon="🖥️" tint={colors.second} title="Akıllı tahta" onPress={() => navigation.navigate('Board')} />
+          <Tile i={0} icon="📁" tint={colors.second} title="Evraklar" onPress={() => navigation.navigate('Docs')} />
+          <Tile i={1} icon="🏫" tint={colors.second} title="Sınıf" onPress={() => navigation.navigate('Classes')} />
+          <Tile i={2} icon="🎯" tint={colors.accent} title="Etkinlikler" onPress={() => navigation.navigate('Activities')} />
+          <Tile i={3} icon="🖥️" tint={colors.second} title="Akıllı tahta" onPress={() => navigation.navigate('Board')} />
           <Tile
+            i={4}
             icon="📝"
             tint={colors.accent}
             title="Notlarım"
             badge={todayNotes.length || null}
             onPress={() => navigation.navigate('Notes')}
           />
-          <Tile icon="📅" tint={colors.accent} title="Yıllık plan" onPress={() => navigation.navigate('YearPlan')} />
+          <Tile i={5} icon="📅" tint={colors.accent} title="Yıllık plan" onPress={() => navigation.navigate('YearPlan')} />
         </View>
         </Collapsible>
 
@@ -517,6 +520,7 @@ export default function TeacherHomeScreen({ navigation }) {
         <View onLayout={(e) => (sinifY.current = e.nativeEvent.layout.y)}>
         <Collapsible
           title="SINIFLARIM"
+          renk={colors.second}
           okSolda
           style={{ marginTop: spacing.lg }}
           acilSin={sinifAcilSin}
@@ -536,7 +540,7 @@ export default function TeacherHomeScreen({ navigation }) {
         >
         {adding ? (
           <Card>
-            <Field label="Sınıf adı" value={newName} onChangeText={setNewName} placeholder="ör. 7-B" autoFocus onSubmitEditing={create} />
+            <Field label="Sınıf adı" value={newName} onChangeText={(v) => setNewName(sinifAdiBicim(v))} {...SINIF_ALANI} placeholder="ör. 7-B" autoFocus onSubmitEditing={create} />
             <SmallButton title="Oluştur" filled onPress={create} disabled={!newName.trim()} />
           </Card>
         ) : null}
@@ -547,12 +551,15 @@ export default function TeacherHomeScreen({ navigation }) {
               const sts = Object.values(c.students);
               const active = sts.filter((s) => studentTotals(s).last > Date.now() - 7 * 864e5).length;
               const col = classColor(c.name);
+              // Tema: tebeşirde renkli çerçeve + renkli yazı, pembede pastel dolgu + siyah çerçeve.
+              const kartRenk = { backgroundColor: col };
+              const yazi = inkOn(col);
               return (
-                <Pressable key={c.id} onPress={() => navigation.navigate('TeacherClass', { classId: c.id })} style={({ pressed }) => [st.classCard, shadow, { backgroundColor: col }, pressed && { opacity: 0.9 }]}>
+                <Pressable key={c.id} onPress={() => navigation.navigate('TeacherClass', { classId: c.id })} style={({ pressed }) => [st.classCard, shadow, kartRenk, pressed && { opacity: 0.9 }]}>
                   <View style={[st.blob, { width: 90, height: 90, top: -30, right: -25 }]} />
-                  <Text style={[st.className, { color: inkOn(col) }]}>{c.name}</Text>
-                  <Text style={[st.classMeta, { color: inkOn(col), opacity: 0.9 }]}>{sts.length} öğrenci</Text>
-                  <Text style={[st.classMeta, { color: inkOn(col), opacity: 0.9 }]}>{c.homeworks.length} ödev · {active} aktif</Text>
+                  <Text style={[st.className, { color: yazi }]}>{c.name}</Text>
+                  <Text style={[st.classMeta, { color: yazi, opacity: 0.9 }]}>{sts.length} öğrenci</Text>
+                  <Text style={[st.classMeta, { color: yazi, opacity: 0.9 }]}>{c.homeworks.length} ödev · {active} aktif</Text>
                   {c.code ? (
                     <View style={st.classCode}>
                       <Text style={{ color: '#fff', fontWeight: '900', fontSize: 11, letterSpacing: 1.5 }}>{formatJoinCode(c.code)}</Text>
@@ -595,7 +602,7 @@ export default function TeacherHomeScreen({ navigation }) {
                   style={st.attRow}
                 >
                   <View style={[st.attDot, { backgroundColor: a.kind === 'remind' ? colors.accent : a.kind === 'late' ? colors.warning : colors.textFaint }]} />
-                  <Text style={{ color: colors.text, fontSize: font.small, flex: 1 }}>{a.label}</Text>
+                  <Text style={[{ color: colors.text, fontSize: font.small, flex: 1 }]}>{a.label}</Text>
                 </Pressable>
               ))}
             </View>
@@ -627,7 +634,7 @@ export default function TeacherHomeScreen({ navigation }) {
           {tamHazir ? (
           <>
           <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 4 }}>
-            <Text style={{ color: colors.text, fontWeight: '900', fontSize: font.body, flex: 1 }}>🗓️ Haftalık Ders Programı</Text>
+            <Text style={[{ color: colors.text, fontWeight: '900', fontSize: font.body, flex: 1 }]}>🗓️ Haftalık Ders Programı</Text>
             <Pressable onPress={tamEkraniKapat} hitSlop={10} accessibilityLabel="Tam ekranı kapat" style={{ paddingHorizontal: spacing.sm }}>
               <Text style={{ color: colors.accent, fontWeight: '900', fontSize: font.h3 }}>✕</Text>
             </Pressable>
@@ -639,7 +646,9 @@ export default function TeacherHomeScreen({ navigation }) {
             style={{ flex: 1 }}
             accessibilityLabel="Kapatmak için çift dokun"
           >
-            {tamAlan ? <HomeTimetable buyuk alan={tamAlan} /> : null}
+            {tamAlan ? (
+              <HomeTimetable buyuk alan={tamAlan} />
+            ) : null}
           </Pressable>
           <Text style={{ color: colors.textFaint, fontSize: font.tiny, paddingVertical: 4, textAlign: 'center' }}>Küçültmek için çift dokun ya da ✕</Text>
           </>
@@ -670,15 +679,15 @@ function classOrder(a, b) {
   return g(a) - g(b) || String(a).localeCompare(String(b), 'tr');
 }
 
-function Tile({ icon, tint, title, sub, onPress, badge }) {
+function Tile({ icon, tint, title, sub, onPress, badge, i = 0 }) {
   const { colors, shadow } = useTheme();
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [st.tile, shadow, { backgroundColor: colors.card, borderColor: colors.border }, pressed && { transform: [{ scale: 0.97 }] }]}>
       <View style={[st.tileIcon, { backgroundColor: tint + '22' }]}>
         <Text style={{ fontSize: 22 }}>{icon}</Text>
       </View>
-      <Text style={{ color: colors.text, fontWeight: '800', fontSize: font.small, marginTop: spacing.sm }} numberOfLines={1}>{title}</Text>
-      {sub ? <Text style={{ color: colors.textMuted, fontSize: font.tiny }} numberOfLines={1}>{sub}</Text> : null}
+      <Text style={[{ color: colors.text, fontWeight: '800', fontSize: font.small, marginTop: spacing.sm, textAlign: 'center' }]} numberOfLines={1}>{title}</Text>
+      {sub ? <Text style={{ color: colors.textMuted, fontSize: font.tiny, textAlign: 'center' }} numberOfLines={1}>{sub}</Text> : null}
       {badge ? (
         <View style={st.badge}>
           <Text style={{ color: '#fff', fontWeight: '900', fontSize: 11 }}>{badge}</Text>
@@ -712,7 +721,7 @@ const st = StyleSheet.create({
   heroDate: { color: '#fff', fontSize: font.h3, fontWeight: '900', marginTop: spacing.sm },
   dateIcon: { fontSize: 15 }, // tarihin yanındaki takvim simgesi tarihten küçük
   // Branş: profil/ayarlar ikonlarının hemen altında, sağa yaslı sabit yazı.
-  branchUnderIcons: { color: '#FFFFFF', fontSize: 12.5, fontWeight: '800', letterSpacing: 0.3, marginTop: 5, maxWidth: 168, textAlign: 'right', opacity: 0.95 },
+  branchUnderIcons: { color: '#FFFFFF', fontSize: 12.5, fontWeight: '800', letterSpacing: 0.3, marginTop: 5, maxWidth: 190, textAlign: 'right', opacity: 0.95, lineHeight: 16 },
   tools: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(15,23,42,0.22)', borderRadius: radius.pill, padding: 3 },
   tool: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   toolOn: { backgroundColor: 'rgba(255,255,255,0.18)' },
@@ -756,7 +765,7 @@ const st = StyleSheet.create({
   flowCard: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.md, borderWidth: 1.5, paddingHorizontal: spacing.md, paddingVertical: 10, marginVertical: 4, marginLeft: 6 },
 
   grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: '2.75%', rowGap: spacing.sm },
-  tile: { width: '31.5%', borderRadius: radius.lg, borderWidth: 1, padding: spacing.md, alignItems: 'flex-start' },
+  tile: { width: '31.5%', borderRadius: radius.lg, borderWidth: 1, padding: spacing.md, alignItems: 'center', justifyContent: 'center' },
   tileIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', top: 8, right: 8, minWidth: 20, height: 20, borderRadius: 10, backgroundColor: '#E2574C', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
 

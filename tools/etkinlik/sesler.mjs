@@ -1,6 +1,7 @@
 // İngilizce oyunlarda okunan cümleleri doğal sesle (edge-tts, en-US-AriaNeural) MP3'e çevirir ve
-// src/data/activities/ingilizce/ses/<havuz>.js olarak yazar: { "metin": "<mp3 base64>" }. build.js bunu
-// oyunun HTML'ine SESLER olarak gömer; oyun önce bu sesi çalar (cihazdan ve internetten bağımsız).
+// icerik/ses/<havuz>.json olarak yazar: { "metin": "<mp3 base64>" }. Uygulamaya GÖMÜLMEZ: node tools/icerik/uret.mjs
+// yayın sitesine (tahta-site/icerik/v1/ses/) koyar; uygulama oyunu açarken indirir, telefonda saklar (utils/icerik.js),
+// build.js oyunun HTML'ine SESLER olarak gömer. Tahta sitesi (tools/tahta/uret.mjs) de buradan okur.
 // Okunan metinler motorlardaki konus(...) çağrılarıyla aynı olmalı:
 //   cumle: cümle (q[0]) · kalip: her kalıbın cümleleri (cumleler[][0]) · cark: soru (q[0]), cevap (q[1]) ve cevabın ilk parçası (q[1] "/", "(", "…" öncesi).
 // Kullanım: pip install -U edge-tts  →  node tools/etkinlik/sesler.mjs   (havuz değişince yeniden çalıştır;
@@ -13,7 +14,7 @@ import { pathToFileURL, fileURLToPath } from 'url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const POOLS = path.join(ROOT, 'src/data/activities/ingilizce');
-const OUT = path.join(POOLS, 'ses');
+const OUT = path.join(ROOT, 'icerik/ses');
 const VOICE = 'en-US-AriaNeural';
 const RATE = '-5%';
 const PARALLEL = 4;
@@ -47,8 +48,8 @@ async function run() {
   for (const f of files) {
     const pool = (await import(pathToFileURL(path.join(POOLS, f)).href)).default;
     const texts = textsFor(f, pool);
-    const target = path.join(OUT, f);
-    const old = fs.existsSync(target) ? (await import(pathToFileURL(target).href + `?t=${Date.now()}`)).default : {};
+    const target = path.join(OUT, f.replace(/\.js$/, '.json'));
+    const old = fs.existsSync(target) ? JSON.parse(fs.readFileSync(target, 'utf8')) : {};
     const out = {};
     const todo = texts.filter((t) => !(out[t] = old[t]));
     let i = 0;
@@ -69,14 +70,9 @@ async function run() {
     };
     await Promise.all(Array.from({ length: PARALLEL }, worker));
     const sorted = Object.fromEntries(texts.map((t) => [t, out[t]]));
-    fs.writeFileSync(
-      target,
-      `// OTOMATİK ÜRETİLDİ — node tools/etkinlik/sesler.mjs (${VOICE}, ${RATE}). Elle düzenleme.\n` +
-        `// ${f} havuzunda okunan metinler → MP3 (base64).\n` +
-        `export default ${JSON.stringify(sorted)};\n`
-    );
+    fs.writeFileSync(target, JSON.stringify(sorted));
     const kb = fs.statSync(target).size / 1024;
-    console.log(`${f}: ${texts.length} metin (${todo.length} yeni) → ses/${f} ${kb.toFixed(0)} KB`);
+    console.log(`${f}: ${texts.length} metin (${todo.length} yeni) → icerik/ses/${path.basename(target)} ${kb.toFixed(0)} KB`);
   }
   fs.rmSync(tmp, { recursive: true, force: true });
 }

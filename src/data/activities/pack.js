@@ -32,10 +32,11 @@ export function packFileName(branchId) {
 // Paketteki oyun sayısı (menüde kart sayısı).
 export const packCount = (branchId) => activitiesFor(branchId).length;
 
-export function buildBoardPack(branchId) {
+// sesMap: { etkinlik id: sesler } — İngilizce oyunların doğal sesleri (uygulamada teacher/activityExport indirir).
+export function buildBoardPack(branchId, sesMap = {}) {
   const b = BRANCH_BY_ID[branchId];
   const acts = activitiesFor(branchId).sort((x, y) => (x.grade || 0) - (y.grade || 0) || (x.unit || 0) - (y.unit || 0));
-  const htmls = acts.map((a) => buildHtml(a));
+  const htmls = acts.map((a) => buildHtml(a, { sesler: sesMap[a.id] }));
   const games = Object.entries(ACTIVITY_TYPES)
     .map(([type, t]) => ({
       ikon: t.icon,

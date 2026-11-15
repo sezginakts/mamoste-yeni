@@ -1,4 +1,6 @@
-// Öğretmen girişi (Supabase Auth): e-posta + şifre, Google ile giriş, "beni hatırla", şifremi unuttum.
+// Öğretmen girişi (Supabase Auth): Apple ile (iPhone), Google ile, e-posta + şifre, "beni hatırla", şifremi unuttum.
+// Apple ve Google'da "kayıt ol" ayrı adım değil: hesap yoksa ilk girişte açılır. Düğmeler yalnız sunucuda o yöntem
+// açıksa görünür (auth/v1/settings → external.google / external.apple).
 //   * Beni hatırla kapalıysa oturum yalnızca uygulama açık kaldığı sürece geçerli; sonraki açılışta çıkış yapılır.
 //   * Beni hatırla açıksa son e-posta da saklanır, giriş ekranında hazır gelir.
 //   * Şifre sıfırlama ve Google dönüşü linkle gelir (ingapp://auth#access_token=…); burada oturuma çevrilir.
@@ -67,6 +69,8 @@ export function AuthProvider({ children }) {
   const [loaded, setLoaded] = useState(!cloudEnabled);
   const [recovery, setRecovery] = useState(false);
   const [googleEnabled, setGoogleEnabled] = useState(false); // sunucuda Google girişi açık mı
+  const [appleEnabled, setAppleEnabled] = useState(false);
+  const [linkError, setLinkError] = useState(null); // dönüş linkindeki hata (ör. Google girişi tamamlanamadı) // sunucuda Apple açık VE bu cihaz iPhone (Apple girişi yalnız iOS)
   const [lastEmail, setLastEmail] = useState('');
   // Hesap açmadan devam: öğretmen ders programı, plan, evrak, etkinlik gibi cihazdaki özellikleri hesapsız kullanır
   // (App Store 5.1.1: hesaba bağlı olmayan özellikler için kayıt zorunlu tutulmaz). Sınıf kodu/ödev için hesap gerekir.
@@ -85,14 +89,30 @@ export function AuthProvider({ children }) {
     if (!supabase) return undefined;
     let alive = true;
     authProviders()
-      .then((p) => alive && setGoogleEnabled(!!p.google))
+      .then(async (p) => {
+        if (!alive) return;
+        setGoogleEnabled(!!p.google);
+        // Apple ile giriş: yalnız iPhone'da, telefonun kendi Apple penceresiyle (expo-apple-authentication).
+        // Android ve web'de Apple yok (orada Apple, ayrı Services ID + 6 ayda bir yenilenen gizli anahtar ister).
+        if (p.apple && Platform.OS === 'ios') {
+          try {
+            const AA = require('expo-apple-authentication');
+            const musait = await AA.isAvailableAsync();
+            if (alive) setAppleEnabled(!!musait);
+          } catch (e) {}
+        }
+      })
       .catch(() => {});
     const fromLink = async (url) => {
       if (!url || !/access_token=|code=|error_description=/.test(url)) return;
       try {
         const r = await sessionFromUrl(url);
         if (r && r.type === 'recovery') setRecovery(true);
-      } catch (e) {}
+      } catch (e) {
+        // Google / Apple dönüşündeki hata artık yutulmaz: giriş ekranında gösterilir (eskiden öğretmen sebepsizce
+        // giriş ekranına geri düşüyordu).
+        if (alive) setLinkError((e && e.message) || 'Giriş tamamlanamadı.');
+      }
     };
     (async () => {
       // Beni hatırla kapalıysa önceki oturumu bu açılışta kapat.
@@ -111,7 +131,7 @@ export function AuthProvider({ children }) {
     });
     let sub = null;
     if (isWeb) {
-      if (/access_token=|code=/.test(window.location.href)) {
+      if (/access_token=|code=|error_description=/.test(window.location.href)) {
         fromLink(window.location.href);
         window.history.replaceState(null, '', window.location.pathname);
       }
@@ -144,6 +164,9 @@ export function AuthProvider({ children }) {
       user: session ? session.user : null,
       recovery,
       googleEnabled,
+      appleEnabled,
+      linkError,
+      clearLinkError: () => setLinkError(null),
       lastEmail,
       // Geliştirme sırasında giriş ekranı atlandığı için (App.js) oturumsuz geliştirici de yönetici sayılır.
       isAdmin: session
@@ -215,6 +238,26 @@ export function AuthProvider({ children }) {
         await sessionFromUrl(res.url);
       },
 
+      // Apple (yalnız iPhone): telefonun Apple penceresi açılır (Face ID), dönen kimlik belgesi Supabase'e verilir
+      // (signInWithIdToken). Hesap yoksa açılır, varsa girilir — kayıt ve giriş tek dokunuş. Ad yalnız İLK girişte
+      // gelir: hesabın bilgisine yazılır. Vazgeçilirse hata gösterilmez.
+      signInWithApple: async (remember = true) => {
+        const AA = require('expo-apple-authentication');
+        await setRemember(remember);
+        let cred;
+        try {
+          cred = await AA.signInAsync({ requestedScopes: [AA.AppleAuthenticationScope.FULL_NAME, AA.AppleAuthenticationScope.EMAIL] });
+        } catch (e) {
+          if (e && e.code === 'ERR_REQUEST_CANCELED') return;
+          throw e;
+        }
+        if (!cred.identityToken) throw new Error('Apple girişi tamamlanamadı.');
+        must(await supabase.auth.signInWithIdToken({ provider: 'apple', token: cred.identityToken }));
+        const n = cred.fullName || {};
+        const ad = [n.givenName, n.familyName].filter(Boolean).join(' ').trim();
+        if (ad) await supabase.auth.updateUser({ data: { full_name: ad } }).catch(() => {});
+      },
+
       signOut: () => supabase && supabase.auth.signOut(),
 
       guest,
@@ -239,7 +282,7 @@ export function AuthProvider({ children }) {
         setLastEmail('');
       },
     };
-  }, [loaded, session, recovery, googleEnabled, lastEmail, guest]);
+  }, [loaded, session, recovery, googleEnabled, appleEnabled, linkError, lastEmail, guest]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

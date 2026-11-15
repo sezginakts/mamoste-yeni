@@ -11,6 +11,7 @@ import { useRole } from '../../context/RoleContext';
 import { activityById, activitiesFor, ACTIVITY_TYPES } from '../../data/activities';
 import { buildHtml } from '../../data/activities/build';
 import { exportActivity } from '../../teacher/activityExport';
+import { seslerAl } from '../../teacher/etkinlikSes';
 
 const BG = '#0B1220';
 const gradeKey = (branchId, type) => `@ingapp/activity-grade/${branchId}-${type}`;
@@ -35,7 +36,23 @@ export default function ActivityPlayScreen({ route, navigation }) {
   }, [items]);
 
   const act = items.find((a) => a.id === actId) || legacy;
-  const html = useMemo(() => (act ? buildHtml(act) : ''), [act && act.id]);
+  // İngilizce oyunlarda sesler önce iner (teacher/etkinlikSes.js; telefonda saklanır), sonra oyun kurulur.
+  const [html, setHtml] = useState('');
+  useEffect(() => {
+    if (!act) return undefined;
+    let iptal = false;
+    if (!act.ses) {
+      setHtml(buildHtml(act));
+      return undefined;
+    }
+    setHtml('');
+    seslerAl(act).then((sesler) => {
+      if (!iptal) setHtml(buildHtml(act, { sesler }));
+    });
+    return () => {
+      iptal = true;
+    };
+  }, [act && act.id]);
   const choose = (a) => {
     setActId(a.id);
     AsyncStorage.setItem(gradeKey(bId, type), a.id).catch(() => {});
@@ -85,7 +102,12 @@ export default function ActivityPlayScreen({ route, navigation }) {
           {busy ? <ActivityIndicator color="#fff" size="small" /> : <Text style={{ color: '#fff', fontWeight: '800' }}>⬇ İndir</Text>}
         </Pressable>
       </View>
-      {Platform.OS === 'web' ? (
+      {!html ? (
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+          <ActivityIndicator color="#fff" />
+          <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 13 }}>Sesler hazırlanıyor…</Text>
+        </View>
+      ) : Platform.OS === 'web' ? (
         <iframe key={act.id} title={act.id} srcDoc={html} allow="autoplay; fullscreen" style={{ flex: 1, width: '100%', height: '100%', border: 0, backgroundColor: BG }} />
       ) : (
         <WebView

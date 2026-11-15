@@ -10,14 +10,16 @@ export function activityTitle(act) {
   return `${act.grade ? `${act.grade}. Sınıf ` : ''}${branch ? branch.name : ''} · ${act.unit ? `${act.unit}. Ünite: ` : ''}${act.unitName}`;
 }
 
-export function buildHtml(act) {
+// sesler: { metin: mp3 base64 } — uygulamada teacher/etkinlikSes.js indirir, node araçları icerik/ses/'tan okur.
+// Verilmezse oyun sesleri cihazın İngilizce sesiyle okur.
+export function buildHtml(act, { sesler } = {}) {
   const type = ACTIVITY_TYPES[act.type];
   const pool = JSON.stringify(act.pool()).replace(/<\//g, '<\\/');
   return type
     .engine()
     .replace('/*__HAVUZ__*/', () => `const HAVUZ=${pool};`)
-    // Gömülü doğal sesler (varsa): { metin: mp3 base64 } — tools/etkinlik/sesler.mjs üretir.
-    .replace('/*__SESLER__*/', () => `const SESLER=${act.sesler ? JSON.stringify(act.sesler()) : '{}'};`)
+    // Doğal sesler (varsa): { metin: mp3 base64 } — tools/etkinlik/sesler.mjs üretir.
+    .replace('/*__SESLER__*/', () => `const SESLER=${JSON.stringify(sesler || {})};`)
     .replace('__BASLIK__', () => esc(act.grade ? `${type.name} · ${act.grade}. Sınıf` : type.name))
     .replace('__ALT__', () => esc(activityTitle(act)))
     .replace('__IMZA__', () => (act.imza ? `<div class="imza">${act.imza}</div>` : ''))

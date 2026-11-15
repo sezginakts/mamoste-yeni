@@ -8,7 +8,8 @@ import { useTheme } from '../../context/ThemeContext';
 import { useTeacher } from '../../teacher/TeacherContext';
 import { useRole } from '../../context/RoleContext';
 import { classColor } from './TimetableScreen';
-import { Header, Card, Field, SmallButton, formatJoinCode, notify } from '../../teacher/ui';
+import { Header, Card, Field, SmallButton, formatJoinCode, notify, sinifAdiBicim, SINIF_ALANI } from '../../teacher/ui';
+import SinifRehberi, { useSinifRehberi } from '../../teacher/SinifRehberi';
 
 export default function ClassesScreen({ navigation }) {
   const insets = useSafeAreaInsets();
@@ -17,6 +18,8 @@ export default function ClassesScreen({ navigation }) {
   const { branch } = useRole();
   const [adding, setAdding] = useState(false);
   const [ad, setAd] = useState('');
+  // Öğretici pencere: her girişte açılır, "Bir daha gösterme" ile kapanır; ❔ ile yeniden açılır.
+  const rehber = useSinifRehberi();
 
   const siniflar = useMemo(() => (Array.isArray(t.classes) ? [...t.classes].sort((a, b) => String(a.name).localeCompare(String(b.name), 'tr')) : []), [t.classes]);
 
@@ -39,12 +42,17 @@ export default function ClassesScreen({ navigation }) {
         title="Sınıflar"
         subtitle={branch ? `${branch.emoji} ${branch.name} · ${siniflar.length} sınıf` : `${siniflar.length} sınıf`}
         onBack={() => navigation.goBack()}
-        right={siniflar.length ? <SmallButton title={adding ? 'Vazgeç' : '＋ Sınıf'} onPress={() => setAdding((v) => !v)} /> : null}
+        right={
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            <SmallButton title="❔" onPress={rehber.ac} />
+            {siniflar.length ? <SmallButton title={adding ? 'Vazgeç' : '＋ Sınıf'} onPress={() => setAdding((v) => !v)} /> : null}
+          </View>
+        }
       />
       <ScrollView contentContainerStyle={{ padding: spacing.md, paddingBottom: insets.bottom + spacing.xxl }} keyboardShouldPersistTaps="handled">
         {adding ? (
           <Card>
-            <Field label="Sınıf adı" value={ad} onChangeText={setAd} placeholder="ör. 7-B" autoFocus onSubmitEditing={olustur} />
+            <Field label="Sınıf adı" value={ad} onChangeText={(v) => setAd(sinifAdiBicim(v))} {...SINIF_ALANI} placeholder="ör. 7-B" autoFocus onSubmitEditing={olustur} />
             <SmallButton title="Oluştur" filled onPress={olustur} disabled={!ad.trim()} />
           </Card>
         ) : null}
@@ -90,6 +98,7 @@ export default function ClassesScreen({ navigation }) {
           </Pressable>
         ) : null}
       </ScrollView>
+      <SinifRehberi visible={rehber.acik} onClose={rehber.kapat} />
     </View>
   );
 }

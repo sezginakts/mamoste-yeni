@@ -3,6 +3,8 @@
 import { Platform } from 'react-native';
 import { buildHtml, fileName } from '../data/activities/build';
 import { buildBoardPack, packFileName } from '../data/activities/pack';
+import { activitiesFor } from '../data/activities';
+import { seslerAl } from './etkinlikSes';
 
 async function saveHtml(html, name) {
   if (Platform.OS === 'web') {
@@ -32,7 +34,12 @@ async function saveHtml(html, name) {
   await Sharing.shareAsync(file.uri, { mimeType: 'text/html', UTI: 'public.html', dialogTitle: name });
 }
 
-export const exportActivity = (act) => saveHtml(buildHtml(act), fileName(act));
+// İngilizce oyunlarda sesler indirilip dosyaya gömülür (tahtada internetsiz çalsın).
+export const exportActivity = async (act) => saveHtml(buildHtml(act, { sesler: await seslerAl(act) }), fileName(act));
 
 // Tahta paketi: branşın bütün oyunları + menü, tek dosya (data/activities/pack.js).
-export const exportBoardPack = (branchId) => saveHtml(buildBoardPack(branchId), packFileName(branchId));
+export const exportBoardPack = async (branchId) => {
+  const sesMap = {};
+  for (const a of activitiesFor(branchId)) if (a.ses) sesMap[a.id] = await seslerAl(a);
+  return saveHtml(buildBoardPack(branchId, sesMap), packFileName(branchId));
+};

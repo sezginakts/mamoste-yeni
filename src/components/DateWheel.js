@@ -9,12 +9,25 @@ import { useTheme } from '../context/ThemeContext';
 const ITEM = 44;
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
+// Seçim kaydırma DURUNCA okunur. Yalnız onMomentumScrollEnd yetmiyordu: tarayıcıda (fare tekerleği / dokunmatik tahta)
+// hiç gelmiyor, telefonda da parmak yavaşça bırakılınca (momentum yok) gelmiyordu → tarih değişmiyor, "donuk" kalıyordu.
+// Şimdi her kaydırmadan sonra kısa bekleme ile okunur; bir değere dokunmak da onu seçer.
 function Kolon({ items, index, onChange, etiket, colors }) {
   const ref = useRef(null);
+  const bekle = useRef(null);
   useEffect(() => {
     const t = setTimeout(() => ref.current && ref.current.scrollTo({ y: index * ITEM, animated: false }), 30);
     return () => clearTimeout(t);
   }, [index]);
+  useEffect(() => () => clearTimeout(bekle.current), []);
+  const oku = (y) => {
+    const i = Math.max(0, Math.min(items.length - 1, Math.round(y / ITEM)));
+    if (i !== index) onChange(i);
+  };
+  const sonra = (y) => {
+    clearTimeout(bekle.current);
+    bekle.current = setTimeout(() => oku(y), 140);
+  };
   return (
     <View style={{ flex: 1 }}>
       <Text style={{ color: colors.textFaint, fontSize: font.tiny, textAlign: 'center', marginBottom: 4 }}>{etiket}</Text>
@@ -25,15 +38,17 @@ function Kolon({ items, index, onChange, etiket, colors }) {
           snapToInterval={ITEM}
           decelerationRate="fast"
           contentContainerStyle={{ paddingVertical: ITEM }}
+          scrollEventThrottle={32}
+          onScroll={(e) => sonra(e.nativeEvent.contentOffset.y)}
           onMomentumScrollEnd={(e) => {
-            const i = Math.round(e.nativeEvent.contentOffset.y / ITEM);
-            onChange(Math.max(0, Math.min(items.length - 1, i)));
+            clearTimeout(bekle.current);
+            oku(e.nativeEvent.contentOffset.y);
           }}
         >
           {items.map((v, i) => (
-            <View key={`${v}-${i}`} style={{ height: ITEM, alignItems: 'center', justifyContent: 'center' }}>
+            <Pressable key={`${v}-${i}`} onPress={() => onChange(i)} accessibilityRole="button" accessibilityLabel={`${etiket} ${v}`} style={{ height: ITEM, alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ color: i === index ? colors.text : colors.textMuted, fontSize: i === index ? font.h3 : font.body, fontWeight: i === index ? '900' : '600' }}>{v}</Text>
-            </View>
+            </Pressable>
           ))}
         </ScrollView>
       </View>

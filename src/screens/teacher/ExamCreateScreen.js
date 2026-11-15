@@ -13,7 +13,7 @@ import { Header, Card, SectionTitle, Field, SmallButton, Chip, Empty } from '../
 import { BANK_DERSLER, DERS_ADI, LGS_BOLUMLER, lgsDersTesti, havuzYukle, denemeSec, odevSorusu, islenenAnahtarlar } from '../../teacher/bank';
 import { soruAnahtari } from '../../teacher/konuAgaci';
 import { usePlans } from '../../teacher/PlanContext';
-import { mebPlans } from '../../data/yearPlans';
+import { mebPlans, usePlanSurumu } from '../../data/yearPlans';
 import { dayKey } from '../../utils/helpers';
 
 const sinifNo = (cls) => +((String((cls && cls.name) || '').match(/^\s*(\d{1,2})/) || [])[1] || 0);
@@ -53,6 +53,7 @@ export default function ExamCreateScreen({ route, navigation }) {
     };
   }, [gereken, sinif]);
 
+  const planSurumu = usePlanSurumu(); // MEB planı sitesinden inince yeniden
   // Yalnız işlenen konular: dersin planında bugüne kadar başlamış haftaların öğrenme çıktıları.
   const kullan = useMemo(() => {
     const out = {};
@@ -64,7 +65,7 @@ export default function ExamCreateScreen({ route, navigation }) {
       out[d] = list.filter((q) => set.has(soruAnahtari(q)));
     });
     return out;
-  }, [havuz, islenen, branchId, plans, sinif]);
+  }, [havuz, islenen, branchId, plans, sinif, planSurumu]);
 
   if (!cls) return <View style={{ flex: 1, backgroundColor: colors.bg }}><Header title="Sınıf bulunamadı" onBack={() => navigation.goBack()} /></View>;
 
