@@ -6,7 +6,9 @@ import { classColor } from './TimetableScreen';
 import { useTheme } from '../../context/ThemeContext';
 import { useTeacher } from '../../teacher/TeacherContext';
 import { PATTERNS, PATTERN_BY_ID } from '../../data/patterns';
-import { studentPatternStats, studentEvaluation, EVAL_LEVELS, weakSuggestion, homeworkStatus, accColor, classPatternStats } from '../../teacher/analytics';
+import { studentPatternStats, weakSuggestion, homeworkStatus, accColor, classPatternStats } from '../../teacher/analytics';
+import { ogrenciOzeti, gozlemOnerisi, duzeyOf, ortYaz, donem } from '../../teacher/degerlendirme';
+import { duzeyRenk } from '../../teacher/GozlemGirisi';
 import { Header, Card, SectionTitle, Field, SmallButton, Chip, Empty, formatDate, formatJoinCode, shareText, confirmAction, HW_DELETE_MSG, sinifAdiBicim, SINIF_ALANI } from '../../teacher/ui';
 import { hwSummary } from '../../utils/homework';
 import { dayKey } from '../../utils/helpers';
@@ -29,31 +31,29 @@ export default function TeacherClassScreen({ route, navigation }) {
   // Ekranın vurgu rengi sınıfın kendi rengi: 5 sarı, 6 mavi, 7 mercan, 8 turkuaz; 5-C fuşya.
   const col = cls ? classColor(cls.name) : colors.accent;
   const [tab, setTab] = useState(route.params.tab || 'students');
-  const [sort, setSort] = useState('no'); // 'no' | 'durum'
-  const [filtre, setFiltre] = useState(null); // null | 'destek' | 'takip' | 'iyi' | 'yok'
+  const [sort, setSort] = useState('no'); // 'no' | 'uyari'
+  const [filtre, setFiltre] = useState(null); // null | 'uyari' | 'gozlenmedi'
   const [rename, setRename] = useState(null);
 
-  // Değerlendirme: her öğrenci için ödev / başarı / katılım ölçütleri ve tek durum (analytics.studentEvaluation).
+  // Değerlendirme (degerlendirme.js): öğrenme / ders içi gözlem / ödev AYRI; tek etiket yok, yalnız nedenli uyarılar.
   const all = useMemo(
-    () => (cls ? Object.values(cls.students).map((s) => ({ s, tot: studentEvaluation(s, cls, drills), ps: studentPatternStats(s) })) : []),
-    [cls, drills]
+    () => (cls ? Object.values(cls.students).map((s) => ({ s, oz: ogrenciOzeti(s, cls), ps: studentPatternStats(s) })) : []),
+    [cls]
   );
-  const sayilar = useMemo(() => {
-    const n = { destek: 0, takip: 0, iyi: 0, yok: 0 };
-    all.forEach((r) => (n[r.tot.durum] += 1));
-    return n;
-  }, [all]);
+  const sayilar = useMemo(
+    () => ({ uyari: all.filter((r) => r.oz.uyari.length).length, gozlenmedi: all.filter((r) => !r.oz.gozlem.n).length }),
+    [all]
+  );
+  const oneri = useMemo(() => (cls ? gozlemOnerisi(cls, 5) : []), [cls]);
   const rows = useMemo(() => {
     const byNo = (a, b) => (parseInt(a.s.no, 10) || 0) - (parseInt(b.s.no, 10) || 0) || String(a.s.no).localeCompare(String(b.s.no));
-    const r = all.filter((x) => !filtre || x.tot.durum === filtre);
-    if (sort === 'durum') r.sort((a, b) => EVAL_LEVELS[a.tot.durum].sira - EVAL_LEVELS[b.tot.durum].sira || a.tot.skor - b.tot.skor || byNo(a, b));
+    const r = all.filter((x) => !filtre || (filtre === 'uyari' ? x.oz.uyari.length : !x.oz.gozlem.n));
+    if (sort === 'uyari') r.sort((a, b) => b.oz.uyari.length - a.oz.uyari.length || byNo(a, b));
     else r.sort(byNo);
     return r;
   }, [all, sort, filtre]);
-  // Takip amber: temanın 'warning' rengi mercanla aynı olduğundan Destek'ten ayrılmıyordu.
-  const TAKIP = '#D97706';
-  const durumRenk = { destek: colors.danger, takip: TAKIP, iyi: colors.success, yok: colors.textFaint };
-  const seviyeRenk = (lv) => (lv === 'iyi' ? colors.success : lv === 'orta' ? TAKIP : lv === 'zayif' ? colors.danger : colors.textFaint);
+  const UYARI = '#D97706';
+  const ODAK = { uyari: { ad: 'Uyarısı olan', renk: UYARI }, gozlenmedi: { ad: 'Bu dönem gözlenmedi', renk: colors.textMuted } };
 
   // Sadece içinde veri olan kalıp sütunlarını göster (20 sütun telefonda boğar).
   const cols = useMemo(() => {
@@ -128,68 +128,75 @@ export default function TeacherClassScreen({ route, navigation }) {
 
             {all.length ? (
               <>
-                {/* Sınıfın özeti: dokununca o durumdakiler süzülür */}
+                {/* Dönüşümlü gözlem: bu derste değerlendirilecek birkaç öğrenci */}
+                {oneri.length ? (
+                  <Card onPress={() => navigation.navigate('Gozlem', { classId })} style={{ borderLeftWidth: 4, borderLeftColor: col }}>
+                    <Text style={{ color: colors.text, fontWeight: '800' }}>👀 Bugünün gözlemi · {oneri.length} öğrenci</Text>
+                    <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 2 }} numberOfLines={2}>
+                      {oneri.map((s) => `${s.no} ${s.nk || s.nick || ''}`.trim()).join(', ')}
+                    </Text>
+                    <Text style={{ color: colors.textFaint, fontSize: font.tiny, marginTop: 4 }}>
+                      Ders içinde bu öğrencileri izle, sonra 4 ölçütte değerlendir. Bu dönem en az gözlenenler önce gelir.
+                    </Text>
+                  </Card>
+                ) : null}
+
+                {/* Dikkat isteyenler: dokununca süzülür */}
                 <View style={st.ozet}>
-                  {['destek', 'takip', 'iyi', 'yok'].map((k) => (
+                  {['uyari', 'gozlenmedi'].map((k) => (
                     <Pressable
                       key={k}
                       onPress={() => setFiltre(filtre === k ? null : k)}
-                      style={[st.ozetKutu, { borderColor: filtre === k ? durumRenk[k] : colors.border, backgroundColor: filtre === k ? durumRenk[k] + '1A' : colors.card }]}
-                      accessibilityLabel={`${EVAL_LEVELS[k].ad}: ${sayilar[k]} öğrenci`}
+                      style={[st.ozetKutu, { borderColor: filtre === k ? ODAK[k].renk : colors.border, backgroundColor: filtre === k ? ODAK[k].renk + '1A' : colors.card }]}
+                      accessibilityLabel={`${ODAK[k].ad}: ${sayilar[k]} öğrenci`}
                     >
-                      <Text style={{ color: durumRenk[k], fontSize: 20, fontWeight: '900' }}>{sayilar[k]}</Text>
-                      <Text style={{ color: colors.textMuted, fontSize: font.tiny, fontWeight: '800' }}>{EVAL_LEVELS[k].ad}</Text>
+                      <Text style={{ color: sayilar[k] ? ODAK[k].renk : colors.textFaint, fontSize: 20, fontWeight: '900' }}>{sayilar[k]}</Text>
+                      <Text style={{ color: colors.textMuted, fontSize: font.tiny, fontWeight: '800' }}>{ODAK[k].ad}</Text>
                     </Pressable>
                   ))}
                 </View>
                 <View style={st.sortRow}>
                   <Chip small label="Numara sırası" active={sort === 'no'} onPress={() => setSort('no')} />
-                  <Chip small label="Önce desteğe ihtiyacı olan" active={sort === 'durum'} onPress={() => setSort('durum')} />
-                  {filtre ? <Chip small label={`✕ ${EVAL_LEVELS[filtre].ad} süzgeci`} active onPress={() => setFiltre(null)} /> : null}
+                  <Chip small label="Önce uyarısı olan" active={sort === 'uyari'} onPress={() => setSort('uyari')} />
+                  {filtre ? <Chip small label={`✕ ${ODAK[filtre].ad}`} active onPress={() => setFiltre(null)} /> : null}
                 </View>
                 <ScrollView horizontal showsHorizontalScrollIndicator>
                   <View>
                     <View style={st.gridRow}>
                       <Text style={[st.nameCol, st.headCell, { color: colors.textMuted }]}>Öğrenci</Text>
-                      <Text style={[st.durumCol, st.headCell, { color: colors.textMuted }]}>Durum</Text>
                       <Text style={[st.numCol, st.headCell, { color: colors.textMuted }]}>Ödev</Text>
-                      <Text style={[st.numCol, st.headCell, { color: colors.textMuted }]}>Başarı</Text>
-                      <Text style={[st.numCol, st.headCell, { color: colors.textMuted }]}>Katılım</Text>
+                      <Text style={[st.numCol, st.headCell, { color: colors.textMuted }]}>Gözlem</Text>
+                      <Text style={[st.numCol, st.headCell, { color: colors.textMuted }]}>Çıktı</Text>
                       {(drills ? cols : []).map((p) => (
                         <Text key={p.id} style={[st.cell, st.headCell, { color: p.color }]} numberOfLines={2}>
                           {p.name.replace(/\s+/g, '')}
                         </Text>
                       ))}
                     </View>
-                    {rows.map(({ s, tot, ps }) => (
+                    {rows.map(({ s, oz, ps }) => (
                       <Pressable key={s.id} style={[st.gridRow, { borderColor: colors.border }]} onPress={() => navigation.navigate('TeacherStudent', { classId, studentId: s.id })}>
                         <View style={st.nameCol}>
                           <Text style={{ color: colors.text, fontWeight: '800' }} numberOfLines={1}>
                             {t.cloudOn ? (s.joined ? '📱 ' : '◌ ') : ''}{s.no} {s.nk || s.nick || ''}
                           </Text>
-                          {tot.neden.length ? (
-                            <Text style={{ color: durumRenk[tot.durum], fontSize: 11, fontWeight: '700', marginTop: 1 }} numberOfLines={1}>
-                              {tot.neden.join(' · ')}
+                          {oz.uyari.map((u, i) => (
+                            <Text key={i} style={{ color: UYARI, fontSize: 11, fontWeight: '700', marginTop: 1 }} numberOfLines={1}>
+                              ⚠️ {u.metin}
                             </Text>
-                          ) : null}
+                          ))}
                           <View style={{ flexDirection: 'row', gap: 6, marginTop: 4 }}>
-                            <MiniPM label="+" color={colors.success} onPress={() => t.addPoint(classId, s.id, 1)} />
-                            <MiniPM label="−" color={colors.danger} onPress={() => t.addPoint(classId, s.id, -1)} />
+                            <MiniPM label="⭐" color={colors.success} onPress={() => t.addPoint(classId, s.id, 1, 'Katılım')} />
                           </View>
                         </View>
-                        <View style={st.durumCol}>
-                          <View style={[st.durumRozet, { backgroundColor: durumRenk[tot.durum] + '22', borderColor: durumRenk[tot.durum] }]}>
-                            <Text style={{ color: durumRenk[tot.durum], fontSize: 11, fontWeight: '900' }}>{EVAL_LEVELS[tot.durum].ad}</Text>
-                          </View>
+                        <Text style={[st.numCol, { color: oz.odev.geciken.length ? UYARI : colors.text, fontWeight: '800' }]}>
+                          {oz.odev.beklenen ? `${oz.odev.yapilan}/${oz.odev.beklenen}` : '—'}
+                        </Text>
+                        <View style={st.numCol}>
+                          <Text style={{ color: duzeyRenk(duzeyOf(oz.gozlem.ort), colors), fontWeight: '800', textAlign: 'center' }}>{ortYaz(oz.gozlem.ort)}</Text>
+                          {oz.gozlem.n ? <Text style={{ color: colors.textFaint, fontSize: 10, textAlign: 'center' }}>{oz.gozlem.n} kez</Text> : null}
                         </View>
-                        <Text style={[st.numCol, { color: seviyeRenk(tot.olcut.odev.seviye), fontWeight: '800' }]}>
-                          {tot.olcut.odev.beklenen ? `${tot.olcut.odev.yapilan}/${tot.olcut.odev.beklenen}` : '—'}
-                        </Text>
-                        <Text style={[st.numCol, { color: seviyeRenk(tot.olcut.basari.seviye), fontWeight: '800' }]}>
-                          {tot.olcut.basari.oran != null ? `%${Math.round(tot.olcut.basari.oran * 100)}` : '—'}
-                        </Text>
-                        <Text style={[st.numCol, { color: seviyeRenk(tot.olcut.katilim.seviye), fontWeight: '800' }]}>
-                          {tot.olcut.katilim.seviye ? `${tot.points > 0 ? '+' : ''}${tot.points}` : '—'}
+                        <Text style={[st.numCol, { color: colors.text, fontWeight: '800' }]}>
+                          {oz.cikti.toplam ? `${oz.cikti.kazanmis}/${oz.cikti.toplam}` : '—'}
                         </Text>
                         {(drills ? cols : []).map((p) => (
                           <View key={p.id} style={[st.cell, { alignItems: 'center', justifyContent: 'center' }]}>
@@ -200,13 +207,13 @@ export default function TeacherClassScreen({ route, navigation }) {
                         ))}
                       </Pressable>
                     ))}
-                    {!rows.length ? <Text style={{ color: colors.textMuted, padding: spacing.md }}>Bu durumda öğrenci yok.</Text> : null}
+                    {!rows.length ? <Text style={{ color: colors.textMuted, padding: spacing.md }}>Bu süzgeçte öğrenci yok.</Text> : null}
                   </View>
                 </ScrollView>
                 <Text style={{ color: colors.textFaint, fontSize: font.tiny, marginTop: spacing.sm, lineHeight: 17 }}>
-                  Durum üç ölçüte bakar ve en zayıf olanı gösterir.{'\n'}
-                  Ödev: teslim oranı (son günü geçen ödevler) · Başarı: {drills ? 'cümle doğru oranı' : 'verdiğin notların ortalaması'} — ikisinde %80+ iyi, %50–79 takip, %50 altı destek.{'\n'}
-                  Katılım: artı/eksi toplamı — +2 ve üstü iyi, −1…+1 takip, −2 ve altı destek. “—” = henüz veri yok.
+                  Üç alan ayrı değerlendirilir, tek bir etikette birleştirilmez.{'\n'}
+                  Ödev: teslim edilen / son günü geçen · Gözlem: ders içi gözlem ortalaması ({donem().ad}, 4 üzerinden) · Çıktı: test ve denemelerde kazanılan / soru gelen öğrenme çıktısı.{'\n'}
+                  ⚠️ yalnız dikkat isteyen durumlarda, nedeniyle çıkar. ⭐ öğrencinin yıldızıdır; değerlendirmeye girmez. “—” = henüz veri yok.
                 </Text>
               </>
             ) : null}
@@ -426,14 +433,14 @@ const st = StyleSheet.create({
   tabs: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth },
   tab: { flex: 1, alignItems: 'center', paddingVertical: 12, borderBottomWidth: 3, borderBottomColor: 'transparent' },
   sortRow: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: spacing.sm },
-  ozet: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm },
+  ozet: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm, marginTop: spacing.sm },
   ozetKutu: { flex: 1, alignItems: 'center', borderWidth: 1.5, borderRadius: radius.md, paddingVertical: 8 },
   durumCol: { width: 70, alignItems: 'center', justifyContent: 'center' },
   durumRozet: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
   gridRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 6, borderBottomWidth: StyleSheet.hairlineWidth },
   headCell: { fontSize: 10, fontWeight: '800', textAlign: 'center' },
-  nameCol: { width: 130, paddingRight: 6, textAlign: 'left' },
-  numCol: { width: 48, textAlign: 'center', fontSize: font.small },
+  nameCol: { width: 200, paddingRight: 6, textAlign: 'left' },
+  numCol: { width: 56, textAlign: 'center', fontSize: font.small },
   cell: { width: CELL + 18 },
   dot: { width: CELL, height: CELL, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   dotT: { color: '#fff', fontSize: 11, fontWeight: '900' },

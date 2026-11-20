@@ -67,6 +67,7 @@ import BranchSelectScreen from './src/screens/BranchSelectScreen';
 import TaskScreen from './src/screens/TaskScreen';
 import TaskCreateScreen from './src/screens/teacher/TaskCreateScreen';
 import ClassPointsScreen from './src/screens/teacher/ClassPointsScreen';
+import GozlemScreen from './src/screens/teacher/GozlemScreen';
 import QuizCreateScreen from './src/screens/teacher/QuizCreateScreen';
 import QuizScreen from './src/screens/QuizScreen';
 import ExamScreen from './src/screens/ExamScreen';
@@ -225,6 +226,7 @@ function RootNavigator() {
             <Stack.Screen name="HomeworkCreate" component={HomeworkCreateScreen} />
             <Stack.Screen name="TaskCreate" component={TaskCreateScreen} />
             <Stack.Screen name="ClassPoints" component={ClassPointsScreen} />
+            <Stack.Screen name="Gozlem" component={GozlemScreen} />
             <Stack.Screen name="QuizCreate" component={QuizCreateScreen} />
             <Stack.Screen name="TopicTree" component={TopicTreeScreen} />
             <Stack.Screen name="OwnQuestion" component={OwnQuestionScreen} />

@@ -8,7 +8,8 @@ import { PATTERNS, SENTENCE_BY_ID } from '../../data/patterns';
 import { studentPatternStats, studentTotals, accColor, addDays, POINT_TAGS } from '../../teacher/analytics';
 import { Header, Card, SectionTitle, Field, SmallButton, Chip, Stat, Empty, formatDate, formatTime, confirmAction, notify } from '../../teacher/ui';
 import PointsPanel from '../../teacher/PointsPanel';
-import StudentProgressChart from '../../teacher/StudentProgressChart';
+import GozlemGirisi, { duzeyRenk } from '../../teacher/GozlemGirisi';
+import { OLCUTLER, DUZEYLER, CIKTI_DURUM, gozlemOzeti, ciktiDurumu, odevDurumu, uyarilar, donemSonuOnerisi, duzeyOf, ortYaz, donem } from '../../teacher/degerlendirme';
 import { dayKey } from '../../utils/helpers';
 import { useRole } from '../../context/RoleContext';
 
@@ -25,6 +26,19 @@ export default function TeacherStudentScreen({ route, navigation }) {
   const [remind, setRemind] = useState(null);
   const [edit, setEdit] = useState(null);
   const [link, setLink] = useState(null);
+
+  const [gozlemAc, setGozlemAc] = useState(null);
+  const od = useMemo(() => (s ? odevDurumu(s, cls) : null), [s, cls]);
+  const gz = useMemo(() => (s ? gozlemOzeti(s) : null), [s]);
+  const cikti = useMemo(() => (s ? ciktiDurumu(s, cls) : []), [s, cls]);
+  const ciktiSay = useMemo(() => {
+    const v = cikti.filter((c) => c.durum !== 'az');
+    return { kazanmis: v.filter((c) => c.durum === 'kazanmis').length, toplam: v.length };
+  }, [cikti]);
+  const uyari = useMemo(() => (s ? uyarilar(s, cls) : []), [s, cls]);
+  const oneri = useMemo(() => (s ? donemSonuOnerisi(s) : null), [s]);
+  const gozlemler = useMemo(() => (s ? [...(s.gozlem || [])].sort((a, b) => b.at - a.at).slice(0, 15) : []), [s]);
+  const CIKTI_RENK = (d) => (d === 'kazanmis' ? colors.success : d === 'gelisiyor' ? '#D97706' : d === 'henuz' ? colors.danger : colors.textFaint);
 
   const ps = useMemo(() => (s ? studentPatternStats(s) : {}), [s]);
   const tot = useMemo(() => (s ? studentTotals(s) : null), [s]);
@@ -84,8 +98,9 @@ export default function TeacherStudentScreen({ route, navigation }) {
 
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>
           {drills ? <Stat value={tot.t ? `%${Math.round(tot.acc * 100)}` : '—'} label={`${tot.p} doğru / ${tot.f} yanlış`} color={accColor(tot.acc, colors)} /> : null}
-          <Stat value={`${tot.points > 0 ? '+' : ''}${tot.points}`} label="puan" color={tot.points >= 0 ? colors.success : colors.danger} />
-          <Stat value={s.submissions.length} label="teslim" />
+          <Stat value={od.beklenen ? `${od.yapilan}/${od.beklenen}` : '—'} label="ödev teslim" color={od.geciken.length ? '#D97706' : undefined} />
+          <Stat value={ortYaz(gz.ort)} label={`gözlem (${gz.n} kez)`} color={duzeyRenk(duzeyOf(gz.ort), colors)} />
+          <Stat value={ciktiSay.toplam ? `${ciktiSay.kazanmis}/${ciktiSay.toplam}` : '—'} label="çıktı kazanmış" />
         </View>
         <Text style={{ color: colors.textMuted, fontSize: font.tiny, marginTop: 6 }}>Son çalışma: {formatTime(tot.last)}</Text>
 
@@ -131,13 +146,86 @@ export default function TeacherStudentScreen({ route, navigation }) {
           </Card>
         ) : null}
 
-        {/* --- Puan: gün seç + kategori satırlarında biriken puan --- */}
-        <SectionTitle>PUAN</SectionTitle>
-        <PointsPanel student={s} colors={colors} onAdd={(d, tg, at) => t.addPoint(classId, studentId, d, tg, at)} onRemove={(pid) => t.removePoint(classId, studentId, pid)} />
+        {/* --- Dikkat: yalnız nedenli uyarılar (etiket yok) --- */}
+        {uyari.length ? (
+          <Card style={{ marginTop: spacing.md, borderLeftWidth: 4, borderLeftColor: '#D97706' }}>
+            <Text style={{ color: colors.text, fontWeight: '800' }}>⚠️ Dikkat</Text>
+            {uyari.map((u, i) => (
+              <Text key={i} style={{ color: colors.textMuted, marginTop: 4 }}>• {u.metin}</Text>
+            ))}
+          </Card>
+        ) : null}
 
-        {/* --- Yıl içinde gelişim grafiği --- */}
-        <SectionTitle>YIL İÇİNDE GELİŞİM</SectionTitle>
-        <StudentProgressChart student={s} colors={colors} />
+        {/* --- 1. Öğrenme: çıktı bazında, test/deneme sonuçlarından kendiliğinden --- */}
+        <SectionTitle>ÖĞRENME ÇIKTILARI</SectionTitle>
+        {cikti.length === 0 ? (
+          <Empty text="Henüz veri yok. Soru havuzundan test ya da deneme çözdükçe her öğrenme çıktısı için durum kendiliğinden oluşur." />
+        ) : (
+          <Card>
+            {cikti.map((c) => (
+              <View key={c.kod} style={[st.line, { borderColor: colors.border }]}>
+                <Text style={{ color: colors.text, fontWeight: '800', flex: 1 }}>{c.kod}</Text>
+                <Text style={{ color: colors.textMuted, fontSize: font.small, marginRight: spacing.sm }}>{c.t} soruda {c.d} doğru</Text>
+                <Text style={{ color: CIKTI_RENK(c.durum), fontWeight: '800', fontSize: font.small, width: 86, textAlign: 'right' }}>{CIKTI_DURUM[c.durum]}</Text>
+              </View>
+            ))}
+            <Text style={{ color: colors.textFaint, fontSize: font.tiny, marginTop: 6 }}>Kazanmış %80+, gelişiyor %50–79, henüz değil %50 altı; tek soruda “az veri”.</Text>
+          </Card>
+        )}
+
+        {/* --- 2. Ders içi çalışma: dereceli puanlama anahtarı --- */}
+        <SectionTitle right={gozlemAc ? null : <SmallButton title="＋ Gözlem" onPress={() => setGozlemAc({})} />}>DERS İÇİ GÖZLEM · {donem().ad.toUpperCase()}</SectionTitle>
+        {gozlemAc ? (
+          <Card>
+            <GozlemGirisi value={gozlemAc} onChange={setGozlemAc} />
+            <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm }}>
+              <SmallButton title="Kaydet" filled disabled={!Object.values(gozlemAc).some(Boolean)} onPress={() => { t.addGozlem(classId, studentId, gozlemAc); setGozlemAc(null); }} />
+              <SmallButton title="Vazgeç" onPress={() => setGozlemAc(null)} />
+            </View>
+          </Card>
+        ) : null}
+        <Card>
+          {OLCUTLER.map((o) => {
+            const x = gz.olcut[o.k];
+            const d = duzeyOf(x.ort);
+            return (
+              <View key={o.k} style={[st.line, { borderColor: colors.border }]}>
+                <Text style={{ color: colors.text, flex: 1 }}>{o.e} {o.ad}</Text>
+                <Text style={{ color: duzeyRenk(d, colors), fontWeight: '800' }}>{x.ort != null ? `${ortYaz(x.ort)} · ${DUZEYLER[d]}` : '—'}</Text>
+              </View>
+            );
+          })}
+          {oneri ? (
+            <View style={{ marginTop: spacing.sm }}>
+              <Text style={{ color: colors.text, fontWeight: '800' }}>Dönem sonu not önerisi: {oneri.puan}</Text>
+              <Text style={{ color: colors.textFaint, fontSize: font.tiny, marginTop: 2 }}>
+                {oneri.n} gözlemin ortalaması {ortYaz(oneri.ort)} / 4 → 100 üzerinden. Yalnız öneridir; notu sen verirsin.
+              </Text>
+            </View>
+          ) : (
+            <Text style={{ color: colors.textFaint, fontSize: font.tiny, marginTop: spacing.sm }}>Dönem sonu not önerisi için bu dönem en az 2 gözlem gerekir.</Text>
+          )}
+          {gozlemler.length ? (
+            <>
+              <Text style={{ color: colors.textMuted, fontSize: font.tiny, fontWeight: '900', letterSpacing: 1, marginTop: spacing.md }}>KAYITLAR</Text>
+              {gozlemler.map((g) => (
+                <View key={g.id} style={[st.line, { borderColor: colors.border }]}>
+                  <Text style={{ color: colors.textMuted, fontSize: font.small, width: 70 }}>{formatDate(dayKey(new Date(g.at)))}</Text>
+                  <Text style={{ color: colors.text, fontSize: font.small, flex: 1 }}>
+                    {OLCUTLER.filter((o) => g.p[o.k]).map((o) => `${o.e} ${g.p[o.k]}`).join('   ')}
+                  </Text>
+                  <Pressable onPress={() => t.removeGozlem(classId, studentId, g.id)} hitSlop={8} accessibilityLabel="Gözlemi sil">
+                    <Text style={{ color: colors.textFaint }}>✕</Text>
+                  </Pressable>
+                </View>
+              ))}
+            </>
+          ) : null}
+        </Card>
+
+        {/* --- Yıldız (öğrenci görür) + davranış kaydı (yalnız öğretmen); değerlendirmeye girmez --- */}
+        <SectionTitle>⭐ YILDIZ VE DAVRANIŞ KAYDI</SectionTitle>
+        <PointsPanel student={s} colors={colors} onAdd={(d, tg, at) => t.addPoint(classId, studentId, d, tg, at)} onRemove={(pid) => t.removePoint(classId, studentId, pid)} />
 
         {/* --- Notlar --- */}
         <SectionTitle>NOTLAR & HATIRLATICI</SectionTitle>

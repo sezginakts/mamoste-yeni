@@ -63,9 +63,11 @@ export default function PointsPanel({ student, onAdd, onRemove, colors: disRenk 
         {POINT_MINUS.some((x) => toplam[x.tag]) ? `  ·  ${POINT_MINUS.map((x) => `${x.e} ${toplam[x.tag] || 0}`).join('  ')}` : ''}
       </Text>
 
-      <Text style={[st.grup, { color: colors.textMuted }]}>BUGÜNE PUAN VER</Text>
+      <Text style={[st.grup, { color: colors.textMuted }]}>BUGÜN YILDIZ VER</Text>
       <View style={st.sira}>{POINT_PLUS.map((x) => satir(x, 1))}</View>
-      <View style={[st.sira, { marginTop: 6 }]}>{POINT_MINUS.map((x) => satir(x, -1))}</View>
+      <Text style={[st.grup, { color: colors.textMuted }]}>DAVRANIŞ KAYDI · YALNIZ SEN GÖRÜRSÜN</Text>
+      <View style={st.sira}>{POINT_MINUS.map((x) => satir(x, -1))}</View>
+      <Text style={{ color: colors.textFaint, fontSize: font.tiny, marginTop: 6 }}>Yıldızlar ve davranış kayıtları değerlendirmeye (gözlem, çıktı, ödev) girmez.</Text>
 
       {kayitlar.length ? (
         <>

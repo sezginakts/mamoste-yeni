@@ -334,6 +334,19 @@ export function TeacherProvider({ children }) {
     if (p) pointSync(cls, s0, p.at, p.tag, 0);
     mutateStudent(classId, sid, (s) => (s.points = s.points.filter((x) => x.id !== pid)));
   };
+  // ---- Ders içi gözlem (dereceli puanlama anahtarı, degerlendirme.js) ----
+  // p: { hazirlik, katilim, isbirligi, sorumluluk } (1–4; boş bırakılan ölçüt yazılmaz). Aynı gün tek kayıt:
+  // gün içinde yeniden girilirse eskisinin üstüne yazılır. Yalnız cihazda (sunucuya gitmez; yedekte vardır).
+  const addGozlem = (classId, sid, p) =>
+    mutateStudent(classId, sid, (s) => {
+      const temiz = Object.fromEntries(Object.entries(p || {}).filter(([, v]) => v >= 1 && v <= 4));
+      if (!Object.keys(temiz).length) return;
+      const gun = new Date().toDateString();
+      s.gozlem = (s.gozlem || []).filter((g) => new Date(g.at).toDateString() !== gun);
+      s.gozlem.push({ id: shortId(), at: Date.now(), p: temiz });
+    });
+  const removeGozlem = (classId, sid, gid) => mutateStudent(classId, sid, (s) => (s.gozlem = (s.gozlem || []).filter((g) => g.id !== gid)));
+
   // Haftalık sınıf sıralaması öğrencilere açık mı (varsayılan açık). Sunucuya yazılır; yoksa yalnız cihazda.
   const setLeaderboard = (classId, on) => {
     const cls = classesRef.current[classId];
@@ -477,6 +490,8 @@ export function TeacherProvider({ children }) {
     updateStudent,
     removeStudent,
     addPoint,
+    addGozlem,
+    removeGozlem,
     removePoint,
     setLeaderboard,
     setReview,
