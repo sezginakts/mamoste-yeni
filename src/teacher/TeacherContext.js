@@ -302,6 +302,7 @@ export function TeacherProvider({ children }) {
   // Puan derste verilir: hep BUGÜNE yazılır (ileri tarihli puan yok). Aynı gün + aynı etiket TEK kayıtta birikir
   // (+1 +1 → +2). per: dersin saati (programdan; isteğe bağlı). Giriş yapılmışsa sunucuya da yazılır (class_points);
   // sunucuda tablo yoksa sessizce geçer, cihazdaki kayıt asıldır.
+  const HAZIRLIK = { 'Hazırlıklı': 1, 'Hazırlıksız': -1 };
   const pointSync = (cls, s, at, tag, total) => {
     if (!userId || !cls || !cls.rid || !s || !s.rid) return;
     cloudSetPoint(cls.rid, s.rid, dayKey(new Date(at)), tag, total).catch(() => {});
@@ -312,6 +313,21 @@ export function TeacherProvider({ children }) {
     const etiket = tag || null;
     const cls = classesRef.current[classId];
     const s0 = cls && cls.students[sid];
+    // Hazırlık günde TEK durumdur: Hazırlıklı (+1) ya da Hazırlıksız (−1), ikisi birden olmaz, birikmez.
+    // Aynısına yeniden dokunmak (ya da ters yönde −1) kaydı geri alır; ötekine dokunmak değiştirir.
+    if (HAZIRLIK[etiket]) {
+      const bugunku = (t) => s0 && (s0.points || []).find((p) => p.tag === t && new Date(p.at).toDateString() === gun);
+      const oteki = etiket === 'Hazırlıklı' ? 'Hazırlıksız' : 'Hazırlıklı';
+      const ayni = bugunku(etiket);
+      const ekle = !ayni && Math.sign(d) === HAZIRLIK[etiket];
+      if (bugunku(oteki)) pointSync(cls, s0, zaman, oteki, 0);
+      pointSync(cls, s0, zaman, etiket, ekle ? HAZIRLIK[etiket] : 0);
+      mutateStudent(classId, sid, (s) => {
+        s.points = (s.points || []).filter((p) => !(HAZIRLIK[p.tag] && new Date(p.at).toDateString() === gun && (p.tag === oteki || p.tag === etiket)));
+        if (ekle) s.points.push({ id: shortId(), d: HAZIRLIK[etiket], tag: etiket, at: zaman, ...(per ? { per } : {}) });
+      });
+      return;
+    }
     const once = s0 && (s0.points || []).find((p) => (p.tag || null) === etiket && new Date(p.at).toDateString() === gun);
     pointSync(cls, s0, zaman, etiket, (once ? once.d : 0) + d);
     mutateStudent(classId, sid, (s) => {

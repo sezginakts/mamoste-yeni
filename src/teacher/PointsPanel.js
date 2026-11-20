@@ -8,7 +8,8 @@ import { spacing, font, radius } from '../theme';
 import { useTheme } from '../context/ThemeContext';
 import { pointsOnDay, pointsThisWeek, pointsByTag, pointTag, POINT_PLUS, POINT_MINUS, POINT_EMOJI } from './analytics';
 
-const GUN_ADI = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+const HAZIRLIK_ETIKET = ['Hazırlıklı', 'Hazırlıksız'];
+const GUN_ADI =['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 const AY_ADI = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 const gunYaz = (ms) => {
   const d = new Date(ms);
@@ -30,6 +31,21 @@ export default function PointsPanel({ student, onAdd, onRemove, colors: disRenk 
   const satir = (x, d) => {
     const n = bugun.etiketler[x.tag] || 0;
     const renk = d > 0 ? colors.success : colors.danger;
+    // Hazırlık günde tek durum: işaretliyse "✓ bugün", yeniden dokunmak geri alır.
+    if (HAZIRLIK_ETIKET.includes(x.tag)) {
+      return (
+        <Pressable
+          key={x.tag}
+          onPress={() => onAdd(d, x.tag)}
+          style={[st.secenek, { borderColor: renk, backgroundColor: n ? renk + '2A' : d > 0 ? renk + '14' : 'transparent', borderWidth: n ? 2.5 : 1.5 }]}
+          accessibilityLabel={`${x.tag}${n ? ' (bugün işaretli, geri almak için dokun)' : ''}`}
+        >
+          <Text style={{ fontSize: 18 }}>{x.e}</Text>
+          <Text style={{ color: colors.text, fontWeight: '800', fontSize: font.tiny }} numberOfLines={1}>{x.tag}</Text>
+          <Text style={{ color: renk, fontWeight: '900', fontSize: font.small }}>{n ? '✓ bugün' : d > 0 ? '+1' : '−1'}</Text>
+        </Pressable>
+      );
+    }
     return (
       <Pressable
         key={x.tag}
@@ -74,11 +90,18 @@ export default function PointsPanel({ student, onAdd, onRemove, colors: disRenk 
           <Text style={[st.grup, { color: colors.textMuted }]}>SON KAYITLAR</Text>
           {kayitlar.map((p) => {
             const tag = pointTag(p.tag, p.d);
+            // Bugünkü birikmiş kayıtta (ör. +4) birer birer geri alınır; ✕ kaydın tamamını siler.
+            const birGeri = Math.abs(p.d) > 1 && new Date(p.at).toDateString() === new Date().toDateString() && p.tag === tag && !HAZIRLIK_ETIKET.includes(tag);
             return (
               <View key={p.id} style={[st.kayit, { borderTopColor: colors.border }]}>
                 <Text style={{ color: p.d > 0 ? colors.success : colors.danger, fontWeight: '900', width: 40 }}>{p.d > 0 ? `+${p.d}` : p.d}</Text>
                 <Text style={{ color: colors.text, flex: 1 }}>{POINT_EMOJI[tag] || ''} {tag}</Text>
                 <Text style={{ color: colors.textFaint, fontSize: font.tiny, marginRight: spacing.sm }}>{gunYaz(p.at)}{p.per ? ` · ${p.per}. ders` : ''}</Text>
+                {birGeri ? (
+                  <Pressable onPress={() => onAdd(p.d > 0 ? -1 : 1, tag)} hitSlop={6} style={[st.geri, { borderColor: colors.border }]} accessibilityLabel={`${tag} kaydından 1 geri al`}>
+                    <Text style={{ color: colors.textMuted, fontWeight: '800', fontSize: font.tiny }}>1 geri al</Text>
+                  </Pressable>
+                ) : null}
                 <Pressable onPress={() => onRemove(p.id)} hitSlop={8} accessibilityLabel="Kaydı sil">
                   <Text style={{ color: colors.textFaint }}>✕</Text>
                 </Pressable>
@@ -97,5 +120,6 @@ const st = StyleSheet.create({
   grup: { fontSize: font.tiny, fontWeight: '900', letterSpacing: 1, marginTop: spacing.md, marginBottom: 6 },
   sira: { flexDirection: 'row', gap: 6 },
   secenek: { flex: 1, borderWidth: 1.5, borderRadius: radius.md, paddingVertical: 6, alignItems: 'center', gap: 1 },
+  geri: { borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 3, marginRight: spacing.sm },
   kayit: { flexDirection: 'row', alignItems: 'center', paddingVertical: 6, borderTopWidth: StyleSheet.hairlineWidth },
 });
