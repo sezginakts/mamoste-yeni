@@ -1,4 +1,5 @@
 // Ödev gönderildi: öğrencilere sunucudan gider (bildirimle). Altında kim teslim etti / etmedi.
+// Görev ödevinde teslim edenlerin listesi: her teslime geri bildirim ve puan buradan (GorevTeslim).
 import React, { useEffect } from 'react';
 import { View, Text, ScrollView, Platform, Alert } from 'react-native';
 import { spacing, font } from '../../theme';
@@ -7,6 +8,7 @@ import { useTeacher } from '../../teacher/TeacherContext';
 import { homeworkStatus, progressOf } from '../../teacher/analytics';
 import { hwSummary } from '../../utils/homework';
 import { Header, Card, SmallButton, SectionTitle, formatDate, confirmAction, HW_DELETE_MSG } from '../../teacher/ui';
+import GorevTeslim from '../../teacher/GorevTeslim';
 
 export default function HomeworkShareScreen({ route, navigation }) {
   const { classId, hwIds } = route.params;
@@ -88,6 +90,23 @@ export default function HomeworkShareScreen({ route, navigation }) {
                   ⚠️ Eski sürümde, testi çözmeden "Tamamladım" dedi (uygulamasını güncellemeli): {s.stale.map((m) => `${m.no}${m.nk ? ' ' + m.nk : ''}`).join(', ')}
                 </Text>
               ) : null}
+              {hw.type === 'task'
+                ? (() => {
+                    // Teslim edenler (en yenisi üstte): her birine geri bildirim + puan.
+                    const teslimler = Object.values(cls.students)
+                      .map((m) => ({ m, x: (m.submissions || []).find((x) => x.h === hw.id && x.task) }))
+                      .filter((r) => r.x)
+                      .sort((a, b) => b.x.at - a.x.at);
+                    return teslimler.length ? (
+                      <View style={{ marginTop: spacing.sm }}>
+                        <Text style={{ color: colors.textMuted, fontSize: font.tiny, fontWeight: '900', letterSpacing: 1 }}>TESLİM EDENLER</Text>
+                        {teslimler.map(({ m, x }) => (
+                          <GorevTeslim key={m.id} classId={cls.id} student={m} x={x} />
+                        ))}
+                      </View>
+                    ) : null;
+                  })()
+                : null}
               {s.notStarted.length ? (
                 <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 4 }}>
                   ○ Başlamadı: {s.notStarted.map((m) => `${m.no}${m.nk ? ' ' + m.nk : ''}`).join(', ')}

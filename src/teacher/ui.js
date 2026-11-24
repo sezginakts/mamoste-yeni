@@ -6,19 +6,21 @@ import QRCode from 'react-native-qrcode-svg';
 import { radius, spacing, font } from '../theme';
 import { useTheme } from '../context/ThemeContext';
 
-export function Header({ title, subtitle, onBack, right }) {
+// renk: { zemin, yazi, soluk, cizgi } — ekrana özel tema (ör. sınıf ekranı); verilmezse uygulamanın teması.
+export function Header({ title, subtitle, onBack, right, renk }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const r = renk || {};
   return (
-    <View style={[s.header, { paddingTop: insets.top + spacing.sm, backgroundColor: colors.bg, borderColor: colors.border }]}>
+    <View style={[s.header, { paddingTop: insets.top + spacing.sm, backgroundColor: r.zemin || colors.bg, borderColor: r.cizgi || colors.border }]}>
       {onBack ? (
         <Pressable onPress={onBack} hitSlop={12} accessibilityLabel="Geri" style={s.back}>
-          <Text style={{ fontSize: 22, color: colors.text }}>←</Text>
+          <Text style={{ fontSize: 22, color: r.yazi || colors.text }}>←</Text>
         </Pressable>
       ) : null}
       <View style={{ flex: 1 }}>
-        <Text style={[s.hTitle, { color: colors.text }]} numberOfLines={1}>{title}</Text>
-        {subtitle ? <Text style={[s.hSub, { color: colors.textMuted }]} numberOfLines={1}>{subtitle}</Text> : null}
+        <Text style={[s.hTitle, { color: r.yazi || colors.text }]} numberOfLines={1}>{title}</Text>
+        {subtitle ? <Text style={[s.hSub, { color: r.soluk || colors.textMuted }]} numberOfLines={1}>{subtitle}</Text> : null}
       </View>
       {right}
     </View>
@@ -49,12 +51,14 @@ export function SectionTitle({ children, right }) {
 export function Chip({ label, active, onPress, color, small }) {
   const { colors } = useTheme();
   const c = color || colors.accent;
+  // Sınıf temasında (koyuYazi) seçili çipin yazısı da siyah; çerçeve ve zemin tonu vurgu renginde kalır.
+  const yazi = active && !(colors.koyuYazi && c === colors.accent) ? c : colors.text;
   return (
     <Pressable
       onPress={onPress}
       style={[s.chip, small && s.chipSmall, { borderColor: active ? c : colors.border, backgroundColor: active ? c + '22' : colors.card }]}
     >
-      <Text style={[s.chipText, small && { fontSize: font.tiny }, { color: active ? c : colors.text }]}>{label}</Text>
+      <Text style={[s.chipText, small && { fontSize: font.tiny }, { color: yazi }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -76,13 +80,17 @@ export function Field({ label, ...props }) {
 export function SmallButton({ title, onPress, color, filled, style, disabled }) {
   const { colors } = useTheme();
   const c = color || colors.accent;
+  // Sınıf temasında (koyuYazi) vurgu renkli düğme: yazı siyah, dolu düğme sıra sarısı zeminde (kırmızı gibi özel renk aynen kalır).
+  const tema = colors.koyuYazi && c === colors.accent;
+  const zemin = filled ? (tema ? colors.dolgu : c) : 'transparent';
+  const yazi = tema ? colors.text : filled ? '#fff' : c;
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      style={({ pressed }) => [s.sb, { borderColor: c, backgroundColor: filled ? c : 'transparent' }, pressed && { opacity: 0.8 }, disabled && { opacity: 0.4 }, style]}
+      style={({ pressed }) => [s.sb, { borderColor: c, backgroundColor: zemin }, pressed && { opacity: 0.8 }, disabled && { opacity: 0.4 }, style]}
     >
-      <Text style={[s.sbText, { color: filled ? '#fff' : c }]}>{title}</Text>
+      <Text style={[s.sbText, { color: yazi }]}>{title}</Text>
     </Pressable>
   );
 }
@@ -102,6 +110,17 @@ export const SINIF_ALANI = { autoCapitalize: 'characters', autoCorrect: false };
 export const formatJoinCode =(c) => (c && c.length === 8 ? `${c.slice(0, 4)}-${c.slice(4)}` : c || '');
 
 // Metni panoya kopyala / paylaş (WhatsApp vb.). Web'de panoya kopyalar.
+// Panoya kopyala (web: tarayıcı panosu, telefon: expo-clipboard). Döner: true / false.
+export async function kopyala(metin) {
+  try {
+    if (Platform.OS === 'web') await navigator.clipboard.writeText(metin);
+    else await require('expo-clipboard').setStringAsync(metin);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
 export async function shareText(message) {
   if (Platform.OS === 'web') {
     try {

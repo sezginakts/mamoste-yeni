@@ -88,3 +88,47 @@ export function useThemedStyles(factory) {
   const { colors, shadow } = useTheme();
   return useMemo(() => factory(colors, shadow), [colors, shadow, factory]);
 }
+
+// Sınıf teması (kullanıcı isteği, 2026-11-23): sınıf ekranı ve oradan açılan ekranlar (test, görev, deneme, soru havuzu,
+// ödev ekranı, öğrenci ekleme…) aynı nostaljik zeminde — "sınıfın içinde olduğumuz belli olsun". Üstteki paleti açık
+// yeşil zemin + koyu yeşil vurguyla örter; kartlar, giriş kutuları ve pencereler beyaz yerine sıraların krem sarısı,
+// çizgileri altın sarısı (kullanıcı isteği). Yalnız aydınlık modda (karanlıkta açık zemin göz yorar).
+// Renkler teacher/sinifTema.js ile aynı.
+// Yazılar SİYAH (kullanıcı isteği: yeşil/beyaz yazı karışık olmasın); koyuYazi = Chip ve SmallButton da yazıyı siyah,
+// dolu düğmeyi sıra sarısı (dolgu) zeminle çizer (teacher/ui.js).
+const SINIF_RENK = { zemin: '#E4F0E7', zeminKoyu: '#D6E8DC', kart: '#FFF6CC', cizgi: '#EBCB6A', vurgu: '#2F6B57', vurguKoyu: '#24533F', yazi: '#111111', soluk: '#2E2E2E', silik: '#6A6A6A', dolgu: '#FFD43B' };
+export function SinifTemasi({ children }) {
+  const ust = useTheme();
+  const value = useMemo(() => {
+    if (ust.mode === 'dark') return ust;
+    const colors = {
+      ...ust.colors,
+      bg: SINIF_RENK.zemin,
+      bgSoft: SINIF_RENK.zeminKoyu,
+      card: SINIF_RENK.kart,
+      cardSoft: SINIF_RENK.zeminKoyu,
+      border: SINIF_RENK.cizgi,
+      text: SINIF_RENK.yazi,
+      textMuted: SINIF_RENK.soluk,
+      textFaint: SINIF_RENK.silik,
+      koyuYazi: true,
+      dolgu: SINIF_RENK.dolgu,
+      accent: SINIF_RENK.vurgu,
+      primary: SINIF_RENK.vurgu,
+      primaryDark: SINIF_RENK.vurguKoyu,
+      accentDeep: SINIF_RENK.vurgu,
+    };
+    return { ...ust, colors, shadow: makeShadow(colors) };
+  }, [ust]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+// Ekranı sınıf temasıyla sarar (App.js'te sınıf ekranları kaydedilirken).
+export const sinifTemali = (Ekran) => {
+  const Sarili = (props) => (
+    <SinifTemasi>
+      <Ekran {...props} />
+    </SinifTemasi>
+  );
+  Sarili.displayName = `SinifTemali(${Ekran.displayName || Ekran.name || 'Ekran'})`;
+  return Sarili;
+};

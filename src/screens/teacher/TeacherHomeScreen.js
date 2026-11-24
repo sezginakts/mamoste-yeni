@@ -416,16 +416,16 @@ export default function TeacherHomeScreen({ navigation }) {
                   </Pressable>
                 ) : null}
                 {(() => {
-                  // Bugünkü dersin sınıfı uygulamada varsa: derste tek dokunuşla ders içi puan.
+                  // Bugünkü dersin sınıfı uygulamada varsa: tek dokunuşla sınıfın krokisi (puan, not oradan).
                   const sinif = focusDay === today ? t.classes.find((x) => String(x.name).trim() === String(focus.label || '').trim()) : null;
                   if (!sinif) return null;
                   return (
                     <Pressable
-                      onPress={() => navigation.navigate('ClassPoints', { classId: sinif.id })}
+                      onPress={() => navigation.navigate('TeacherClass', { classId: sinif.id })}
                       style={({ pressed }) => [st.puanBtn, { backgroundColor: c, opacity: pressed ? 0.85 : 1 }]}
-                      accessibilityLabel={`${sinif.name} ders içi puan`}
+                      accessibilityLabel={`${sinif.name} sınıfını aç`}
                     >
-                      <Text style={[{ color: inkOn(c), fontWeight: '900', fontSize: font.small }]}>⭐ Ders içi puan · {sinif.name}</Text>
+                      <Text style={[{ color: inkOn(c), fontWeight: '900', fontSize: font.small }]}>🪑 Sınıfa git · {sinif.name}</Text>
                     </Pressable>
                   );
                 })()}
@@ -596,7 +596,7 @@ export default function TeacherHomeScreen({ navigation }) {
                   key={i}
                   onPress={() =>
                     a.st
-                      ? navigation.navigate('TeacherStudent', { classId: a.cls.id, studentId: a.st.id })
+                      ? navigation.navigate('TeacherClass', { classId: a.cls.id, ogrenci: a.st.id })
                       : navigation.navigate('TeacherClass', { classId: a.cls.id, tab: a.kind === 'late' ? 'homework' : 'students' })
                   }
                   style={st.attRow}

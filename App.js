@@ -12,7 +12,7 @@ import { NavigationContainer, DefaultTheme, DarkTheme, createNavigationContainer
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { ProgressProvider, useProgress } from './src/context/ProgressContext';
-import { ThemeProvider, useTheme } from './src/context/ThemeContext';
+import { ThemeProvider, useTheme, sinifTemali } from './src/context/ThemeContext';
 import { warmUpVoices } from './src/utils/tts';
 import { dikeyKilitle } from './src/utils/orientation';
 
@@ -29,7 +29,6 @@ import HomeworkDoneScreen from './src/screens/HomeworkDoneScreen';
 import TeacherHomeScreen from './src/screens/teacher/TeacherHomeScreen';
 import TeacherClassScreen from './src/screens/teacher/TeacherClassScreen';
 import ClassesScreen from './src/screens/teacher/ClassesScreen';
-import TeacherStudentScreen from './src/screens/teacher/TeacherStudentScreen';
 import HomeworkCreateScreen from './src/screens/teacher/HomeworkCreateScreen';
 import HomeworkShareScreen from './src/screens/teacher/HomeworkShareScreen';
 import TeacherBackupScreen from './src/screens/teacher/TeacherBackupScreen';
@@ -66,8 +65,6 @@ import TeacherProfileScreen from './src/screens/teacher/TeacherProfileScreen';
 import BranchSelectScreen from './src/screens/BranchSelectScreen';
 import TaskScreen from './src/screens/TaskScreen';
 import TaskCreateScreen from './src/screens/teacher/TaskCreateScreen';
-import ClassPointsScreen from './src/screens/teacher/ClassPointsScreen';
-import GozlemScreen from './src/screens/teacher/GozlemScreen';
 import QuizCreateScreen from './src/screens/teacher/QuizCreateScreen';
 import QuizScreen from './src/screens/QuizScreen';
 import ExamScreen from './src/screens/ExamScreen';
@@ -79,6 +76,20 @@ import ReviewScheduler from './src/teacher/ReviewScheduler';
 import { onHomeworkNotification } from './src/utils/push';
 import { takvimiYenile } from './src/teacher/takvimYukle';
 import TakvimScreen from './src/screens/teacher/TakvimScreen';
+
+// Sınıf ekranı ve oradan açılan ekranlar sınıf temasında (açık yeşil zemin, yeşil vurgu) — ThemeContext.sinifTemali.
+const Sinif = {
+  TeacherClass: sinifTemali(TeacherClassScreen),
+  RosterImport: sinifTemali(RosterImportScreen),
+  HomeworkCreate: sinifTemali(HomeworkCreateScreen),
+  TaskCreate: sinifTemali(TaskCreateScreen),
+  QuizCreate: sinifTemali(QuizCreateScreen),
+  TopicTree: sinifTemali(TopicTreeScreen),
+  OwnQuestion: sinifTemali(OwnQuestionScreen),
+  ExamCreate: sinifTemali(ExamCreateScreen),
+  ExamResults: sinifTemali(ExamResultsScreen),
+  HomeworkShare: sinifTemali(HomeworkShareScreen),
+};
 
 const Stack = createNativeStackNavigator();
 const navRef = createNavigationContainerRef();
@@ -216,23 +227,20 @@ function RootNavigator() {
         <Stack.Screen name="Profile" component={isTeacher ? TeacherProfileScreen : StudentProfileScreen} />
         {isTeacher ? (
           <>
-            <Stack.Screen name="TeacherClass" component={TeacherClassScreen} />
+            <Stack.Screen name="TeacherClass" component={Sinif.TeacherClass} />
             <Stack.Screen name="Classes" component={ClassesScreen} />
-            <Stack.Screen name="TeacherStudent" component={TeacherStudentScreen} />
-            <Stack.Screen name="RosterImport" component={RosterImportScreen} />
+            <Stack.Screen name="RosterImport" component={Sinif.RosterImport} />
             <Stack.Screen name="YearPlan" component={YearPlanScreen} />
             <Stack.Screen name="Timetable" component={TimetableScreen} />
             <Stack.Screen name="Notes" component={NotesScreen} />
-            <Stack.Screen name="HomeworkCreate" component={HomeworkCreateScreen} />
-            <Stack.Screen name="TaskCreate" component={TaskCreateScreen} />
-            <Stack.Screen name="ClassPoints" component={ClassPointsScreen} />
-            <Stack.Screen name="Gozlem" component={GozlemScreen} />
-            <Stack.Screen name="QuizCreate" component={QuizCreateScreen} />
-            <Stack.Screen name="TopicTree" component={TopicTreeScreen} />
-            <Stack.Screen name="OwnQuestion" component={OwnQuestionScreen} />
-            <Stack.Screen name="ExamCreate" component={ExamCreateScreen} />
-            <Stack.Screen name="ExamResults" component={ExamResultsScreen} />
-            <Stack.Screen name="HomeworkShare" component={HomeworkShareScreen} />
+            <Stack.Screen name="HomeworkCreate" component={Sinif.HomeworkCreate} />
+            <Stack.Screen name="TaskCreate" component={Sinif.TaskCreate} />
+            <Stack.Screen name="QuizCreate" component={Sinif.QuizCreate} />
+            <Stack.Screen name="TopicTree" component={Sinif.TopicTree} />
+            <Stack.Screen name="OwnQuestion" component={Sinif.OwnQuestion} />
+            <Stack.Screen name="ExamCreate" component={Sinif.ExamCreate} />
+            <Stack.Screen name="ExamResults" component={Sinif.ExamResults} />
+            <Stack.Screen name="HomeworkShare" component={Sinif.HomeworkShare} />
             <Stack.Screen name="TeacherBackup" component={TeacherBackupScreen} />
             <Stack.Screen name="Board" component={BoardScreen} />
             <Stack.Screen name="Docs" component={DocsScreen} />

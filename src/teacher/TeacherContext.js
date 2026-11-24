@@ -302,7 +302,6 @@ export function TeacherProvider({ children }) {
   // Puan derste verilir: hep BUGÜNE yazılır (ileri tarihli puan yok). Aynı gün + aynı etiket TEK kayıtta birikir
   // (+1 +1 → +2). per: dersin saati (programdan; isteğe bağlı). Giriş yapılmışsa sunucuya da yazılır (class_points);
   // sunucuda tablo yoksa sessizce geçer, cihazdaki kayıt asıldır.
-  const HAZIRLIK = { 'Hazırlıklı': 1, 'Hazırlıksız': -1 };
   const pointSync = (cls, s, at, tag, total) => {
     if (!userId || !cls || !cls.rid || !s || !s.rid) return;
     cloudSetPoint(cls.rid, s.rid, dayKey(new Date(at)), tag, total).catch(() => {});
@@ -313,21 +312,6 @@ export function TeacherProvider({ children }) {
     const etiket = tag || null;
     const cls = classesRef.current[classId];
     const s0 = cls && cls.students[sid];
-    // Hazırlık günde TEK durumdur: Hazırlıklı (+1) ya da Hazırlıksız (−1), ikisi birden olmaz, birikmez.
-    // Aynısına yeniden dokunmak (ya da ters yönde −1) kaydı geri alır; ötekine dokunmak değiştirir.
-    if (HAZIRLIK[etiket]) {
-      const bugunku = (t) => s0 && (s0.points || []).find((p) => p.tag === t && new Date(p.at).toDateString() === gun);
-      const oteki = etiket === 'Hazırlıklı' ? 'Hazırlıksız' : 'Hazırlıklı';
-      const ayni = bugunku(etiket);
-      const ekle = !ayni && Math.sign(d) === HAZIRLIK[etiket];
-      if (bugunku(oteki)) pointSync(cls, s0, zaman, oteki, 0);
-      pointSync(cls, s0, zaman, etiket, ekle ? HAZIRLIK[etiket] : 0);
-      mutateStudent(classId, sid, (s) => {
-        s.points = (s.points || []).filter((p) => !(HAZIRLIK[p.tag] && new Date(p.at).toDateString() === gun && (p.tag === oteki || p.tag === etiket)));
-        if (ekle) s.points.push({ id: shortId(), d: HAZIRLIK[etiket], tag: etiket, at: zaman, ...(per ? { per } : {}) });
-      });
-      return;
-    }
     const once = s0 && (s0.points || []).find((p) => (p.tag || null) === etiket && new Date(p.at).toDateString() === gun);
     pointSync(cls, s0, zaman, etiket, (once ? once.d : 0) + d);
     mutateStudent(classId, sid, (s) => {
@@ -350,18 +334,26 @@ export function TeacherProvider({ children }) {
     if (p) pointSync(cls, s0, p.at, p.tag, 0);
     mutateStudent(classId, sid, (s) => (s.points = s.points.filter((x) => x.id !== pid)));
   };
-  // ---- Ders içi gözlem (dereceli puanlama anahtarı, degerlendirme.js) ----
-  // p: { hazirlik, katilim, isbirligi, sorumluluk } (1–4; boş bırakılan ölçüt yazılmaz). Aynı gün tek kayıt:
-  // gün içinde yeniden girilirse eskisinin üstüne yazılır. Yalnız cihazda (sunucuya gitmez; yedekte vardır).
-  const addGozlem = (classId, sid, p) =>
-    mutateStudent(classId, sid, (s) => {
-      const temiz = Object.fromEntries(Object.entries(p || {}).filter(([, v]) => v >= 1 && v <= 4));
-      if (!Object.keys(temiz).length) return;
-      const gun = new Date().toDateString();
-      s.gozlem = (s.gozlem || []).filter((g) => new Date(g.at).toDateString() !== gun);
-      s.gozlem.push({ id: shortId(), at: Date.now(), p: temiz });
+  // ---- Oturma planı (oturma.js): { duzen, yer } — yalnız cihazda ----
+  const setOturma = (classId, patch) => mutate(classId, (c) => (c.oturma = { ...(c.oturma || {}), ...patch }));
+  // Krokide boş sıraya dokunup öğrenci ekleme: öğrenci listeye eklenir ve o yere oturur (tek adımda).
+  // Döner: { ok } ya da { hata }. Ad cihazda kalır (sunucuya yalnız numara gider).
+  const addStudentAt = (classId, no, nk, koltuk) => {
+    const cls = classesRef.current[classId];
+    if (!cls) return { hata: 'Sınıf bulunamadı.' };
+    const n = String(no || '').trim();
+    if (!n) return { hata: 'Okul numarasını yaz.' };
+    if (!/^[0-9]{1,6}$/.test(n)) return { hata: 'Okul numarası yalnız rakam olmalı (en çok 6 hane).' };
+    if (Object.values(cls.students).some((s) => String(s.no) === n)) return { hata: `${n} numaralı öğrenci zaten listede.` };
+    const id = shortId();
+    mutate(classId, (c) => {
+      c.students[id] = emptyStudent(id, n, (nk || '').trim());
+      c.oturma = { ...(c.oturma || {}), yer: { ...((c.oturma && c.oturma.yer) || {}), [id]: koltuk } };
     });
-  const removeGozlem = (classId, sid, gid) => mutateStudent(classId, sid, (s) => (s.gozlem = (s.gozlem || []).filter((g) => g.id !== gid)));
+    requestSync();
+    return { ok: true };
+  };
+
 
   // Haftalık sınıf sıralaması öğrencilere açık mı (varsayılan açık). Sunucuya yazılır; yoksa yalnız cihazda.
   const setLeaderboard = (classId, on) => {
@@ -379,11 +371,12 @@ export function TeacherProvider({ children }) {
   };
 
   // ---- Not + hatırlatıcı ----
-  const addNote = async (classId, sid, text, remind) => {
+  // remind: 'YYYY-MM-DD' (yoksa hatırlatma yok); saat: 'HH:MM' (yoksa 08:30 — notify.scheduleReminder).
+  const addNote = async (classId, sid, text, remind, saat) => {
     const cls = classes[classId];
     const st = cls && cls.students[sid];
-    const nid = remind ? await scheduleReminder(remind, `${cls.name} · ${st.no} ${st.nk || ''}`, text) : null;
-    mutateStudent(classId, sid, (s) => s.notes.unshift({ id: shortId(), text: text.trim(), remind: remind || null, done: false, at: Date.now(), nid }));
+    const nid = remind ? await scheduleReminder(remind, `${cls.name} · ${st.no} ${st.nk || ''}`, text, saat) : null;
+    mutateStudent(classId, sid, (s) => s.notes.unshift({ id: shortId(), text: text.trim(), remind: remind || null, ...(remind && saat ? { saat } : {}), done: false, at: Date.now(), nid }));
   };
   const toggleNote = (classId, sid, noteId) =>
     mutateStudent(classId, sid, (s) => {
@@ -506,8 +499,8 @@ export function TeacherProvider({ children }) {
     updateStudent,
     removeStudent,
     addPoint,
-    addGozlem,
-    removeGozlem,
+    setOturma,
+    addStudentAt,
     removePoint,
     setLeaderboard,
     setReview,

@@ -13,7 +13,7 @@ const ADIMLAR = [
   ['👥', 'Öğrencileri ekle', 'Sınıfa gir → “＋ Öğrenci”. e-Okul listesini (Excel/Word) seçebilir ya da tek tek yazabilirsin.'],
   ['🔑', 'Kodu öğrencilere ver', 'Her sınıfın 8 haneli kodu var. Tahtaya yaz; öğrenci uygulamada kodu ve okul numarasını girer.'],
   ['📋', 'Ödev ver', 'Sınıfta test, görev ya da deneme seç, son günü belirle. Kimin bitirdiğini sınıf ekranında görürsün.'],
-  ['⭐', 'Derste puan ver', '“⭐ Puan”: öğrencinin adına dokun, +1 katılım. Basılı tutunca diğer seçenekler çıkar.'],
+  ['🪑', 'Derste puan ver, not al', 'Sınıfa girince oturma planı açılır. Öğrenciye dokun: + / −, hatırlatmalı not ve öğrencinin bilgileri. Boş sıraya dokunarak öğrenci eklenir.'],
 ];
 
 export function useSinifRehberi() {
