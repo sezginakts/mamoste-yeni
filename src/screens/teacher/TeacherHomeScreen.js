@@ -522,8 +522,8 @@ export default function TeacherHomeScreen({ navigation }) {
             onPress={() => navigation.navigate('Notes')}
           />
           <Tile i={4} icon="📅" tint={colors.accent} title="Yıllık plan" onPress={() => navigation.navigate('YearPlan')} />
-          {/* Akıllı tahtanın yeri (2026-11-27, geçici — kullanıcı "sonra bakarız" dedi). Takvim ayrıca tarihe dokununca da açılır. */}
-          <Tile i={5} icon="🗓️" tint={colors.second} title="Eğitim takvimi" onPress={() => navigation.navigate('Takvim')} />
+          {/* Akıllı tahtanın yeri: önce Eğitim takvimi, 2026-11-27'de Ayarlar (kullanıcı isteği). Takvim tarihe dokununca açılır. */}
+          <Tile i={5} icon="⚙️" tint={colors.second} title="Ayarlar" onPress={() => navigation.navigate('Settings')} />
         </View>
         </Collapsible>
 
