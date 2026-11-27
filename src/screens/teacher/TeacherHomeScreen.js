@@ -339,7 +339,7 @@ export default function TeacherHomeScreen({ navigation }) {
         {/* Tarihe dokununca eğitim-öğretim yılı takvimi açılır */}
         <Pressable onPress={() => navigation.navigate('Takvim')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Eğitim takvimini aç" style={{ alignSelf: 'flex-start' }}>
           <Text style={[st.heroDate, { color: colors.onAccent }]}>
-            {DAY_NAMES[now.getDay()]}, {now.getDate()} {MONTH_NAMES[now.getMonth()]} <Text style={st.dateIcon}>🗓️</Text>
+            {DAY_NAMES[now.getDay()]}, {String(now.getDate()).padStart(2, '0')}.{String(now.getMonth() + 1).padStart(2, '0')}.{now.getFullYear()} <Text style={st.dateIcon}>🗓️</Text>
           </Text>
         </Pressable>
       </View>
@@ -388,9 +388,8 @@ export default function TeacherHomeScreen({ navigation }) {
                         {(w.unit || w.topic).toLocaleUpperCase(branch && branch.id === 'ingilizce' ? 'en' : 'tr')}
                       </Text>
                     ) : null}
-                    <Text style={[st.outHead, { color: colors.textFaint }]}>
-                      {review ? 'PEKİŞTİRME · BU HAFTANIN ÖĞRENME ÇIKTILARI' : skills.length > 1 ? 'BU DERSİN ÖĞRENME ÇIKTILARI' : 'BU DERSİN ÖĞRENME ÇIKTISI'}
-                    </Text>
+                    {/* "BU DERSİN ÖĞRENME ÇIKTISI" başlığı kaldırıldı (2026-11-28, kalabalık); yalnız pekiştirme dersi belirtilir. */}
+                    {review ? <Text style={[st.outHead, { color: colors.textFaint }]}>PEKİŞTİRME</Text> : null}
                     {skills.length ? (
                       <>
                         {skills.slice(0, 2).map((o, i) => (

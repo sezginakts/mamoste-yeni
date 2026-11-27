@@ -41,8 +41,10 @@ export default function PuanPenceresi({ classId, studentId, onClose }) {
   const [hata, setHata] = useState(null);
   const [kaydedildi, setKaydedildi] = useState(false);
   const [sekme, setSekme] = useState('puan'); // 'puan' | 'bilgi'
+  const [sifirOnay, setSifirOnay] = useState(false);
 
   const kapat = () => {
+    setSifirOnay(false);
     setNot('');
     setGun(null);
     setSaat('08:30');
@@ -53,11 +55,20 @@ export default function PuanPenceresi({ classId, studentId, onClose }) {
   };
 
   const bugun = dayKey();
-  // Bugünün artısı ve eksisi ayrı ayrı (bu pencerenin etiketleri)
-  const bugunun = (etiket) =>
-    s ? (s.points || []).filter((p) => p && p.tag === etiket && new Date(p.at).toDateString() === new Date().toDateString()).reduce((a, p) => a + p.d, 0) : 0;
-  const arti = bugunun(ARTI_ETIKET);
-  const eksi = bugunun(EKSI_ETIKET);
+  // Sayaç: artı ve eksi ayrı ayrı TOPLAM; gün geçince sıfırlanmaz, yalnız öğretmen "Sıfırla" deyince
+  // (kullanıcı kararı, 2026-11-28). Sıfırlama kayıtları SİLMEZ (yıldızlar, haftalık özet, sunucu aynen kalır):
+  // o anki toplam `s.puanSayac = {arti, eksi}` olarak saklanır, sayaç toplamdan bu başlangıcı çıkarır. Yalnız cihazda.
+  const toplam = (etiket) => (s ? (s.points || []).filter((p) => p && p.tag === etiket).reduce((a, p) => a + p.d, 0) : 0);
+  const taban = (s && s.puanSayac) || {};
+  const artiTop = toplam(ARTI_ETIKET);
+  const eksiTop = toplam(EKSI_ETIKET);
+  const arti = Math.max(0, artiTop - (taban.arti || 0));
+  const eksi = Math.min(0, eksiTop - (taban.eksi || 0));
+  // Onay pencere İÇİNDE (confirmAction'ın penceresi bu Modal'ın arkasında kalıyor).
+  const sifirla = () => {
+    t.updateStudent(classId, s.id, { puanSayac: { arti: artiTop, eksi: eksiTop, at: Date.now() } });
+    setSifirOnay(false);
+  };
 
   // Hatırlatma: yalnız "1 hafta sonra" ya da takvimden gün; seçili olana yeniden dokunmak kaldırır.
   const haftaya = addDays(bugun, 7);
@@ -113,7 +124,7 @@ export default function PuanPenceresi({ classId, studentId, onClose }) {
                   accessibilityLabel="Eksi bir"
                 >
                   <Text style={[st.puanYazi, { color: colors.danger }]}>−</Text>
-                  <Text style={{ color: colors.danger, fontWeight: '800', fontSize: font.small }}>{eksi ? `−${Math.abs(eksi)} bugün` : 'eksi'}</Text>
+                  <Text style={{ color: colors.danger, fontWeight: '800', fontSize: font.small }}>{eksi ? `−${Math.abs(eksi)}` : 'eksi'}</Text>
                 </Pressable>
                 <Pressable
                   onPress={() => t.addPoint(classId, s.id, 1, ARTI_ETIKET)}
@@ -121,9 +132,23 @@ export default function PuanPenceresi({ classId, studentId, onClose }) {
                   accessibilityLabel="Artı bir"
                 >
                   <Text style={[st.puanYazi, { color: colors.success }]}>+</Text>
-                  <Text style={{ color: colors.success, fontWeight: '800', fontSize: font.small }}>{arti ? `+${arti} bugün` : 'artı'}</Text>
+                  <Text style={{ color: colors.success, fontWeight: '800', fontSize: font.small }}>{arti ? `+${arti}` : 'artı'}</Text>
                 </Pressable>
               </View>
+              {sifirOnay ? (
+                <View style={[st.silKutu, { borderColor: colors.border, alignItems: 'center' }]}>
+                  <Text style={{ color: colors.text, fontWeight: '800', textAlign: 'center' }}>Artı ve eksi sayacı sıfırlansın mı?</Text>
+                  <Text style={{ color: colors.textMuted, fontSize: font.small, textAlign: 'center', marginTop: 2 }}>Eski puan kayıtları silinmez, Bilgi sekmesinde durur.</Text>
+                  <View style={[st.cipler, { marginTop: spacing.sm }]}>
+                    <SmallButton title="Vazgeç" onPress={() => setSifirOnay(false)} />
+                    <SmallButton title="Sıfırla" onPress={sifirla} />
+                  </View>
+                </View>
+              ) : arti || eksi ? (
+                <Pressable onPress={() => setSifirOnay(true)} hitSlop={8} style={{ alignSelf: 'center', marginTop: 6 }} accessibilityLabel="Sayacı sıfırla">
+                  <Text style={{ color: colors.textFaint, fontSize: font.small, fontWeight: '700' }}>↺ Sıfırla</Text>
+                </Pressable>
+              ) : null}
 
               {/* Not + hatırlatma */}
               <Text style={[st.grup, { color: colors.textMuted }]}>NOT</Text>
