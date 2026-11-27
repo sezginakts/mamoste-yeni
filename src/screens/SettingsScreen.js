@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import StatusBarCover from '../components/StatusBarCover';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, spacing, font } from '../theme';
-import { useTheme, useThemedStyles, ACCENTS } from '../context/ThemeContext';
+import { useTheme, useThemedStyles, ACCENTS, KARANLIK_TONLAR } from '../context/ThemeContext';
 import { useRole } from '../context/RoleContext';
 import { useAuth } from '../context/AuthContext';
 import { useTeacher } from '../teacher/TeacherContext';
@@ -21,7 +21,7 @@ const THEMES = [
 
 export default function SettingsScreen({ navigation }) {
   const insets = useSafeAreaInsets();
-  const { colors, mode, setThemeMode, accent, setAccent } = useTheme();
+  const { colors, mode, setThemeMode, accent, setAccent, darkTone, setDarkTone } = useTheme();
   const styles = useThemedStyles(makeStyles);
   // Rol kalıcıdır (yalnız yönetici sıfırlar); branş her öğretmen için değiştirilebilir, her branşın verisi ayrıdır.
   const { role, branch, branchId, myBranchObjects, switchBranch, makePrimary, resetRole, resetBranch, fixedRole } = useRole();
@@ -215,8 +215,27 @@ export default function SettingsScreen({ navigation }) {
         })}
       </View>
 
-      {/* Uygulama rengi */}
-      <Text style={styles.sectionTitle}>Uygulama Rengi</Text>
+      {/* Uygulama rengi — karanlıkta onun yerine karanlık ton (karanlık tema mercan/turkuaz kullanmaz, 2026-11-27) */}
+      {mode === 'dark' ? (
+        <>
+          <Text style={styles.sectionTitle}>Karanlık Ton</Text>
+          <View style={styles.accentRow}>
+            {Object.entries(KARANLIK_TONLAR).map(([key, k]) => {
+              const active = darkTone === key;
+              return (
+                <Pressable key={key} onPress={() => setDarkTone(key)} style={styles.accentItem} accessibilityRole="radio" accessibilityState={{ selected: active }} accessibilityLabel={k.label}>
+                  <View style={[styles.accentDot, { backgroundColor: k.ornek, borderColor: active ? colors.text : k.vurgu + '88' }]}>
+                    <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: k.vurgu }} />
+                  </View>
+                  <Text style={[styles.accentLabel, active && { color: colors.text, fontWeight: '800' }]} numberOfLines={1}>{k.label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </>
+      ) : null}
+      {mode !== 'dark' ? <Text style={styles.sectionTitle}>Uygulama Rengi</Text> : null}
+      {mode !== 'dark' ? (
       <View style={styles.accentRow}>
         {Object.entries(ACCENTS).map(([key, a]) => {
           const active = accent === key;
@@ -231,6 +250,7 @@ export default function SettingsScreen({ navigation }) {
           );
         })}
       </View>
+      ) : null}
 
       {/* En alt: Yedek → Çıkış yap → Hesabımı sil (sırasıyla) */}
       {role === 'teacher' ? (

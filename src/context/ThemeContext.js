@@ -19,21 +19,49 @@ export const ACCENTS = {
 };
 // Karanlık temanın renkleri (tema rengi seçiminden bağımsız). bant = üst bant (zeminden koyu), vurgu = düğme/bağlantı,
 // murekkep = vurgu dolgulu düğmenin yazısı, kartA/kartB = beyaz yazılı ünite/etkinlik kartı dolguları.
-const KARANLIK = { bant: '#3A4866', vurgu: '#A5B4FC', vurguKoyu: '#818CF8', ikinci: '#7DD3FC', murekkep: '#1E1B4B', yesil: '#86EFAC', kirmizi: '#FCA5A5', kartA: '#5B5FA8', kartB: '#3F6C93' };
+// Karanlık ton SEÇİLİR (Ayarlar → Karanlık ton; karanlıkta "Uygulama Rengi"nin yerine): taban = zemin/kart/yazı
+// (yoksa theme.js → DARK), geri kalanı vurgular. Yeni ton eklemek = buraya bir satır.
+export const KARANLIK_TONLAR = {
+  lacivert: { label: 'Lacivert', ornek: '#3A4866', taban: {}, bant: '#3A4866', vurgu: '#A5B4FC', vurguKoyu: '#818CF8', ikinci: '#7DD3FC', murekkep: '#1E1B4B', yesil: '#86EFAC', kirmizi: '#FCA5A5', basariZemin: '#1F3A2E', hataZemin: '#3F2430', kartA: '#5B5FA8', kartB: '#3F6C93' },
+  // Kehribar (2026-11-27, kullanıcı isteği: zemin lacivertteki gibi kalsın, öbür renkler değişsin — önce denenen
+  // "Grafit" gri zemin beğenilmedi): aynı lacivert zemin, bal sarısı vurgu, gül pembesi ikinci renk; sınıf renkleri
+  // de bu takımdan (sinif: aile → ton; theme.js → setKaranlikNow).
+  kehribar: {
+    label: 'Kehribar',
+    ornek: '#3A4866',
+    taban: {},
+    bant: '#3A4866',
+    vurgu: '#F6C177',
+    vurguKoyu: '#E0A64F',
+    ikinci: '#F4A6C6',
+    murekkep: '#2B1D05',
+    yesil: '#A7E3A1',
+    kirmizi: '#F7A8A8',
+    basariZemin: '#24402F',
+    hataZemin: '#43283A',
+    kartA: '#8A6A3A',
+    kartB: '#8A4E6B',
+    sinif: { coral: '#F9A8D4', ocean: '#FDE68A', sky: '#C7D2FE', sari: '#FDBA74', fuchsia: '#F5D0FE' },
+  },
+};
+const DEFAULT_TON = 'lacivert';
+const TON_KEY = '@ingapp/dark-tone/v1';
 // Eski sürümde seçilmiş, artık olmayan renkler (çivit, mor, yeşil, klasik mavi) turkuaza döner.
 const DEFAULT_ACCENT = 'coral'; // varsayılan tema mercan (2026-11-27, kullanıcı isteği; önce turkuazdı)
 
 export function ThemeProvider({ children }) {
   const [mode, setMode] = useState('light');
   const [accent, setAccentState] = useState(DEFAULT_ACCENT);
+  const [ton, setTonState] = useState(DEFAULT_TON);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     (async () => {
       try {
-        const [saved, acc] = await Promise.all([AsyncStorage.getItem(KEY), AsyncStorage.getItem(ACCENT_KEY)]);
+        const [saved, acc, tn] = await Promise.all([AsyncStorage.getItem(KEY), AsyncStorage.getItem(ACCENT_KEY), AsyncStorage.getItem(TON_KEY)]);
         if (saved === 'light' || saved === 'dark') setMode(saved);
         if (acc && ACCENTS[acc]) setAccentState(acc);
+        if (tn && KARANLIK_TONLAR[tn]) setTonState(tn);
       } catch (e) {}
       setLoaded(true);
     })();
@@ -43,6 +71,12 @@ export function ThemeProvider({ children }) {
     if (!ACCENTS[a]) return;
     setAccentState(a);
     AsyncStorage.setItem(ACCENT_KEY, a).catch(() => {});
+  };
+
+  const setDarkTone = (t) => {
+    if (!KARANLIK_TONLAR[t]) return;
+    setTonState(t);
+    AsyncStorage.setItem(TON_KEY, t).catch(() => {});
   };
 
   const setThemeMode = (m) => {
@@ -58,21 +92,22 @@ export function ThemeProvider({ children }) {
     const dark = mode === 'dark';
     const b = ACCENTS[a.second];
     // Sınıf renkleri (theme.js → gradeColor, classColorFor) karanlıkta yumuşak tonlara döner; ilk çizimden önce kurulmalı.
-    setKaranlikNow(dark);
+    setKaranlikNow(dark, dark ? (KARANLIK_TONLAR[ton] || KARANLIK_TONLAR[DEFAULT_TON]).sinif : null);
     if (dark) {
       // KARANLIK TEMA (2026-11-27, kullanıcı isteği): mercan / turkuaz YOK — seçilen tema rengi ne olursa olsun koyu
       // lacivert zemine uygun tek takım: koyu lacivert üst bant, lavanta vurgu, açık mavi ikinci renk; doğru/yanlış
       // yumuşak yeşil/kırmızı.
-      const K = KARANLIK;
+      const K = KARANLIK_TONLAR[ton] || KARANLIK_TONLAR[DEFAULT_TON];
       const colors = {
         ...base,
+        ...K.taban,
         success: K.yesil,
         onSuccess: K.murekkep,
         danger: K.kirmizi,
         warning: K.kirmizi,
         gold: K.kirmizi,
-        successSoft: '#1F3A2E',
-        dangerSoft: '#3F2430',
+        successSoft: K.basariZemin,
+        dangerSoft: K.hataZemin,
         accent: K.vurgu,
         second: K.ikinci,
         accentDeep: K.bant,
@@ -83,7 +118,7 @@ export function ThemeProvider({ children }) {
       };
       // Ünite / etkinlik kartları beyaz yazılı dolgu: koyu zemine uyan orta tonlar.
       setAccentNow(K.kartA, K.kartB);
-      return { mode, colors, shadow: makeShadow(colors), setThemeMode, toggleTheme, accent, setAccent, loaded };
+      return { mode, colors, shadow: makeShadow(colors), setThemeMode, toggleTheme, accent, setAccent, darkTone: ton, setDarkTone, loaded };
     }
     const accentC = a.light;
     const colors = {
@@ -100,8 +135,8 @@ export function ThemeProvider({ children }) {
       onAccent: a.darkInk ? a.ink : '#FFFFFF',
     };
     setAccentNow(a.light, b.light);
-    return { mode, colors, shadow: makeShadow(colors), setThemeMode, toggleTheme, accent, setAccent, loaded };
-  }, [mode, accent, loaded]);
+    return { mode, colors, shadow: makeShadow(colors), setThemeMode, toggleTheme, accent, setAccent, darkTone: ton, setDarkTone, loaded };
+  }, [mode, accent, ton, loaded]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

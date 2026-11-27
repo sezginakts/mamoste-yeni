@@ -77,11 +77,16 @@ export const GRADE_COLORS = {
 // Kademe içinde yine dört ayrı renk: mercan → lavanta, turkuaz → açık mavi, gök → açık yeşil, sarı → kehribar.
 export const KARANLIK_TON = { [BRAND.coral]: '#C4B5FD', [BRAND.ocean]: '#7DD3FC', [BRAND.sky]: '#BBF7D0', [SINIF_SARI]: '#FCD34D', [BRAND.fuchsia]: '#F5D0FE' };
 let karanlikNow = false;
-export const setKaranlikNow = (v) => {
+let tonHaritasi = KARANLIK_TON;
+// harita: { coral, ocean, sky, sari, fuchsia } → seçili karanlık tonun sınıf renkleri (ThemeContext → KARANLIK_TONLAR[].sinif); yoksa KARANLIK_TON.
+export const setKaranlikNow = (v, harita) => {
   karanlikNow = !!v;
+  tonHaritasi = harita
+    ? { [BRAND.coral]: harita.coral, [BRAND.ocean]: harita.ocean, [BRAND.sky]: harita.sky, [SINIF_SARI]: harita.sari, [BRAND.fuchsia]: harita.fuchsia }
+    : KARANLIK_TON;
 };
 export const karanlikMi = () => karanlikNow;
-const tonla = (c) => (karanlikNow && KARANLIK_TON[c]) || c;
+const tonla = (c) => (karanlikNow && (tonHaritasi[c] || KARANLIK_TON[c])) || c;
 export const gradeColor = (grade) => tonla(GRADE_COLORS[+grade] || BRAND_CYCLE[(+grade || 0) % BRAND_CYCLE.length]);
 
 // Sınıf kutusu (ana sayfa) ve genel kullanım: düzey rengi. Fuşya burada YOK.
