@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import StatusBarCover from '../components/StatusBarCover';
+import Collapsible from '../components/Collapsible';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, spacing, font } from '../theme';
 import { useTheme, useThemedStyles, ACCENTS, KARANLIK_TONLAR } from '../context/ThemeContext';
@@ -91,8 +92,9 @@ export default function SettingsScreen({ navigation }) {
         <View style={{ width: 50 }} />
       </View>
 
+      {/* Bütün başlıklar açılır-kapanır (2026-11-27, kullanıcı isteği; Collapsible: varsayılan kapalı, hatırlanmaz). */}
       {/* Kullanım modu */}
-      <Text style={styles.sectionTitle}>Kullanım Modu</Text>
+      <Collapsible title="Kullanım Modu" defaultOpen style={styles.bolum} titleStyle={styles.bolumBaslik}>
       <View style={styles.toggleRow}>
         <Text style={[styles.toggleLabel, { flex: 1 }]}>{role === 'teacher' ? '👩‍🏫 Öğretmen' : '🎒 Öğrenci'}</Text>
       </View>
@@ -143,18 +145,12 @@ export default function SettingsScreen({ navigation }) {
           </Pressable>
         </>
       ) : null}
-      {auth.isAdmin && !fixedRole ? (
-        <View style={styles.adminRow}>
-          <Pressable onPress={resetRole} style={[styles.adminBtn, { borderColor: colors.accent }]}>
-            <Text style={[styles.back, { textAlign: 'center' }]}>‹ Öğretmen / öğrenci seçimine dön</Text>
-          </Pressable>
-        </View>
-      ) : null}
+      </Collapsible>
 
       {/* Ders zili: ders saatlerinde bildirim + uygulama açıksa zil animasyonu */}
       {role === 'teacher' ? (
         <>
-          <Text style={styles.sectionTitle}>Ders Zili</Text>
+          <Collapsible title="Ders Zili" style={styles.bolum} titleStyle={styles.bolumBaslik}>
           <View style={styles.goalRow}>
             {[
               ['off', 'Kapalı'],
@@ -198,11 +194,12 @@ export default function SettingsScreen({ navigation }) {
             <Text style={[styles.toggleLabel, { flex: 1 }]}>🔔 Zili dene</Text>
             <Text style={[styles.back, { fontSize: 13 }]}>›</Text>
           </Pressable>
+          </Collapsible>
         </>
       ) : null}
 
-      {/* Tema seçimi */}
-      <Text style={styles.sectionTitle}>Tema</Text>
+      {/* Tema: aydınlık/karanlık + altında karanlıkta "Karanlık ton", aydınlıkta "Uygulama rengi" (tek başlık, 2026-11-27) */}
+      <Collapsible title="Tema" style={styles.bolum} titleStyle={styles.bolumBaslik}>
       <View style={styles.goalRow}>
         {THEMES.map((t) => {
           const active = mode === t.key;
@@ -218,7 +215,7 @@ export default function SettingsScreen({ navigation }) {
       {/* Uygulama rengi — karanlıkta onun yerine karanlık ton (karanlık tema mercan/turkuaz kullanmaz, 2026-11-27) */}
       {mode === 'dark' ? (
         <>
-          <Text style={styles.sectionTitle}>Karanlık Ton</Text>
+          <Text style={styles.altBaslik}>Karanlık ton</Text>
           <View style={styles.accentRow}>
             {Object.entries(KARANLIK_TONLAR).map(([key, k]) => {
               const active = darkTone === key;
@@ -234,7 +231,7 @@ export default function SettingsScreen({ navigation }) {
           </View>
         </>
       ) : null}
-      {mode !== 'dark' ? <Text style={styles.sectionTitle}>Uygulama Rengi</Text> : null}
+      {mode !== 'dark' ? <Text style={styles.altBaslik}>Uygulama rengi</Text> : null}
       {mode !== 'dark' ? (
       <View style={styles.accentRow}>
         {Object.entries(ACCENTS).map(([key, a]) => {
@@ -251,11 +248,11 @@ export default function SettingsScreen({ navigation }) {
         })}
       </View>
       ) : null}
+      </Collapsible>
 
       {/* En alt: Yedek → Çıkış yap → Hesabımı sil (sırasıyla) */}
       {role === 'teacher' ? (
-        <>
-          <Text style={styles.sectionTitle}>Veriler</Text>
+        <Collapsible title="Veriler" style={styles.bolum} titleStyle={styles.bolumBaslik}>
           <Pressable onPress={() => navigation.navigate('TeacherBackup')} style={styles.toggleRow}>
             <Text style={[styles.toggleLabel, { flex: 1 }]}>💾 Yedek</Text>
             <Text style={[styles.back, { fontSize: 13 }]}>›</Text>
@@ -280,18 +277,17 @@ export default function SettingsScreen({ navigation }) {
               <Text style={[styles.back, { fontSize: 13 }]}>›</Text>
             </Pressable>
           ) : null}
-        </>
+        </Collapsible>
       ) : ogrenciBagli ? (
-        <>
-          <Text style={styles.sectionTitle}>Veriler</Text>
+        <Collapsible title="Veriler" style={styles.bolum} titleStyle={styles.bolumBaslik}>
           <Pressable onPress={verileriSil} disabled={siliniyor} style={styles.toggleRow} accessibilityRole="button">
             <Text style={[styles.toggleLabel, { flex: 1, color: colors.danger }]}>{siliniyor ? 'Veriler siliniyor…' : '🗑 Verilerimi sil'}</Text>
           </Pressable>
-        </>
+        </Collapsible>
       ) : null}
 
       {/* Hakkında: gizlilik politikası ve destek her iki uygulamada da buradan açılır (App Store 5.1.1(i)). */}
-      <Text style={styles.sectionTitle}>Hakkında</Text>
+      <Collapsible title="Hakkında" style={styles.bolum} titleStyle={styles.bolumBaslik}>
       <Pressable onPress={() => sayfaAc(GIZLILIK_URL)} style={styles.toggleRow} accessibilityRole="link" accessibilityLabel="Gizlilik politikası">
         <Text style={[styles.toggleLabel, { flex: 1 }]}>🔒 Gizlilik politikası</Text>
         <Text style={[styles.back, { fontSize: 13 }]}>›</Text>
@@ -300,8 +296,15 @@ export default function SettingsScreen({ navigation }) {
         <Text style={[styles.toggleLabel, { flex: 1 }]}>💬 Destek ve iletişim</Text>
         <Text style={[styles.back, { fontSize: 13 }]}>›</Text>
       </Pressable>
+      </Collapsible>
 
       <Text style={styles.version}>Okul · v1.0</Text>
+      {/* Yalnız yönetici (deneme için): rol seçimine dönüş — göze batmasın diye en altta soluk bağlantı (2026-11-27). */}
+      {auth.isAdmin && !fixedRole ? (
+        <Pressable onPress={resetRole} hitSlop={8} style={{ alignSelf: 'center', marginTop: spacing.xs }} accessibilityRole="button">
+          <Text style={{ color: colors.textFaint, fontSize: 12, textDecorationLine: 'underline' }}>Öğretmen / öğrenci seçimine dön</Text>
+        </Pressable>
+      ) : null}
       <Text style={styles.author}>Sezgin AKTAŞ</Text>
     </ScrollView>
     <StatusBarCover color={colors.bg} />
@@ -322,6 +325,9 @@ const makeStyles = (colors, shadow) => StyleSheet.create({
   back: { color: colors.accent, fontSize: 14.5, fontWeight: '800' },
   title: { color: colors.text, fontSize: 18, fontWeight: '900' },
   sectionTitle: { color: colors.text, fontSize: 17, fontWeight: '800', marginTop: spacing.lg, marginBottom: spacing.sm },
+  bolum: { marginTop: spacing.lg },
+  bolumBaslik: { color: colors.text, fontSize: 17, fontWeight: '800', letterSpacing: 0 },
+  altBaslik: { color: colors.textMuted, fontSize: 13, fontWeight: '800', marginTop: spacing.md, marginBottom: spacing.sm },
   help: { color: colors.textMuted, fontSize: 13, marginBottom: spacing.md },
   goalRow: { flexDirection: 'row', gap: spacing.sm },
   goalChip: { flex: 1, backgroundColor: colors.card, borderRadius: radius.md, paddingVertical: spacing.md, alignItems: 'center', borderWidth: 2, borderColor: colors.border },
@@ -342,8 +348,6 @@ const makeStyles = (colors, shadow) => StyleSheet.create({
   resetText: { color: colors.danger, fontWeight: '800', fontSize: 14.5 },
   switch: { width: 46, height: 28, borderRadius: 14, padding: 3, justifyContent: 'center' },
   knob: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#fff' },
-  adminRow: { gap: spacing.sm, marginTop: spacing.sm },
-  adminBtn: { borderWidth: 1.5, borderRadius: radius.md, paddingVertical: spacing.md, paddingHorizontal: spacing.md },
   version: { color: colors.textFaint, textAlign: 'center', marginTop: spacing.lg, fontSize: font.tiny },
   author: { color: colors.textFaint, textAlign: 'center', marginTop: 2, fontSize: font.tiny, opacity: 0.7 },
 });
