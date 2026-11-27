@@ -1,5 +1,5 @@
-// Global yazı tipi: StyleSheet.create ile üretilen TÜM stillere Manrope fontFamily ekler.
-// Böylece yüzlerce dosyaya dokunmadan uygulama genelinde Manrope kullanılır.
+// Global yazı tipi: StyleSheet.create ile üretilen TÜM stillere uygulama fontFamily'sini (Nunito, theme/fontAilesi) ekler.
+// Böylece yüzlerce dosyaya dokunmadan uygulama genelinde aynı yazı tipi kullanılır.
 import { StyleSheet } from 'react-native';
 import { agirligaGoreAile } from '../theme/fontAilesi';
 

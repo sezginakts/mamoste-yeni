@@ -1,19 +1,19 @@
-// Uygulama yazı tipi: Manrope (tek ve kalıcı). Eski sistem yazı tipi kaldırıldı.
-import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_800ExtraBold } from '@expo-google-fonts/manrope';
-// TEK İSTİSNA: ana sayfadaki tarih yazısı Nunito (2026-11-28, kullanıcı seçimi — "daha kibar"). Başka yerde kullanılmaz.
-import { Nunito_400Regular, Nunito_600SemiBold } from '@expo-google-fonts/nunito';
-export const TARIH_FONT = 'Nunito_400Regular';
-// Ana kartın öğrenme çıktısı metni de Nunito yarı kalın (2026-11-28, kullanıcı onayladı).
-export const CIKTI_FONT = 'Nunito_600SemiBold';
+// Uygulama yazı tipi: Nunito (2026-11-28, kullanıcı seçimi — "daha kibar"; önce Manrope). Tek aile, bütün ekranlar.
+// utils/fontYamasi.js her stile ağırlığa göre bu ailelerden birini ekler.
+import { Nunito_400Regular, Nunito_500Medium, Nunito_600SemiBold, Nunito_800ExtraBold } from '@expo-google-fonts/nunito';
 
 export const AİLE = {
-  regular: 'Manrope_400Regular',
-  orta: 'Manrope_500Medium',
-  yari: 'Manrope_600SemiBold',
-  koyu: 'Manrope_800ExtraBold',
+  regular: 'Nunito_400Regular',
+  orta: 'Nunito_500Medium',
+  yari: 'Nunito_600SemiBold',
+  koyu: 'Nunito_800ExtraBold',
 };
 
-// fontWeight → Manrope ailesi (özel yazı tipiyle birlikte fontWeight KULLANILMAZ;
+// Ana sayfadaki tarih (ince) ve ana kartın öğrenme çıktısı (yarı kalın) — ayrı adları duruyor, ikisi de Nunito.
+export const TARIH_FONT = AİLE.regular;
+export const CIKTI_FONT = AİLE.yari;
+
+// fontWeight → Nunito ailesi (özel yazı tipiyle birlikte fontWeight KULLANILMAZ;
 // iOS'ta sahte kalınlaştırma yapıp görünümü bozuyor).
 export function agirligaGoreAile(weight) {
   const w = String(weight == null ? '' : weight);
@@ -23,4 +23,4 @@ export function agirligaGoreAile(weight) {
 }
 
 // Açılışta yüklenen font dosyaları (yüklenene kadar uygulama bekler).
-export const FONT_YUKLEME = { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_800ExtraBold, Nunito_400Regular, Nunito_600SemiBold };
+export const FONT_YUKLEME = { Nunito_400Regular, Nunito_500Medium, Nunito_600SemiBold, Nunito_800ExtraBold };

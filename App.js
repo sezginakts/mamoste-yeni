@@ -295,7 +295,7 @@ function RootNavigator() {
 }
 
 export default function App() {
-  // Uygulama yazı tipi (Manrope). Yüklenene kadar bekle: sistem fontuyla bir an görünüp değişmesin.
+  // Uygulama yazı tipi (Nunito). Yüklenene kadar bekle: sistem fontuyla bir an görünüp değişmesin.
   const [fontlarHazir] = useFonts(FONT_YUKLEME);
 
   // En kaliteli TTS sesini açılışta önceden seç (ilk okumada gecikme olmasın).
@@ -303,10 +303,10 @@ export default function App() {
     warmUpVoices();
   }, []);
 
-  // Web: gövde yazı tipini de Manrope yap (stilsiz metinler serif'e düşmesin).
+  // Web: gövde yazı tipini de Nunito yap (stilsiz metinler serif'e düşmesin).
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
-      document.body.style.fontFamily = 'Manrope_400Regular, system-ui, -apple-system, sans-serif';
+      document.body.style.fontFamily = 'Nunito_400Regular, system-ui, -apple-system, sans-serif';
     }
   }, []);
 
