@@ -74,6 +74,7 @@ export default function YearPlanScreen({ route, navigation }) {
   const [rolled, setRolled] = useState(!params.lessonKey && !!initialPlan && rollsOver(initialPlan));
   const [offset, setOffset] = useState(rolled ? 1 : 0); // bugünün haftasına göre kaç hafta ileri/geri
   const [showAll, setShowAll] = useState(false);
+  const [secTarih, setSecTarih] = useState(null); // seçili dersin takvim tarihi (planIleGit)
   const [acikHafta, setAcikHafta] = useState(null); // TÜM HAFTALAR'da açılan haftanın sırası
   const [draft, setDraft] = useState(null); // yükleme önizlemesi
   const [error, setError] = useState(null);
@@ -92,28 +93,137 @@ export default function YearPlanScreen({ route, navigation }) {
   // Bu düzeyin haftadaki dersleri (7-A, 7-B… farklı günler). Seçili ders yoksa bugünkü/sıradaki.
   const gradeLessons = plan ? allWeek.filter((l) => planinDersi(plan, l)) : [];
   const picked = gradeLessons.find((l) => keyOf(l) === lessonKey) || (offset === 0 ? pickDefault(gradeLessons) : gradeLessons[0]) || null;
-  const nextWeekLesson = rolled && offset === 1;
+  // GEZİNME DERS PROGRAMININ TAMAMINDA (2026-11-28, kullanıcı isteği: "7 ise 7, 5 ise 5"): önceki / sonraki ders ve
+  // takvimden gün seçimi bütün düzeylerin derslerini takvim sırasıyla dolaşır; ders başka düzeydeyse o düzeyin planı açılır.
+  // Ders bir TARİHE bağlanır, o tarihin plan haftası açılan planda aranır (planlar arasında hafta sırası farklı olabilir).
+  const planIleGit = (l, tarih) => {
+    const p = l && planForGrade(l.grade, l.alt);
+    if (!p) return;
+    const f = weekForDay(p.weeks, tarih);
+    if (!f) return;
+    const cur = weekForDay(p.weeks, today);
+    const base = cur ? p.weeks.indexOf(cur.week) : 0;
+    setPlanId(p.id);
+    setRolled(rollsOver(p));
+    setOffset(p.weeks.indexOf(f.week) - base);
+    setLessonKey(keyOf(l));
+    setSecTarih(tarih);
+    setFull(false);
+  };
+  // Açılıştaki ders (bütün program): bugünkü / sıradaki; bu haftanın dersleri bittiyse gelecek haftanın ilk dersi.
+  // Planında o tarihin haftası olmayan ders (tatil, ya da planda hafta yok — ör. TVT 8'de 30 Kasım) YOK sayılır:
+  // gezinme onu atlar (kullanıcı kararı 2026-11-28: "öğretmen zaten o gün dersinin olmadığını biliyor", açıklama yazılmaz).
+  const gecerli = (l, t) => {
+    const p = planForGrade(l.grade, l.alt);
+    const f = p && weekForDay(p.weeks, t);
+    return !!f && f.status === 'now';
+  };
+  const dersAdim = (i, pzt, yon) => {
+    let a = i + yon;
+    let b = pzt;
+    if (a < 0) {
+      a = allWeek.length - 1;
+      b = addDays(pzt, -7);
+    } else if (a >= allWeek.length) {
+      a = 0;
+      b = addDays(pzt, 7);
+    }
+    return [a, b];
+  };
+  // (i, pzt)'den başlayıp yon yönünde ilk geçerli ders → [ders, tarih] (dahil: başlangıç da sayılır). En çok ~12 hafta bakar.
+  const gecerliBul = (i, pzt, yon, dahil) => {
+    if (!allWeek.length) return null;
+    let [a, b] = dahil ? [i, pzt] : dersAdim(i, pzt, yon);
+    for (let n = 0; n < allWeek.length * 12; n++) {
+      const l = allWeek[a];
+      const t = addDays(b, l.day - 1);
+      if (gecerli(l, t)) return [l, t];
+      [a, b] = dersAdim(a, b, yon);
+    }
+    return null;
+  };
+  const buPzt = haftaPazartesi(today);
+  const ilkSiradaki = allWeek.findIndex(isUpcoming);
+  const varsayilanBul = ilkSiradaki >= 0 ? gecerliBul(ilkSiradaki, buPzt, 1, true) : gecerliBul(0, addDays(buPzt, 7), 1, true);
+  const varsayilan = varsayilanBul ? varsayilanBul[0] : null;
+  const varsayilanTarih = varsayilanBul ? varsayilanBul[1] : null;
+  const varsayilanPlan = varsayilan ? planForGrade(varsayilan.grade, varsayilan.alt) : null;
+  // Seçili dersin GERÇEK tarihi (secTarih): planın haftasından ayrı tutulur — planda bir hafta eksikse (ör. TVT 8'de
+  // 30 Kasım haftası yok) gezinme yine takvimle gider; o haftaya düşen ders atlanır (gecerli).
+  const lessonDate = picked ? (secTarih && weekdayOf(new Date(secTarih + 'T00:00:00')) === picked.day ? secTarih : shown ? addDays(haftaPazartesi(shown.start), picked.day - 1) : null) : null;
+  const varsayilanda = !!picked && !!varsayilan && keyOf(picked) === keyOf(varsayilan) && !!varsayilanPlan && varsayilanPlan.id === plan.id && lessonDate === varsayilanTarih;
+
+  const gunFarki = lessonDate ? Math.round((new Date(lessonDate + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000) : null;
   const lesson = picked
     ? {
         ...picked,
-        dayName: offset === 0 && picked.day === todayDay ? 'Bugün' : `${nextWeekLesson ? 'Gelecek ' : ''}${DAY_NAMES[picked.day - 1]}`,
-        date: shown ? addDays(shown.start, picked.day - 1) : null,
-        upcoming: (offset === 0 && picked.day !== todayDay && isUpcoming(picked)) || nextWeekLesson,
+        dayName: gunFarki === 0 ? 'Bugün' : gunFarki === -1 ? 'Dün' : gunFarki === 1 ? 'Yarın' : '',
+        date: lessonDate,
+        upcoming: varsayilanda && gunFarki > 0,
       }
     : null;
+  // Üst bantta seçili dersin tarihi bugüne göre (takvim haftasıyla; planın hafta sırası değil): BUGÜN · DÜN · YARIN ·
+  // BU HAFTA · GEÇEN HAFTA · GELECEK HAFTA · 2 HAFTA SONRA…
+  const haftaFarki = lessonDate
+    ? Math.round((new Date(haftaPazartesi(lessonDate) + 'T00:00:00') - new Date(buPzt + 'T00:00:00')) / (7 * 86400000))
+    : index - baseIndex;
+  const goreceEtiket =
+    gunFarki === 0 ? 'BUGÜN' : gunFarki === -1 ? 'DÜN' : gunFarki === 1 ? 'YARIN'
+      : haftaFarki === 0 ? 'BU HAFTA' : haftaFarki === -1 ? 'GEÇEN HAFTA' : haftaFarki === 1 ? 'GELECEK HAFTA'
+        : haftaFarki > 0 ? `${haftaFarki} HAFTA SONRA` : `${-haftaFarki} HAFTA ÖNCE`;
 
-  // Üstte gösterilen gün: bu haftadaysak bugün; başka haftada o haftadaki dersin günü (yoksa pazartesi).
-  const shownDay = !shown
-    ? null
-    : offset === 0
-      ? today
-      : addDays(shown.start, Math.max(0, (picked ? picked.day : Math.min(todayDay || 1, 5)) - 1));
-
-  // Takvimden seçilen gün -> o günün haftası (hafta sonu da o haftaya sayılır; tatil/boşluksa sıradaki hafta).
-  const pickDay = (k) => {
-    const found = weekForDay(plan.weeks, k);
-    if (found) setOffset(plan.weeks.indexOf(found.week) - baseIndex);
+  // Önceki / sonraki ders: programdaki bütün dersler (gün, saat sırasıyla); haftanın sonunda öbür haftaya geçer.
+  const oncekiHaftaVar = index > 0;
+  const sonrakiHaftaVar = plan ? index < plan.weeks.length - 1 : false;
+  const oncekiDersVar = allWeek.length > 0;
+  const sonrakiDersVar = allWeek.length > 0;
+  const dersGit = (yon) => {
+    if (!allWeek.length) return;
+    const pzt = haftaPazartesi(lessonDate || (shown && shown.start) || today);
+    const cur = picked ? allWeek.findIndex((l) => keyOf(l) === keyOf(picked)) : -1;
+    const r = cur < 0 ? gecerliBul(yon > 0 ? 0 : allWeek.length - 1, pzt, yon, true) : gecerliBul(cur, pzt, yon, false);
+    if (r) planIleGit(r[0], r[1]);
   };
+  // Önceki / sonraki hafta: aynı sınıf, aynı gün ve saatteki ders kalır.
+  const haftaGit = (yon) => {
+    if (picked && lessonDate) {
+      // Aynı ders bir hafta önce / sonra; o haftası planda yoksa (tatil, eksik hafta) bir sonrakine.
+      for (let n = 1; n <= 12; n++) {
+        const t = addDays(lessonDate, 7 * yon * n);
+        if (gecerli(picked, t)) return planIleGit(picked, t);
+      }
+      return;
+    }
+    if (yon < 0 ? !oncekiHaftaVar : !sonrakiHaftaVar) return;
+    setOffset(index - baseIndex + yon);
+    setSecTarih(null);
+    setFull(false);
+  };
+  const bugunkuDerseDon = () => {
+    if (varsayilan) planIleGit(varsayilan, varsayilanTarih);
+  };
+
+  // Takvimden seçilen gün → o günün İLK dersi (hangi sınıfsa); o gün ders yoksa haftada sonraki ders, hafta bittiyse
+  // gelecek haftanın ilk dersi. Tatil günü seçilirse plan tatilden sonraki ilk haftayı verir.
+  const pickDay = (k) => {
+    if (!allWeek.length) {
+      const found = weekForDay(plan.weeks, k);
+      if (found) setOffset(plan.weeks.indexOf(found.week) - baseIndex);
+      return;
+    }
+    const g = new Date(k + 'T00:00:00').getDay();
+    const gun = g === 0 || g === 6 ? 6 : g;
+    const pzt = haftaPazartesi(k);
+    const i = allWeek.findIndex((x) => x.day >= gun);
+    const r = i >= 0 ? gecerliBul(i, pzt, 1, true) : gecerliBul(0, addDays(pzt, 7), 1, true);
+    if (r) planIleGit(r[0], r[1]);
+  };
+
+  // Açılış: belirli bir ders istenmediyse programdaki bugünkü / sıradaki derse, gerçek tarihiyle.
+  useEffect(() => {
+    if (!params.lessonKey && !params.planId && !params.grade && varsayilan) planIleGit(varsayilan, varsayilanTarih);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const importFile = async () => {
     setError(null);
@@ -309,6 +419,7 @@ export default function YearPlanScreen({ route, navigation }) {
                         setRolled(r);
                         setOffset(r ? 1 : 0);
                         setLessonKey(null);
+                        setSecTarih(null);
                         setFull(false);
                       }}
                       style={[st.gradeTab, { backgroundColor: on ? gc : colors.card, borderColor: on ? gc : colors.border }]}
@@ -320,30 +431,45 @@ export default function YearPlanScreen({ route, navigation }) {
               </ScrollView>
             ) : null}
 
-            {/* Hafta gezgini: ‹  [📅 BU HAFTA · tarih]  › — ortaya dokununca takvim açılır */}
+            {/* Gezgin (2026-11-28, kullanıcı isteği — ders çipleri kafa karıştırıyordu, kaldırıldı):
+                1) ortadaki tarihe dokununca takvim: istenen günün dersi açılır;
+                2) ‹ hafta ›: önceki / sonraki hafta (aynı gün ve saatteki ders);
+                3) Önceki ders / Sonraki ders: bu düzeyin dersleri takvim sırasıyla, hafta sınırını geçerek. */}
             <View style={[st.navBar, shadow, { backgroundColor: colors.card, borderColor: colors.border }]}>
-              <Pressable onPress={() => setOffset(offset - 1)} disabled={index === 0} style={[st.navArrow, { backgroundColor: colors.cardSoft }, index === 0 && { opacity: 0.35 }]} accessibilityLabel="Önceki hafta">
+              <Pressable onPress={() => haftaGit(-1)} disabled={!oncekiHaftaVar} style={[st.navArrow, { backgroundColor: colors.cardSoft }, !oncekiHaftaVar && { opacity: 0.35 }]} accessibilityRole="button" accessibilityLabel="Önceki hafta">
                 <Text style={[st.navArrowT, { color: colors.text }]}>‹</Text>
+                <Text style={[st.navArrowAlt, { color: colors.textMuted }]}>hafta</Text>
               </Pressable>
-              <Pressable onPress={() => setCalOpen(true)} style={st.navCenter} accessibilityLabel="Takvimden tarih seç">
-                <Text style={{ color: offset === 0 ? colors.accent : colors.textMuted, fontWeight: '900', fontSize: font.tiny, letterSpacing: 1 }}>
-                  {offset === 0 ? STATUS_LABEL[current.status] : nextWeekLesson ? 'GELECEK HAFTA' : `${offset > 0 ? offset + ' HAFTA SONRA' : -offset + ' HAFTA ÖNCE'}`}
+              <Pressable onPress={() => setCalOpen(true)} style={st.navCenter} accessibilityRole="button" accessibilityLabel="Takvimden tarih seç">
+                <Text style={{ color: varsayilanda ? colors.accent : colors.textMuted, fontWeight: '900', fontSize: font.tiny, letterSpacing: 1 }}>
+                  {lesson ? goreceEtiket : offset === 0 ? STATUS_LABEL[current.status] : haftaFarki > 0 ? `${haftaFarki} HAFTA SONRA` : `${-haftaFarki} HAFTA ÖNCE`}
                 </Text>
                 <View style={st.navDateRow}>
                   <Text style={{ fontSize: 16 }}>📅</Text>
-                  <Text style={{ color: colors.text, fontWeight: '800', fontSize: font.body }}>
-                    {shown ? formatDateLong(shown.start) : '—'}
+                  <Text style={{ color: colors.text, fontWeight: '800', fontSize: font.body }} numberOfLines={1}>
+                    {lesson && lesson.date ? formatDateLong(lesson.date) : shown ? formatDateLong(shown.start) : '—'}
                   </Text>
                   <Text style={{ color: colors.textFaint, fontSize: 12 }}>▾</Text>
                 </View>
               </Pressable>
-              <Pressable onPress={() => setOffset(offset + 1)} disabled={index >= plan.weeks.length - 1} style={[st.navArrow, { backgroundColor: colors.cardSoft }, index >= plan.weeks.length - 1 && { opacity: 0.35 }]} accessibilityLabel="Sonraki hafta">
+              <Pressable onPress={() => haftaGit(1)} disabled={!sonrakiHaftaVar} style={[st.navArrow, { backgroundColor: colors.cardSoft }, !sonrakiHaftaVar && { opacity: 0.35 }]} accessibilityRole="button" accessibilityLabel="Sonraki hafta">
                 <Text style={[st.navArrowT, { color: colors.text }]}>›</Text>
+                <Text style={[st.navArrowAlt, { color: colors.textMuted }]}>hafta</Text>
               </Pressable>
             </View>
-            {offset !== 0 && !nextWeekLesson ? (
-              <Pressable onPress={() => setOffset(0)} style={[st.backToday, { borderColor: colors.accent }]}>
-                <Text style={{ color: colors.accent, fontWeight: '800', fontSize: font.small }}>↺ Bu haftaya dön</Text>
+            {gradeLessons.length ? (
+              <View style={st.dersNav}>
+                <Pressable onPress={() => dersGit(-1)} disabled={!oncekiDersVar} style={[st.dersBtn, { borderColor: colors.border, backgroundColor: colors.card }, !oncekiDersVar && { opacity: 0.35 }]} accessibilityRole="button" accessibilityLabel="Önceki ders">
+                  <Text style={[st.dersBtnT, { color: colors.text }]}>‹  Önceki ders</Text>
+                </Pressable>
+                <Pressable onPress={() => dersGit(1)} disabled={!sonrakiDersVar} style={[st.dersBtn, { borderColor: colors.border, backgroundColor: colors.card }, !sonrakiDersVar && { opacity: 0.35 }]} accessibilityRole="button" accessibilityLabel="Sonraki ders">
+                  <Text style={[st.dersBtnT, { color: colors.text }]}>Sonraki ders  ›</Text>
+                </Pressable>
+              </View>
+            ) : null}
+            {!varsayilanda && varsayilan ? (
+              <Pressable onPress={bugunkuDerseDon} style={[st.backToday, { borderColor: colors.accent }]} accessibilityRole="button">
+                <Text style={{ color: colors.accent, fontWeight: '800', fontSize: font.small }}>↺ Bugünkü derse dön</Text>
               </Pressable>
             ) : null}
 
@@ -361,25 +487,6 @@ export default function YearPlanScreen({ route, navigation }) {
               return tekil.length ? <TatilSeridi text={`🏖️ ${tekil.map((t) => t.etiket).join(' · ')}`} colors={colors} /> : null;
             })()}
 
-            {/* Aynı gün bu düzeyde birden çok ders varsa (7-A, 7-B) hangisi? */}
-            {/* Bu sınıf düzeyinin haftadaki dersleri — hangisinin planını görmek istiyorsun? */}
-            {gradeLessons.length > 1 ? (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingBottom: spacing.sm }}>
-                {gradeLessons.map((l) => {
-                  const on = lesson && keyOf(l) === keyOf(lesson);
-                  return (
-                    <Chip
-                      key={keyOf(l)}
-                      small
-                      label={`${offset === 0 && l.day === todayDay ? 'Bugün' : DAY_SHORT[l.day - 1]} ${l.period}. ders · ${l.label}`}
-                      active={on}
-                      onPress={() => { setLessonKey(keyOf(l)); setFull(false); }}
-                    />
-                  );
-                })}
-              </ScrollView>
-            ) : null}
-
             {shown ? (
               !lesson || full ? (
                 <>
@@ -387,7 +494,7 @@ export default function YearPlanScreen({ route, navigation }) {
                   <WeekDaysCard w={shown} today={today} lessons={lesson ? gradeLessons.filter((l) => l.label === lesson.label) : []} />
                   {lesson ? (
                     <Pressable onPress={() => setFull(false)} style={[st.backToday, { borderColor: colors.accent, marginTop: -spacing.sm }]}>
-                      <Text style={{ color: colors.accent, fontWeight: '800', fontSize: font.small }}>▴ Bugünkü derse dön</Text>
+                      <Text style={{ color: colors.accent, fontWeight: '800', fontSize: font.small }}>▴ Derse dön</Text>
                     </Pressable>
                   ) : null}
                 </>
@@ -438,7 +545,7 @@ export default function YearPlanScreen({ route, navigation }) {
                       {acik ? (
                         <View style={{ paddingHorizontal: spacing.sm, paddingBottom: spacing.md }}>
                           <WeekCard w={w} />
-                          <SmallButton title="Bu haftaya git" onPress={() => { setOffset(i - baseIndex); setShowAll(false); setAcikHafta(null); }} style={{ alignSelf: 'flex-start', marginTop: spacing.sm }} />
+                          <SmallButton title="Bu haftaya git" onPress={() => { setOffset(i - baseIndex); setSecTarih(null); setShowAll(false); setAcikHafta(null); }} style={{ alignSelf: 'flex-start', marginTop: spacing.sm }} />
                         </View>
                       ) : null}
                     </View>
@@ -484,6 +591,12 @@ function longDate(key) {
   const d = new Date(key + 'T00:00:00');
   return `${d.getDate()} ${MONTHS_LONG[d.getMonth()]} ${d.getFullYear()} ${WEEKDAYS_LONG[d.getDay()]}`;
 }
+// Tarihin haftasının pazartesisi (hafta sonu da o haftanın).
+function haftaPazartesi(key) {
+  const d = new Date(key + 'T00:00:00');
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return dayKey(d);
+}
 function addDays(key, n) {
   const d = new Date(key + 'T00:00:00');
   d.setDate(d.getDate() + n);
@@ -496,8 +609,12 @@ const st = StyleSheet.create({
   gradeTabs: { gap: spacing.sm, paddingBottom: spacing.md },
   gradeTab: { paddingHorizontal: spacing.md, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1.5 },
   navBar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, borderRadius: radius.lg, borderWidth: 1, marginBottom: spacing.md },
-  navArrow: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  navArrow: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   navArrowT: { fontSize: 24, fontWeight: '800', lineHeight: 26 },
+  navArrowAlt: { fontSize: 9, fontWeight: '800', marginTop: -4 },
+  dersNav: { flexDirection: 'row', gap: spacing.sm, marginTop: -spacing.xs, marginBottom: spacing.md },
+  dersBtn: { flex: 1, borderWidth: 1, borderRadius: radius.md, paddingVertical: 12, alignItems: 'center' },
+  dersBtnT: { fontSize: font.small, fontWeight: '800' },
   navCenter: { flex: 1, alignItems: 'center', paddingVertical: 2 },
   navDateRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
   backToday: { alignSelf: 'center', borderWidth: 1.5, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: 6, marginTop: -spacing.xs, marginBottom: spacing.md },

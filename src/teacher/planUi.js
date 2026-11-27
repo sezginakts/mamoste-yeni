@@ -145,7 +145,7 @@ export function WeekCard({ w, big }) {
           ) : null}
           <View style={{ flex: 1 }}>
             <Text style={s.heroDate}>{w.week ? `${w.week}. hafta` : 'Hafta'}</Text>
-            <Text style={[s.heroUnit, !big && { fontSize: font.body }]} numberOfLines={2}>{w.unit || w.topic || 'Bu hafta'}</Text>
+            <Text style={[s.heroUnit, !big && { fontSize: font.body }]} numberOfLines={2}>{w.unit || w.topic || (w.week ? `${w.week}. hafta` : 'Bu hafta')}</Text>
             {w.unit && w.topic ? <Text style={s.heroTopic}>{w.topic}</Text> : null}
           </View>
         </View>
@@ -266,7 +266,7 @@ export function WeekDaysCard({ w, today, lessons }) {
     <View style={[s.card, shadow, { backgroundColor: colors.card, borderColor: colors.border }]}>
       <View style={[s.hero, { backgroundColor: c }]}>
         <Text style={s.heroDate}>{`${sinif ? `${sinif} · ` : ''}${w.week ? `${w.week}. hafta` : 'Hafta'}`}</Text>
-        <Text style={[s.heroUnit, { fontSize: font.h3 }]} numberOfLines={2}>{w.unit || w.topic || 'Bu hafta'}</Text>
+        <Text style={[s.heroUnit, { fontSize: font.h3 }]} numberOfLines={2}>{w.unit || w.topic || (w.week ? `${w.week}. hafta` : 'Bu hafta')}</Text>
       </View>
       <View style={{ padding: spacing.md, gap: spacing.sm }}>
         {rows.map((d, i) => {
@@ -492,6 +492,18 @@ export function LessonCard({ w, lesson, onShowWeek, onPickSlot, tatil }) {
 
   return (
     <View style={[s.card, shadow, { backgroundColor: colors.card, borderColor: colors.border }]}>
+      {lesson && lesson.period ? (
+        // Sade bant (2026-11-28, kullanıcı isteği — tarih, "SIRADAKİ DERSİN" ve "Haftanın 1. dersi / 2" kafa karıştırıyordu):
+        // tarih ve bugüne göre konum zaten üstteki gezginde; burada yalnız sınıf + ders saati, altında saat ve ünite / hafta.
+        <View style={[s.hero, { backgroundColor: c }]}>
+          <Text style={s.heroUnit} numberOfLines={1}>
+            {lesson.label} · {lesson.period}. ders
+          </Text>
+          <Text style={s.heroTopic} numberOfLines={2}>
+            {[lesson.start ? `${lesson.start}–${lesson.end}` : '', w.unit || w.topic || (w.week ? `${w.week}. hafta` : '')].filter(Boolean).join(' · ')}
+          </Text>
+        </View>
+      ) : (
       <View style={[s.hero, { backgroundColor: c }]}>
         <Text style={s.heroDate}>
           {lesson && lesson.period
@@ -503,7 +515,7 @@ export function LessonCard({ w, lesson, onShowWeek, onPickSlot, tatil }) {
             <Text style={{ color: '#fff', fontSize: font.tiny, fontWeight: '900', letterSpacing: 0.5 }}>SIRADAKİ DERSİN</Text>
           </View>
         ) : null}
-        <Text style={s.heroUnit} numberOfLines={2}>{w.unit || w.topic || 'Bu hafta'}</Text>
+        <Text style={s.heroUnit} numberOfLines={2}>{w.unit || w.topic || (w.week ? `${w.week}. hafta` : 'Bu hafta')}</Text>
         {lesson && lesson.period ? (
           <Text style={s.heroTopic}>
             {lesson.period}. ders{lesson.start ? ` (${lesson.start}–${lesson.end})` : ''} · {lesson.label}
@@ -520,6 +532,7 @@ export function LessonCard({ w, lesson, onShowWeek, onPickSlot, tatil }) {
           </View>
         ) : null}
       </View>
+      )}
 
       <View style={{ padding: spacing.md, gap: spacing.md }}>
         {tatil ? <TatilSeridi text={`🏖️ ${tatil.etiket}`} colors={colors} /> : null}
