@@ -40,7 +40,7 @@ export const KARANLIK_TONLAR = {
     kirmizi: '#F7A8A8',
     basariZemin: '#24402F',
     hataZemin: '#43283A',
-    kartA: '#8A6A3A',
+    kartA: '#F6C177', // yıllık plan kartlarının bandı: vurgu sarısı (2026-11-28, kullanıcı isteği; önce kahve #8A6A3A)
     kartB: '#8A4E6B',
     sinif: { coral: '#F9A8D4', ocean: '#FDE68A', sky: '#C7D2FE', sari: '#FDBA74', fuchsia: '#F5D0FE' },
   },

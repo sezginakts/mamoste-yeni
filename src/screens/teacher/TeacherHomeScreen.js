@@ -27,6 +27,7 @@ import { useTeacherProfile } from '../../teacher/profile';
 import HomeTimetable from '../../teacher/HomeTimetable';
 import { yatayKilitle, dikeyKilitle } from '../../utils/orientation';
 import { usePremium } from '../../premium/premium';
+import { TARIH_FONT, CIKTI_FONT } from '../../theme/fontAilesi';
 
 const DAY_NAMES = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 const MONTH_NAMES = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
@@ -768,7 +769,7 @@ const st = StyleSheet.create({
   heroTop: { flexDirection: 'row', alignItems: 'center' },
   logo: { height: 34, width: Math.round((34 * 669) / 200) }, // assets/logo.png (beyaz karakalem OKUL) 669×200
   logoText: { fontSize: 30, fontWeight: '900', letterSpacing: 3 },
-  heroDate: { color: '#fff', fontSize: font.h3, fontWeight: '900', marginTop: spacing.sm },
+  heroDate: { color: '#fff', fontFamily: TARIH_FONT, fontSize: 17, letterSpacing: 0.2, marginTop: spacing.sm }, // Nunito (2026-11-28, kullanıcı seçimi: "daha kibar"; önce Manrope ExtraBold)
   dateIcon: { fontSize: 15 }, // tarihin yanındaki takvim simgesi tarihten küçük
   // Branş: profil/ayarlar ikonlarının hemen altında, sağa yaslı sabit yazı.
   branchUnderIcons: { color: '#FFFFFF', fontSize: 12.5, fontWeight: '800', letterSpacing: 0.3, marginTop: 5, maxWidth: 190, textAlign: 'right', opacity: 0.95, lineHeight: 16 },
@@ -793,7 +794,7 @@ const st = StyleSheet.create({
   outHead: { fontSize: 10, fontWeight: '900', letterSpacing: 1.2, marginTop: spacing.md, marginBottom: 2 },
   outRow: { paddingVertical: 10 },
   outCode: { fontSize: font.tiny, fontWeight: '900', letterSpacing: 0.4, marginBottom: 4 },
-  outText: { fontSize: 18, lineHeight: 26, fontWeight: '600' },
+  outText: { fontFamily: CIKTI_FONT, fontSize: 18, lineHeight: 26 }, // Nunito yarı kalın (2026-11-28, kullanıcı seçimi; önce Manrope 600)
   focusFoot: { flexDirection: 'row', alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth, marginTop: spacing.xs, paddingTop: spacing.sm },
   more: { fontSize: font.tiny, fontWeight: '900', marginTop: spacing.sm },
   gradeChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: spacing.sm },

@@ -1,7 +1,7 @@
 // Yıllık plan görünümleri: renkli hafta kartı + plan haftalarını gösteren küçük takvim.
 import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable, Modal, StyleSheet } from 'react-native';
-import { spacing, font, radius, pairColor } from '../theme';
+import { spacing, font, radius, pairColor, inkOn } from '../theme';
 import { useTheme } from '../context/ThemeContext';
 import { formatDate, formatDateLong } from './ui';
 import Collapsible from '../components/Collapsible';
@@ -10,6 +10,8 @@ import { tatilBilgisi } from './evrak/takvim';
 
 // Ünite rengi: üniteler sırayla uygulama rengi / ikinci renk (aynı ünite her yerde aynı renk); tatil haftası gri.
 const HOLIDAY_COLOR = '#94A3B8';
+// Renkli bandın yazısı: açık renkte (ör. Kehribar temasının bal sarısı kartı) koyu, koyu renkte beyaz kalır.
+const yazi = (c) => (inkOn(c) === '#FFFFFF' ? null : { color: inkOn(c) });
 export function unitColor(w) {
   if (!w || w.holiday) return HOLIDAY_COLOR;
   const name = String(w.unit || w.topic || '').toLowerCase();
@@ -139,14 +141,14 @@ export function WeekCard({ w, big }) {
         <View style={s.heroRow}>
           {w.week ? (
             <View style={s.weekBadge}>
-              <Text style={s.weekBadgeNum}>{w.week}</Text>
-              <Text style={s.weekBadgeLbl}>HAFTA</Text>
+              <Text style={[s.weekBadgeNum, yazi(c)]}>{w.week}</Text>
+              <Text style={[s.weekBadgeLbl, yazi(c)]}>HAFTA</Text>
             </View>
           ) : null}
           <View style={{ flex: 1 }}>
-            <Text style={s.heroDate}>{w.week ? `${w.week}. hafta` : 'Hafta'}</Text>
-            <Text style={[s.heroUnit, !big && { fontSize: font.body }]} numberOfLines={2}>{w.unit || w.topic || (w.week ? `${w.week}. hafta` : 'Bu hafta')}</Text>
-            {w.unit && w.topic ? <Text style={s.heroTopic}>{w.topic}</Text> : null}
+            <Text style={[s.heroDate, yazi(c)]}>{w.week ? `${w.week}. hafta` : 'Hafta'}</Text>
+            <Text style={[s.heroUnit, yazi(c), !big && { fontSize: font.body }]} numberOfLines={2}>{w.unit || w.topic || (w.week ? `${w.week}. hafta` : 'Bu hafta')}</Text>
+            {w.unit && w.topic ? <Text style={[s.heroTopic, yazi(c)]}>{w.topic}</Text> : null}
           </View>
         </View>
       </View>
@@ -265,8 +267,8 @@ export function WeekDaysCard({ w, today, lessons }) {
   return (
     <View style={[s.card, shadow, { backgroundColor: colors.card, borderColor: colors.border }]}>
       <View style={[s.hero, { backgroundColor: c }]}>
-        <Text style={s.heroDate}>{`${sinif ? `${sinif} · ` : ''}${w.week ? `${w.week}. hafta` : 'Hafta'}`}</Text>
-        <Text style={[s.heroUnit, { fontSize: font.h3 }]} numberOfLines={2}>{w.unit || w.topic || (w.week ? `${w.week}. hafta` : 'Bu hafta')}</Text>
+        <Text style={[s.heroDate, yazi(c)]}>{`${sinif ? `${sinif} · ` : ''}${w.week ? `${w.week}. hafta` : 'Hafta'}`}</Text>
+        <Text style={[s.heroUnit, yazi(c), { fontSize: font.h3 }]} numberOfLines={2}>{w.unit || w.topic || (w.week ? `${w.week}. hafta` : 'Bu hafta')}</Text>
       </View>
       <View style={{ padding: spacing.md, gap: spacing.sm }}>
         {rows.map((d, i) => {
@@ -283,7 +285,7 @@ export function WeekDaysCard({ w, today, lessons }) {
                 </Text>
                 {isToday ? (
                   <View style={[s.dayToday, { backgroundColor: c }]}>
-                    <Text style={s.dayTodayT}>BUGÜN</Text>
+                    <Text style={[s.dayTodayT, yazi(c)]}>BUGÜN</Text>
                   </View>
                 ) : null}
               </View>
@@ -496,16 +498,16 @@ export function LessonCard({ w, lesson, onShowWeek, onPickSlot, tatil }) {
         // Sade bant (2026-11-28, kullanıcı isteği — tarih, "SIRADAKİ DERSİN" ve "Haftanın 1. dersi / 2" kafa karıştırıyordu):
         // tarih ve bugüne göre konum zaten üstteki gezginde; burada yalnız sınıf + ders saati, altında saat ve ünite / hafta.
         <View style={[s.hero, { backgroundColor: c }]}>
-          <Text style={s.heroUnit} numberOfLines={1}>
+          <Text style={[s.heroUnit, yazi(c)]} numberOfLines={1}>
             {lesson.label} · {lesson.period}. ders
           </Text>
-          <Text style={s.heroTopic} numberOfLines={2}>
+          <Text style={[s.heroTopic, yazi(c)]} numberOfLines={2}>
             {[lesson.start ? `${lesson.start}–${lesson.end}` : '', w.unit || w.topic || (w.week ? `${w.week}. hafta` : '')].filter(Boolean).join(' · ')}
           </Text>
         </View>
       ) : (
       <View style={[s.hero, { backgroundColor: c }]}>
-        <Text style={s.heroDate}>
+        <Text style={[s.heroDate, yazi(c)]}>
           {lesson && lesson.period
             ? `${lesson.dayName || ''}${lesson.date ? `${lesson.dayName ? ' · ' : ''}${formatDate(lesson.date)}` : ''}`
             : `${formatDate(w.start)}${w.week ? ` · ${w.week}. hafta` : ''}`}
@@ -515,9 +517,9 @@ export function LessonCard({ w, lesson, onShowWeek, onPickSlot, tatil }) {
             <Text style={{ color: '#fff', fontSize: font.tiny, fontWeight: '900', letterSpacing: 0.5 }}>SIRADAKİ DERSİN</Text>
           </View>
         ) : null}
-        <Text style={s.heroUnit} numberOfLines={2}>{w.unit || w.topic || (w.week ? `${w.week}. hafta` : 'Bu hafta')}</Text>
+        <Text style={[s.heroUnit, yazi(c)]} numberOfLines={2}>{w.unit || w.topic || (w.week ? `${w.week}. hafta` : 'Bu hafta')}</Text>
         {lesson && lesson.period ? (
-          <Text style={s.heroTopic}>
+          <Text style={[s.heroTopic, yazi(c)]}>
             {lesson.period}. ders{lesson.start ? ` (${lesson.start}–${lesson.end})` : ''} · {lesson.label}
           </Text>
         ) : null}
@@ -528,7 +530,7 @@ export function LessonCard({ w, lesson, onShowWeek, onPickSlot, tatil }) {
                 <View style={[s.step, { backgroundColor: i === slot.idx ? '#fff' : 'rgba(255,255,255,0.35)' }]} />
               </Pressable>
             ))}
-            <Text style={s.stepText}>Haftanın {slot.idx + 1}. dersi / {slot.count}</Text>
+            <Text style={[s.stepText, yazi(c)]}>Haftanın {slot.idx + 1}. dersi / {slot.count}</Text>
           </View>
         ) : null}
       </View>
@@ -550,10 +552,10 @@ export function LessonCard({ w, lesson, onShowWeek, onPickSlot, tatil }) {
                   accessibilityState={{ expanded: open }}
                   style={({ pressed }) => [s.focusTag, { backgroundColor: c, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 8 }, pressed && { opacity: 0.85 }]}
                 >
-                  <Text style={s.focusTagText}>🎯 {review ? 'TEKRAR VE PEKİŞTİRME' : 'BU DERSİN ÖĞRENME ÇIKTISI'}</Text>
+                  <Text style={[s.focusTagText, yazi(c)]}>🎯 {review ? 'TEKRAR VE PEKİŞTİRME' : 'BU DERSİN ÖĞRENME ÇIKTISI'}</Text>
                   <View style={{ flex: 1 }} />
-                  {outs.length > 1 ? <Text style={[s.focusTagText, { opacity: 0.9 }]}>{outs.length}</Text> : null}
-                  <Text style={[s.focusTagText, { opacity: 0.9 }]}>{open ? '⌃' : '⌄'}</Text>
+                  {outs.length > 1 ? <Text style={[s.focusTagText, yazi(c), { opacity: 0.9 }]}>{outs.length}</Text> : null}
+                  <Text style={[s.focusTagText, yazi(c), { opacity: 0.9 }]}>{open ? '⌃' : '⌄'}</Text>
                 </Pressable>
               )}
             >
