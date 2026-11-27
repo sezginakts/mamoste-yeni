@@ -9,12 +9,13 @@ import { PlanCalendar } from './planUi';
 import { formatDate } from './ui';
 import { dayKey } from '../utils/helpers';
 
-// Not kağıdı renkleri — tema ne olursa olsun kağıt rengi ve koyu yazı.
+// Not kağıdı renkleri — tema ne olursa olsun kağıt rengi ve koyu yazı. Sıra = seçimdeki sıra (2026-11-27: açık sarı ve
+// mercan başta, yeni not açık sarı başlar).
 export const NOTE_COLORS = {
+  yellow: { bg: '#FFF3B0', edge: '#C99A06' }, // açık sarı
+  pink: { bg: '#FAD4CF', edge: '#E2574C' }, // mercan
   green: { bg: '#C7EFEA', edge: '#0D9488' }, // turkuaz
   blue: { bg: '#CDEBFA', edge: '#0284C7' }, // gök mavisi
-  pink: { bg: '#FAD4CF', edge: '#E2574C' }, // mercan
-  yellow: { bg: '#FFF3B0', edge: '#C99A06' }, // açık sarı
 };
 // Eski notların renkleri (turuncu, mor) en yakın renge düşer.
 const OLD_NOTE = { orange: 'pink', purple: 'blue' };
@@ -33,7 +34,7 @@ export default function NoteComposer({ autoFocus, onSaved }) {
   const desk = useDesk();
   const { colors } = useTheme();
   const [text, setText] = useState('');
-  const [color, setColor] = useState('green');
+  const [color, setColor] = useState('yellow');
   const [remind, setRemind] = useState(null);
   const [time, setTime] = useState('');
   const [cal, setCal] = useState(false);
