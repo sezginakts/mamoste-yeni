@@ -91,12 +91,12 @@ export function useThemedStyles(factory) {
 
 // Sınıf teması (kullanıcı isteği, 2026-11-23): sınıf ekranı ve oradan açılan ekranlar (test, görev, deneme, soru havuzu,
 // ödev ekranı, öğrenci ekleme…) aynı nostaljik temada (zemin 2026-11-27'den beri BEYAZ, açık yeşil beğenilmedi) — "sınıfın içinde olduğumuz belli olsun". Üstteki paleti açık
-// yeşil zemin + koyu yeşil vurguyla örter; kartlar, giriş kutuları ve pencereler beyaz yerine sıraların krem sarısı,
+// yeşil zemin + koyu yeşil vurguyla örter; kartlar, giriş kutuları ve pencereler BEYAZ (krem sarısıydı, 2026-11-27 beyaz — kullanıcı isteği),
 // çizgileri altın sarısı (kullanıcı isteği). Yalnız aydınlık modda (karanlıkta açık zemin göz yorar).
 // Renkler teacher/sinifTema.js ile aynı.
 // Yazılar SİYAH (kullanıcı isteği: yeşil/beyaz yazı karışık olmasın); koyuYazi = Chip ve SmallButton da yazıyı siyah,
 // dolu düğmeyi sıra sarısı (dolgu) zeminle çizer (teacher/ui.js).
-const SINIF_RENK = { zemin: '#FFFFFF', zeminKoyu: '#F1F3F2', kart: '#FFF6CC', cizgi: '#EBCB6A', vurgu: '#2F6B57', vurguKoyu: '#24533F', yazi: '#111111', soluk: '#2E2E2E', silik: '#6A6A6A', dolgu: '#FFD43B' };
+const SINIF_RENK = { zemin: '#FFFFFF', zeminKoyu: '#F1F3F2', kart: '#FFFFFF', cizgi: '#EBCB6A', vurgu: '#2F6B57', vurguKoyu: '#24533F', yazi: '#111111', soluk: '#2E2E2E', silik: '#6A6A6A', dolgu: '#FFD43B' };
 export function SinifTemasi({ children }) {
   const ust = useTheme();
   const value = useMemo(() => {
