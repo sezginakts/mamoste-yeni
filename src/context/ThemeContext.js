@@ -2,7 +2,7 @@
 // Tercih AsyncStorage'da saklanır; tüm ekranlar useTheme() ile aktif paleti alır.
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { PALETTES, makeShadow, setAccentNow } from '../theme';
+import { PALETTES, makeShadow, setAccentNow, setKaranlikNow } from '../theme';
 
 const KEY = '@ingapp/theme/v1';
 const ACCENT_KEY = '@ingapp/accent/v1';
@@ -17,6 +17,9 @@ export const ACCENTS = {
   coral: { label: 'Mercan', light: '#E2574C', dark: '#FB8A7B', deep: '#9F2D24', press: '#B4382E', ink: '#3D1A16', second: 'ocean' },
   ocean: { label: 'Turkuaz', light: '#0D9488', dark: '#2DD4BF', deep: '#115E59', press: '#0F766E', ink: '#042F2B', second: 'coral' },
 };
+// Karanlık temanın renkleri (tema rengi seçiminden bağımsız). bant = üst bant (zeminden koyu), vurgu = düğme/bağlantı,
+// murekkep = vurgu dolgulu düğmenin yazısı, kartA/kartB = beyaz yazılı ünite/etkinlik kartı dolguları.
+const KARANLIK = { bant: '#1E293B', vurgu: '#A5B4FC', vurguKoyu: '#818CF8', ikinci: '#7DD3FC', murekkep: '#1E1B4B', yesil: '#86EFAC', kirmizi: '#FCA5A5', kartA: '#5B5FA8', kartB: '#3F6C93' };
 // Eski sürümde seçilmiş, artık olmayan renkler (çivit, mor, yeşil, klasik mavi) turkuaza döner.
 const DEFAULT_ACCENT = 'coral'; // varsayılan tema mercan (2026-11-27, kullanıcı isteği; önce turkuazdı)
 
@@ -53,22 +56,49 @@ export function ThemeProvider({ children }) {
     const a = ACCENTS[accent] || ACCENTS[DEFAULT_ACCENT];
     const base = PALETTES[mode] || PALETTES.light;
     const dark = mode === 'dark';
-    const accentC = dark ? a.dark : a.light;
     const b = ACCENTS[a.second];
+    // Sınıf renkleri (theme.js → gradeColor, classColorFor) karanlıkta yumuşak tonlara döner; ilk çizimden önce kurulmalı.
+    setKaranlikNow(dark);
+    if (dark) {
+      // KARANLIK TEMA (2026-11-27, kullanıcı isteği): mercan / turkuaz YOK — seçilen tema rengi ne olursa olsun koyu
+      // lacivert zemine uygun tek takım: koyu lacivert üst bant, lavanta vurgu, açık mavi ikinci renk; doğru/yanlış
+      // yumuşak yeşil/kırmızı.
+      const K = KARANLIK;
+      const colors = {
+        ...base,
+        success: K.yesil,
+        onSuccess: K.murekkep,
+        danger: K.kirmizi,
+        warning: K.kirmizi,
+        gold: K.kirmizi,
+        successSoft: '#1F3A2E',
+        dangerSoft: '#3F2430',
+        accent: K.vurgu,
+        second: K.ikinci,
+        accentDeep: K.bant,
+        primary: K.vurgu,
+        primaryDark: K.vurguKoyu,
+        onPrimary: K.murekkep,
+        onAccent: '#FFFFFF',
+      };
+      // Ünite / etkinlik kartları beyaz yazılı dolgu: koyu zemine uyan orta tonlar.
+      setAccentNow(K.kartA, K.kartB);
+      return { mode, colors, shadow: makeShadow(colors), setThemeMode, toggleTheme, accent, setAccent, loaded };
+    }
+    const accentC = a.light;
     const colors = {
       ...base,
       success: base.primary,
       onSuccess: base.onPrimary,
       accent: accentC,
-      second: dark ? b.dark : b.light,
-      accentDeep: dark ? a.deep : a.light,
+      second: b.light,
+      accentDeep: a.light,
       primary: accentC,
-      primaryDark: dark ? a.light : a.press,
-      onPrimary: a.darkInk ? a.ink : dark ? a.ink : '#FFFFFF',
+      primaryDark: a.press,
+      onPrimary: a.darkInk ? a.ink : '#FFFFFF',
       // Üst bant ve renkli zemin üstündeki yazı: sarı gibi açık renklerde koyu.
       onAccent: a.darkInk ? a.ink : '#FFFFFF',
     };
-    // Sınıf / ünite kartları üstünde beyaz yazı var: karanlıkta da canlı (aydınlık) ton.
     setAccentNow(a.light, b.light);
     return { mode, colors, shadow: makeShadow(colors), setThemeMode, toggleTheme, accent, setAccent, loaded };
   }, [mode, accent, loaded]);

@@ -37,7 +37,8 @@ const dersAdi = (l) => (altDersOf(l.alt) ? altDersOf(l.alt).name : branchOf(l.de
 // alan: { h } verilirse (tam ekran) ızgara bu yüksekliğe TAM sığar — satır yüksekliği ve yazı boyu ondan hesaplanır,
 // kaydırma gerekmez.
 export default function HomeTimetable({ buyuk = false, alan = null }) {
-  const { colors } = useTheme();
+  const { colors, mode } = useTheme();
+  const karanlik = mode === 'dark';
   const desk = useDesk();
   // Görünüm teması (Ders Programı ekranında seçilir): satir (varsayılan) · klasik.
   const tema = useProgramTemasi();
@@ -211,7 +212,9 @@ export default function HomeTimetable({ buyuk = false, alan = null }) {
               const l = en(d, period);
               const col = l && l.label ? timetableColorFor(l.label) : null;
               // 5. sınıf: yalnız ders programında sarı zemin (diğer ekranlarda sınıf rengi değişmez).
-              const besMi = !!(l && l.label && /^\s*5\s*[-/.\s]/.test(l.label));
+              // Karanlıkta sınıf rengi zaten açık pastel (theme.js → KARANLIK_TON): yazı rengin kendisi, zemin hafif ton;
+              // koyulaştırılmış yazı koyu zeminde okunmuyordu (2026-11-27).
+              const besMi = !karanlik && !!(l && l.label && /^\s*5\s*[-/.\s]/.test(l.label));
               const isToday = d === bugun;
               const renk = besMi ? '#F5B301' : col;
               // Temaya göre kutu: zemin, kenar, yazı renkleri ve biçim.
@@ -224,7 +227,7 @@ export default function HomeTimetable({ buyuk = false, alan = null }) {
                       ? [st.kutu, { backgroundColor: colors.card, borderColor: colors.border }]
                       : [st.kutu, { backgroundColor: besMi ? '#FEF3C7' : col + '1F', borderColor: besMi ? '#F5B301' : col + '66' }];
               const dolYazi = acikMi(renk) ? '#2C2200' : '#FFFFFF';
-              const adRenk = tema === 'satir' ? (besMi ? '#7A5200' : koyu(col)) : tema === 'dolu' ? dolYazi : colors.text;
+              const adRenk = tema === 'satir' ? (besMi ? '#7A5200' : karanlik ? col : koyu(col)) : tema === 'dolu' ? dolYazi : colors.text;
               const etiketRenk = tema === 'dolu' ? dolYazi : tema === 'nokta' ? colors.textMuted : besMi ? '#92610B' : col;
               return (
                 <View

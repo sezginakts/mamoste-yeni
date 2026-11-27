@@ -72,13 +72,23 @@ export const GRADE_COLORS = {
   11: BRAND.coral,
   12: SINIF_SARI,
 };
-export const gradeColor = (grade) => GRADE_COLORS[+grade] || BRAND_CYCLE[(+grade || 0) % BRAND_CYCLE.length];
+// KARANLIK TEMA (2026-11-27, kullanıcı isteği: karanlıkta mercan/turkuaz yok, koyu zemine uygun yumuşak tonlar):
+// her renk ailesinin karanlık karşılığı — açık pastel; koyu zeminde YAZI olarak okunur, dolgu olarak koyu yazı alır.
+// Kademe içinde yine dört ayrı renk: mercan → lavanta, turkuaz → açık mavi, gök → açık yeşil, sarı → kehribar.
+export const KARANLIK_TON = { [BRAND.coral]: '#C4B5FD', [BRAND.ocean]: '#7DD3FC', [BRAND.sky]: '#BBF7D0', [SINIF_SARI]: '#FCD34D', [BRAND.fuchsia]: '#F5D0FE' };
+let karanlikNow = false;
+export const setKaranlikNow = (v) => {
+  karanlikNow = !!v;
+};
+export const karanlikMi = () => karanlikNow;
+const tonla = (c) => (karanlikNow && KARANLIK_TON[c]) || c;
+export const gradeColor = (grade) => tonla(GRADE_COLORS[+grade] || BRAND_CYCLE[(+grade || 0) % BRAND_CYCLE.length]);
 
 // Sınıf kutusu (ana sayfa) ve genel kullanım: düzey rengi. Fuşya burada YOK.
 // Anahtar: sınıf adı — boşluk ve tire yok sayılır ("5-C", "5 C", "5C" aynı).
 export const CLASS_COLORS = {};
 const classKey = (label) => String(label || '').toUpperCase().replace(/[\s-]/g, '');
-export const classColorFor = (label) => CLASS_COLORS[classKey(label)] || gradeColor((String(label || '').match(/^\s*(\d{1,2})/) || [])[1]);
+export const classColorFor = (label) => tonla(CLASS_COLORS[classKey(label)]) || gradeColor((String(label || '').match(/^\s*(\d{1,2})/) || [])[1]);
 
 // Yalnız DERS PROGRAMI zemininde kullanılan renkler (ana sayfa sınıf kutusunu etkilemez):
 // şube bazlı (5C) ve düzey bazlı (2. sınıf) istisnalar.
@@ -86,9 +96,9 @@ export const TIMETABLE_COLORS = {}; // 5-C de 5. sınıflar gibi sarı (eskiden 
 export const TIMETABLE_GRADE_COLORS = {}; // düzey renkleri artık GRADE_COLORS'ta tek (kademe içinde hepsi farklı)
 export const timetableColorFor = (label) => {
   const key = classKey(label);
-  if (TIMETABLE_COLORS[key]) return TIMETABLE_COLORS[key];
+  if (TIMETABLE_COLORS[key]) return tonla(TIMETABLE_COLORS[key]);
   const grade = +((String(label || '').match(/^\s*(\d{1,2})/) || [])[1]);
-  if (TIMETABLE_GRADE_COLORS[grade]) return TIMETABLE_GRADE_COLORS[grade];
+  if (TIMETABLE_GRADE_COLORS[grade]) return tonla(TIMETABLE_GRADE_COLORS[grade]);
   return classColorFor(label);
 };
 export const GRADE_CYCLE = [BRAND.ocean, BRAND.sky, BRAND.coral];
