@@ -18,7 +18,7 @@ export const ACCENTS = {
   ocean: { label: 'Turkuaz', light: '#0D9488', dark: '#2DD4BF', deep: '#115E59', press: '#0F766E', ink: '#042F2B', second: 'coral' },
 };
 // Eski sürümde seçilmiş, artık olmayan renkler (çivit, mor, yeşil, klasik mavi) turkuaza döner.
-const DEFAULT_ACCENT = 'ocean';
+const DEFAULT_ACCENT = 'coral'; // varsayılan tema mercan (2026-11-27, kullanıcı isteği; önce turkuazdı)
 
 export function ThemeProvider({ children }) {
   const [mode, setMode] = useState('light');

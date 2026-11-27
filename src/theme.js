@@ -114,8 +114,8 @@ export function textOnTint(color) {
 
 // Seçili uygulama rengi ve ona eşlik eden ikinci renk (ThemeContext günceller).
 // Tema bağlamı olmayan saf yardımcılar (ünite / sınıf rengi) bunları kullanır.
-let accentNow = BRAND.ocean;
-let secondNow = BRAND.coral;
+let accentNow = BRAND.coral;
+let secondNow = BRAND.ocean;
 export const setAccentNow = (c, second) => {
   accentNow = c;
   if (second) secondNow = second;
