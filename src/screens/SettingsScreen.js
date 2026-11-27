@@ -13,7 +13,7 @@ import { useProgress } from '../context/ProgressContext';
 import { confirmAction, notify } from '../teacher/ui';
 import { GIZLILIK_URL, DESTEK_URL, sayfaAc } from '../utils/links';
 import { ringBell } from '../components/BellOverlay';
-import { bellsRolling, MAX_BELLS } from '../utils/bell';
+import { bellsRolling, MAX_BELLS, ZIL_SESLERI, zilSesi, playBell } from '../utils/bell';
 
 const THEMES = [
   { key: 'light', label: 'Aydınlık', emoji: '☀️' },
@@ -167,12 +167,7 @@ export default function SettingsScreen({ navigation }) {
           </View>
           {desk.bell.mode !== 'off' ? (
             <>
-              <Pressable onPress={() => desk.setBell({ end: !desk.bell.end })} style={[styles.toggleRow, { marginTop: spacing.sm }]}>
-                <Text style={[styles.toggleLabel, { flex: 1 }]}>Ders bitince de çalsın</Text>
-                <View style={[styles.switch, { backgroundColor: desk.bell.end ? colors.accent : colors.border }]}>
-                  <View style={[styles.knob, desk.bell.end && { alignSelf: 'flex-end' }]} />
-                </View>
-              </Pressable>
+              {/* "Ders bitince de çalsın" anahtarı kaldırıldı (2026-11-27, kullanıcı isteği): zil HEP ders başında ve sonunda çalar. */}
               {!hasTimes ? (
                 <Pressable onPress={() => navigation.navigate('Timetable')} style={[styles.toggleRow, { marginTop: spacing.sm }]}>
                   <Text style={[styles.toggleDesc, { flex: 1, marginTop: 0, fontSize: 13 }]}>Zil için ders saatlerini gir ›</Text>
@@ -185,11 +180,33 @@ export default function SettingsScreen({ navigation }) {
                 <Text style={[styles.toggleDesc, { marginTop: spacing.sm, marginLeft: spacing.xs }]}>
                   {bellsRolling(desk.bells)
                     ? `Haftada ${desk.bells.length} zil (ders başı ${desk.bells.filter((b) => b.kind === 'start').length}, ders sonu ${desk.bells.filter((b) => b.kind === 'end').length}). Telefon aynı anda en fazla ${MAX_BELLS} zil bekletebildiği için önümüzdeki günlerin zilleri kurulur; uygulamayı açtıkça yenilenir. Tatil günlerinde çalmaz.`
-                    : `Haftada ${desk.bells.length} zil kurulu${desk.bell.end ? ` (ders başı ${desk.bells.filter((b) => b.kind === 'start').length}, ders sonu ${desk.bells.filter((b) => b.kind === 'end').length})` : ''}. Tatil günlerinde çalmaz.`}
+                    : `Haftada ${desk.bells.length} zil kurulu (ders başı ${desk.bells.filter((b) => b.kind === 'start').length}, ders sonu ${desk.bells.filter((b) => b.kind === 'end').length}). Tatil günlerinde çalmaz.`}
                 </Text>
               )}
             </>
           ) : null}
+          {/* Zil sesi: dokununca seçilir ve çalar (dinleme). Telefonda yeni sesler yeni derlemeyle bildirime girer. */}
+          <Text style={styles.altBaslik}>Zil sesi</Text>
+          <View style={styles.sesGrid}>
+            {ZIL_SESLERI.map((z) => {
+              const active = zilSesi(desk.bell.ses).id === z.id;
+              return (
+                <Pressable
+                  key={z.id}
+                  onPress={() => {
+                    desk.setBell({ ses: z.id });
+                    playBell(z.id);
+                  }}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={`Zil sesi: ${z.ad}`}
+                  style={[styles.themeChip, styles.sesChip, active && { borderColor: colors.accent, backgroundColor: colors.accent + (mode === 'dark' ? '33' : '1A') }]}
+                >
+                  <Text style={[styles.themeLabel, { fontSize: 13 }, active && { color: colors.accent }]}>{active ? '🔔 ' : '♪ '}{z.ad}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
           <Pressable onPress={() => ringBell({ title: '🔔 Ders başladı', body: 'Zil böyle çalar' })} style={[styles.toggleRow, { marginTop: spacing.sm }]}>
             <Text style={[styles.toggleLabel, { flex: 1 }]}>🔔 Zili dene</Text>
             <Text style={[styles.back, { fontSize: 13 }]}>›</Text>
@@ -327,6 +344,8 @@ const makeStyles = (colors, shadow) => StyleSheet.create({
   sectionTitle: { color: colors.text, fontSize: 17, fontWeight: '800', marginTop: spacing.lg, marginBottom: spacing.sm },
   bolum: { marginTop: spacing.lg },
   bolumBaslik: { color: colors.text, fontSize: 17, fontWeight: '800', letterSpacing: 0 },
+  sesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  sesChip: { flexBasis: '48%', flexGrow: 1, paddingVertical: 12 },
   altBaslik: { color: colors.textMuted, fontSize: 13, fontWeight: '800', marginTop: spacing.md, marginBottom: spacing.sm },
   help: { color: colors.textMuted, fontSize: 13, marginBottom: spacing.md },
   goalRow: { flexDirection: 'row', gap: spacing.sm },

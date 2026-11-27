@@ -1,5 +1,5 @@
 // Ders zili: ders saatlerine (DeskContext → periods, lessons) göre her hafta tekrarlayan YEREL bildirimler.
-// Ses: assets/sounds/zil.wav (tek vuruş). Android'de "zil" kanalı, iOS'ta bildirimin kendi sesi.
+// Ses: seçilebilir (ZIL_SESLERI; klasik = assets/sounds/zil.wav). Android'de her sesin kendi kanalı, iOS'ta bildirimin kendi sesi.
 // Uygulama açıkken bildirim yerine uygulamanın içinde zil animasyonu görünür (components/BellOverlay).
 // iOS aynı anda en fazla 64 bildirim bekletir (zil için MAX_BELLS). Haftalık zil sayısı buna sığıyorsa her hafta tekrarlayan
 // bildirim; sığmıyorsa (ör. haftada 30 ders × başlangıç + bitiş = 60) zillerin HEPSİ korunur, önümüzdeki günlerinki tarihleriyle
@@ -16,6 +16,23 @@ export const MAX_BELLS = 56;
 const ILERI_GUN = 14; // tarihli kurulumda en fazla kaç gün ilerisi
 export const BELL_SOUND = 'zil.wav';
 const CHANNEL = 'zil';
+// Zil sesleri (2026-11-27, kullanıcı isteği "birkaç zil sesi"): Ayarlar → Ders Zili → Zil sesi. Yeniler kodla üretilir
+// (tools/ses/zil-sesleri.mjs). Telefonda bildirim sesi uygulama paketinde olmalı: app.json expo-notifications "sounds"
+// listesine ekli — YENİ DERLEME gerekir (eski derlemede bulunmayan ses yerine telefon varsayılan sesi çalar).
+// Android'de ses bildirim KANALINA bağlıdır ve kanal kurulduktan sonra değiştirilemez: her sesin ayrı kanalı var
+// (klasik eskisi gibi 'zil'). kaynak: uygulama içinde (web, "Zili dene") çalınan dosya.
+export const ZIL_SESLERI = [
+  { id: 'klasik', ad: 'Klasik zil', dosya: 'zil.wav', kanal: CHANNEL, kaynak: require('../../assets/sounds/zil.wav') },
+  { id: 'dingdong', ad: 'Ding-dong', dosya: 'zil_dingdong.wav', kanal: 'zil-dingdong', kaynak: require('../../assets/sounds/zil_dingdong.wav') },
+  { id: 'melodi', ad: 'Melodi', dosya: 'zil_melodi.wav', kanal: 'zil-melodi', kaynak: require('../../assets/sounds/zil_melodi.wav') },
+  { id: 'yumusak', ad: 'Yumuşak', dosya: 'zil_yumusak.wav', kanal: 'zil-yumusak', kaynak: require('../../assets/sounds/zil_yumusak.wav') },
+];
+export const zilSesi = (id) => ZIL_SESLERI.find((z) => z.id === id) || ZIL_SESLERI[0];
+// Seçili ses (DeskContext → bell.ses ile kurulur): BellOverlay'in çaldığı ses ve kurulan bildirimlerin sesi.
+let seciliSes = 'klasik';
+export const setZilSesi = (id) => {
+  seciliSes = zilSesi(id).id;
+};
 
 const valid = (t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t || '');
 
@@ -113,15 +130,16 @@ export async function scheduleBells(bells) {
     if (!bells.length) return 0;
     const perm = await n.requestPermissionsAsync();
     if (!perm.granted) return null;
+    const ses = zilSesi(seciliSes);
     if (Platform.OS === 'android') {
-      await n.setNotificationChannelAsync(CHANNEL, { name: 'Ders zili', importance: n.AndroidImportance.HIGH, sound: BELL_SOUND, vibrationPattern: [0, 250] });
+      await n.setNotificationChannelAsync(ses.kanal, { name: ses.id === 'klasik' ? 'Ders zili' : `Ders zili (${ses.ad})`, importance: n.AndroidImportance.HIGH, sound: ses.dosya, vibrationPattern: [0, 250] });
     }
     if (bellsDated(bells)) {
       const yakin = upcomingBells(bells);
       for (const b of yakin) {
         await n.scheduleNotificationAsync({
-          content: { ...bellText(b), sound: BELL_SOUND, data: { type: 'zil', kind: b.kind, period: b.period } },
-          trigger: { type: n.SchedulableTriggerInputTypes.DATE, date: b.at, channelId: CHANNEL },
+          content: { ...bellText(b), sound: ses.dosya, data: { type: 'zil', kind: b.kind, period: b.period } },
+          trigger: { type: n.SchedulableTriggerInputTypes.DATE, date: b.at, channelId: ses.kanal },
         });
       }
       return yakin.length;
@@ -129,9 +147,9 @@ export async function scheduleBells(bells) {
     for (const b of bells) {
       const [h, m] = b.time.split(':').map(Number);
       await n.scheduleNotificationAsync({
-        content: { ...bellText(b), sound: BELL_SOUND, data: { type: 'zil', kind: b.kind, period: b.period } },
+        content: { ...bellText(b), sound: ses.dosya, data: { type: 'zil', kind: b.kind, period: b.period } },
         // expo: weekday 1 = Pazar … 7 = Cumartesi; bizim 1 = Pazartesi.
-        trigger: { type: n.SchedulableTriggerInputTypes.WEEKLY, weekday: b.day + 1, hour: h, minute: m, channelId: CHANNEL },
+        trigger: { type: n.SchedulableTriggerInputTypes.WEEKLY, weekday: b.day + 1, hour: h, minute: m, channelId: ses.kanal },
       });
     }
     return bells.length;
@@ -142,13 +160,16 @@ export async function scheduleBells(bells) {
 }
 
 // Uygulamanın içinde zil sesi (web / akıllı tahta tarayıcısı ve "Zili dene").
-let player = null;
-export function playBell() {
+// id verilirse o ses (Ayarlar'da sesi dinleme), yoksa seçili ses.
+const oynaticilar = {};
+export function playBell(id) {
   try {
-    if (!player) {
+    const ses = zilSesi(id || seciliSes);
+    if (!oynaticilar[ses.id]) {
       const { createAudioPlayer } = require('expo-audio');
-      player = createAudioPlayer(require('../../assets/sounds/zil.wav'));
+      oynaticilar[ses.id] = createAudioPlayer(ses.kaynak);
     }
+    const player = oynaticilar[ses.id];
     player.seekTo(0);
     player.play();
   } catch (e) {}

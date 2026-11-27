@@ -96,7 +96,10 @@
         "expo-notifications",
         {
           "sounds": [
-            "./assets/sounds/zil.wav"
+            "./assets/sounds/zil.wav",
+            "./assets/sounds/zil_dingdong.wav",
+            "./assets/sounds/zil_melodi.wav",
+            "./assets/sounds/zil_yumusak.wav"
           ]
         }
       ],

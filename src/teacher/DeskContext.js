@@ -13,7 +13,7 @@ import { shortId } from '../utils/codec';
 import { useRole } from '../context/RoleContext';
 import { getBranchItem } from '../utils/branchStore';
 import { AppState } from 'react-native';
-import { bellTimes, scheduleBells, bellsDated, clearBellNotifications } from '../utils/bell';
+import { bellTimes, scheduleBells, bellsDated, clearBellNotifications, setZilSesi } from '../utils/bell';
 import { scheduleReminder, cancelReminder } from '../utils/notify';
 
 const TT_KEY = '@ingapp/teacher/v1/timetable'; // ESKİ (branşa özel): yalnız migration için okunur
@@ -361,10 +361,12 @@ export function DeskProvider({ children }) {
   const bellTimer = useRef(null);
   const dayPeriods = [1, 2, 3, 4, 5].map((g) => periodsFor(g));
   const bells = useMemo(
-    () => (bell.mode === 'off' ? [] : bellTimes({ dayPeriods, lessons: shown, mode: bell.mode, end: bell.end })),
+    () => (bell.mode === 'off' ? [] : bellTimes({ dayPeriods, lessons: shown, mode: bell.mode, end: true })), // ders sonu zili HEP (ayar kaldırıldı, 2026-11-27)
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [bell, schedules, daySchedule, activeSchedule, shown]
   );
+  // Zil sesi (bell.ses; Ayarlar → Ders Zili → Zil sesi): uygulama içinde çalan ses ve kurulan bildirimlerin sesi.
+  setZilSesi(bell.ses);
   const tarihliKurulu = useRef(false); // son kurulum tarihli miydi (tatil bitince haftalığa dönmek için)
   const zilKur = () => {
     tarihliKurulu.current = bellsDated(bells);
