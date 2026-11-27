@@ -44,7 +44,7 @@ export const KARANLIK_TONLAR = {
     sinif: { coral: '#F9A8D4', ocean: '#FDE68A', sky: '#C7D2FE', sari: '#FDBA74', fuchsia: '#F5D0FE' },
   },
 };
-const DEFAULT_TON = 'lacivert';
+const DEFAULT_TON = 'kehribar'; // varsayılan karanlık ton Kehribar (2026-11-27, kullanıcı isteği)
 const TON_KEY = '@ingapp/dark-tone/v1';
 // Eski sürümde seçilmiş, artık olmayan renkler (çivit, mor, yeşil, klasik mavi) turkuaza döner.
 const DEFAULT_ACCENT = 'coral'; // varsayılan tema mercan (2026-11-27, kullanıcı isteği; önce turkuazdı)
