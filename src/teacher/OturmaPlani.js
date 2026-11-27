@@ -12,7 +12,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useTeacher } from './TeacherContext';
 import { Card, SmallButton, Field, confirmAction, notify, kopyala, formatJoinCode } from './ui';
 import { yerlesim, tasi, numaraSirasiyla } from './oturma';
-import { AHSAP, SINIF } from './sinifTema';
+import { AHSAP, useSinif } from './sinifTema';
 
 const ad = (s) => s.nk || s.nick || '';
 const KORIDOR = 14;
@@ -21,6 +21,7 @@ const ARALIK = 4;
 // uyarili: öğrenci id kümesi → yerinde ⚠️ (dikkat; nedeni profilde).
 export default function OturmaPlani({ classId, renk, uyarili, onOgrenci }) {
   const { colors } = useTheme();
+  const SINIF = useSinif(); // karanlıkta zemin/yazı temadan
   const t = useTeacher();
   const cls = t.getClass(classId);
   const [duzenle, setDuzenle] = useState(false);

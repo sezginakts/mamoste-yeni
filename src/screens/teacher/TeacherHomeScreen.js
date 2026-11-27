@@ -13,6 +13,7 @@ import { altDersOf } from '../../data/sinifDersleri';
 import { usePruneStaleLessons } from '../../teacher/pruneLessons';
 import { classColor } from './TimetableScreen';
 import { branchOf } from '../../data/branches';
+import { sinifiBeklet, bekleyenSinifiAl } from '../../teacher/bekleyenSinif';
 import { dayKey } from '../../utils/helpers';
 import { useTheme } from '../../context/ThemeContext';
 import { useTeacher } from '../../teacher/TeacherContext';
@@ -85,6 +86,16 @@ export default function TeacherHomeScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const t = useTeacher();
   const { branch, branchId, myBranches, switchBranch } = useRole();
+  // SINIFLARIM: listedeki bütün derslerin sınıfları (listeden çıkarılmış dersin sınıfı görünmez, silinmez).
+  const dersListem = myBranches && myBranches.length ? myBranches : [branchId];
+  const sinifListem = (t.allClasses || []).filter((c) => dersListem.includes(c.branch || branchId));
+  const cokDersli = new Set(sinifListem.map((c) => c.branch || branchId)).size > 1;
+  // Başka dersin sınıfına dokunulmuştu: ders yüklenip ana sayfa yeniden açılınca o sınıfı aç (bkz. teacher/bekleyenSinif).
+  useEffect(() => {
+    const id = bekleyenSinifiAl();
+    if (id && t.getClass(id)) navigation.navigate('TeacherClass', { classId: id });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const { profile } = useTeacherProfile();
   const ekranda = useIsFocused();
   const [newName, setNewName] = useState('');
@@ -541,27 +552,43 @@ export default function TeacherHomeScreen({ navigation }) {
             <SmallButton title="Oluştur" filled onPress={create} disabled={!newName.trim()} />
           </Card>
         ) : null}
-        {Array.isArray(t.classes) && t.classes.length ? (
+        {sinifListem.length ? (
           <View style={st.classGrid}>
-            {/* Küçük sınıftan büyüğe (5-A, 5-B, 6-A …), iki sütun. */}
-            {[...t.classes].sort((a, b) => classOrder(a.name, b.name)).map((c) => {
+            {/* Listedeki BÜTÜN derslerin sınıfları (2026-11-27: ders programından başka derse eklenen sınıf görünmüyordu),
+                küçük sınıftan büyüğe, iki sütun. Başka dersin sınıfında ders kısaltması; dokununca önce o ders öne gelir.
+                Kutu kısa (2026-11-27, kullanıcı isteği: çok sınıfta liste uzuyordu): ad + kod bir satırda, sayılar tek satırda. */}
+            {[...sinifListem].sort((a, b) => classOrder(a.name, b.name)).map((c) => {
               const sts = Object.values(c.students);
               const active = sts.filter((s) => studentTotals(s).last > Date.now() - 7 * 864e5).length;
               const col = classColor(c.name);
-              // Tema: tebeşirde renkli çerçeve + renkli yazı, pembede pastel dolgu + siyah çerçeve.
               const kartRenk = { backgroundColor: col };
               const yazi = inkOn(col);
+              const ders = c.branch || branchId;
+              const baskaDers = cokDersli && ders !== branchId;
+              const ac = () => {
+                if (ders !== branchId && myBranches.includes(ders)) {
+                  sinifiBeklet(c.id); // ders değişince yığın sıfırlanır; sınıf ana sayfa yeniden açılınca açılır
+                  switchBranch(ders);
+                  return;
+                }
+                navigation.navigate('TeacherClass', { classId: c.id });
+              };
               return (
-                <Pressable key={c.id} onPress={() => navigation.navigate('TeacherClass', { classId: c.id })} style={({ pressed }) => [st.classCard, shadow, kartRenk, pressed && { opacity: 0.9 }]}>
-                  <View style={[st.blob, { width: 90, height: 90, top: -30, right: -25 }]} />
-                  <Text style={[st.className, { color: yazi }]}>{c.name}</Text>
-                  <Text style={[st.classMeta, { color: yazi, opacity: 0.9 }]}>{sts.length} öğrenci</Text>
-                  <Text style={[st.classMeta, { color: yazi, opacity: 0.9 }]}>{c.homeworks.length} ödev · {active} aktif</Text>
-                  {c.code ? (
-                    <View style={st.classCode}>
-                      <Text style={{ color: '#fff', fontWeight: '900', fontSize: 11, letterSpacing: 1.5 }}>{formatJoinCode(c.code)}</Text>
-                    </View>
-                  ) : null}
+                <Pressable key={c.id} onPress={ac} style={({ pressed }) => [st.classCard, shadow, kartRenk, pressed && { opacity: 0.9 }]}>
+                  <View style={[st.blob, { width: 60, height: 60, top: -22, right: -18 }]} />
+                  <View style={st.classUst}>
+                    <Text style={[st.className, { color: yazi }]} numberOfLines={1}>{c.name}</Text>
+                    {baskaDers ? <Text style={[st.classDers, { color: yazi, borderColor: yazi + '55' }]}>{branchOf(ders).short}</Text> : null}
+                    <View style={{ flex: 1 }} />
+                    {c.code ? (
+                      <View style={[st.classCode, { backgroundColor: yazi + '1A' }]}>
+                        <Text style={{ color: yazi, fontWeight: '900', fontSize: 10, letterSpacing: 1 }}>{formatJoinCode(c.code)}</Text>
+                      </View>
+                    ) : null}
+                  </View>
+                  <Text style={[st.classMeta, { color: yazi, opacity: 0.9 }]} numberOfLines={1}>
+                    {sts.length} öğrenci · {c.homeworks.length} ödev · {active} aktif
+                  </Text>
                 </Pressable>
               );
             })}
@@ -575,7 +602,7 @@ export default function TeacherHomeScreen({ navigation }) {
             </Text>
           </Pressable>
         ) : null}
-        {Array.isArray(t.classes) && t.classes.length && !adding ? (
+        {sinifListem.length && !adding ? (
           <Pressable onPress={() => setAdding(true)} style={{ alignSelf: 'flex-start', marginTop: spacing.sm }} accessibilityRole="button" accessibilityLabel="Yeni sınıf ekle">
             <Text style={{ color: colors.accent, fontWeight: '800', fontSize: font.small }}>＋ Yeni sınıf ekle</Text>
           </Pressable>
@@ -770,10 +797,12 @@ const st = StyleSheet.create({
   attDot: { width: 8, height: 8, borderRadius: 4 },
 
   classGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: spacing.sm, paddingVertical: 4 },
-  classCard: { width: '48.5%', borderRadius: radius.lg, padding: spacing.md, overflow: 'hidden' },
-  className: { color: '#fff', fontSize: 28, fontWeight: '900' },
-  classMeta: { color: 'rgba(255,255,255,0.9)', fontSize: font.tiny, fontWeight: '700', marginTop: 2 },
-  classCode: { alignSelf: 'flex-start', marginTop: spacing.sm, backgroundColor: 'rgba(255,255,255,0.22)', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 },
+  classCard: { width: '48.5%', borderRadius: radius.md, paddingHorizontal: spacing.md - 4, paddingVertical: spacing.sm, overflow: 'hidden' },
+  classUst: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  className: { color: '#fff', fontSize: 20, fontWeight: '900', flexShrink: 1 },
+  classDers: { fontSize: 10, fontWeight: '800', borderWidth: 1, borderRadius: 5, paddingHorizontal: 4, paddingVertical: 0 },
+  classMeta: { color: 'rgba(255,255,255,0.9)', fontSize: 11, fontWeight: '700', marginTop: 2 },
+  classCode: { backgroundColor: 'rgba(255,255,255,0.22)', borderRadius: 5, paddingHorizontal: 5, paddingVertical: 1 },
   emptyClass: { borderWidth: 1.5, borderStyle: 'dashed', borderRadius: radius.lg, padding: spacing.lg, alignItems: 'center' },
 
   learn: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderWidth: 1, borderRadius: radius.lg, padding: spacing.md, marginTop: spacing.xl },

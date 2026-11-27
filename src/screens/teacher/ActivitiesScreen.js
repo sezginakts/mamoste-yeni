@@ -3,7 +3,7 @@
 // Tahtada oynatmak için tek oyunu ⬇ İndir (ActivityPlay). Akıllı Tahta ekranı 2026-11-27'de kaldırıldı (kullanıcı kararı).
 import React from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
-import { spacing, font, radius } from '../../theme';
+import { spacing, font, radius, inkOn } from '../../theme';
 import { useTheme } from '../../context/ThemeContext';
 import { useRole } from '../../context/RoleContext';
 import { activitiesFor, ACTIVITY_TYPES } from '../../data/activities';
@@ -57,7 +57,7 @@ export default function ActivitiesScreen({ navigation, route }) {
                           hitSlop={6}
                           style={({ pressed }) => [st.play, { backgroundColor: c }, pressed && { opacity: 0.8, transform: [{ scale: 0.97 }] }]}
                         >
-                          <Text style={st.playT}>▶ Oyna</Text>
+                          <Text style={[st.playT, { color: inkOn(c) }]}>▶ Oyna</Text>
                         </Pressable>
                       </View>
                     </View>

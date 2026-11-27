@@ -9,7 +9,7 @@ import { PATTERNS, PATTERN_BY_ID } from '../../data/patterns';
 import { studentPatternStats, weakSuggestion, homeworkStatus, accColor, classPatternStats } from '../../teacher/analytics';
 import { ogrenciOzeti } from '../../teacher/degerlendirme';
 import OturmaPlani from '../../teacher/OturmaPlani';
-import { AHSAP, SINIF } from '../../teacher/sinifTema';
+import { AHSAP, useSinif } from '../../teacher/sinifTema';
 import PuanPenceresi from '../../teacher/PuanPenceresi';
 import { Header, Card, SectionTitle, Field, SmallButton, Chip, Empty, formatDate, confirmAction, HW_DELETE_MSG, sinifAdiBicim, SINIF_ALANI } from '../../teacher/ui';
 import { hwSummary } from '../../utils/homework';
@@ -22,6 +22,7 @@ const CELL = 34;
 export default function TeacherClassScreen({ route, navigation }) {
   const { classId } = route.params;
   const { colors } = useTheme();
+  const SINIF = useSinif(); // karanlıkta zemin/yazı temadan
   const t = useTeacher();
   const { branch } = useRole();
   const drills = !branch || branch.drills;
