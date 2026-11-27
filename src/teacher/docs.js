@@ -37,7 +37,12 @@ export const CATEGORIES = [
 const ESKI_KATEGORI = { 'yillik-plan': 'sok', veli: 'sinif', rehberlik: 'sinif' };
 export const kategoriOf = (doc) => ESKI_KATEGORI[doc.kategori] || doc.kategori;
 
-const BASE = TAHTA_URL ? `${TAHTA_URL.replace(/\/?$/, '/')}evrak/` : '';
+// Geliştirmede (web, localhost) şablonlar yayın sitesi yerine yerel tahta-site'den okunur: launch "icerik" (port 8091),
+// önce `node tools/evrak/yayinla.mjs` (yalnız yerel tahta-site/evrak'a yazar; yayın ayrıca push ile). Böylece şablon
+// değişikliği yayınlanmadan denenir. Telefonda ve yayında her zaman tahtaUrl.
+const yerelGelistirme =
+  typeof __DEV__ !== 'undefined' && __DEV__ && Platform.OS === 'web' && typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const BASE = yerelGelistirme ? `http://${location.hostname}:8091/evrak/` : TAHTA_URL ? `${TAHTA_URL.replace(/\/?$/, '/')}evrak/` : '';
 const LIST_KEY = '@ingapp/evrak/liste';
 const SEEN_KEY = '@ingapp/evrak/gorulen';
 const DATES_KEY = '@ingapp/evrak/tarihler';

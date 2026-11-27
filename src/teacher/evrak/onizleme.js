@@ -21,6 +21,7 @@ export function xmlAgaci(xml) {
   const yigin = [kok];
   const re = ETIKET();
   let tSira = 0; // w:t sırası (düzenleme için)
+  let pSira = 0; // w:p sırası (boş tablo hücresine yazmak için)
   let m;
   while ((m = re.exec(xml))) {
     const ust = yigin[yigin.length - 1];
@@ -50,14 +51,17 @@ export function xmlAgaci(xml) {
     });
     const dugum = { n: m[2], a, c: [] };
     if (m[2] === 'w:t') dugum.ti = tSira++;
+    if (m[2] === 'w:p') dugum.pi = pSira++;
     ust.c.push(dugum);
     if (!m[4]) yigin.push(dugum);
   }
   return kok;
 }
 
-// Önizlemede elle yapılan düzeltmeleri Word dosyasına yaz: degisiklik = { [w:t sırası]: yeni metin }.
-// Yalnız o yazı parçasının metni değişir; paragraf, tablo ve yazı biçimi olduğu gibi kalır. Döner Uint8Array (.docx).
+// Önizlemede elle yapılan düzeltmeleri Word dosyasına yaz: degisiklik = { [w:t sırası]: yeni metin, ['p' + w:p sırası]: metin }.
+// Sayı anahtar: o yazı parçasının metni değişir; paragraf, tablo ve yazı biçimi olduğu gibi kalır.
+// 'p<n>' anahtar: tablo hücresindeki BOŞ paragrafa (yazı parçası yok, ör. ŞÖK'teki "Öğretmeni" hücreleri) yeni bir yazı
+// parçası eklenir; paragrafın işaret biçimi (pPr içindeki rPr) yazıya da verilir. Döner Uint8Array (.docx).
 export function docxDuzenle(bytes, degisiklik) {
   const anahtarlar = Object.keys(degisiklik || {});
   if (!anahtarlar.length) return bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
@@ -66,15 +70,48 @@ export function docxDuzenle(bytes, degisiklik) {
   const re = ETIKET();
   let out = '';
   let sira = 0;
+  let pSira = 0;
   let atla = false; // değiştirilen <w:t>'nin eski içeriği atlanıyor
+  const acikP = []; // açık <w:p>'ler: { metin (eklenecekse), rPr }
+  let pPrIci = 0; // <w:pPr> içinde miyiz (paragraf işaretinin rPr'si yakalanır)
+  let rPrYakala = null;
   let m;
-  const yaz = (t) => `<w:t xml:space="preserve">${kac(String(t).replace(/[\r\n]+/g, ' '))}</w:t>`;
+  const temiz = (t) => kac(String(t).replace(/[\r\n]+/g, ' '));
+  const yaz = (t) => `<w:t xml:space="preserve">${temiz(t)}</w:t>`;
+  const yeniRun = (t, rPr) => `<w:r>${rPr || ''}${yaz(t)}</w:r>`;
   while ((m = re.exec(xml))) {
     const parca = m[0];
     if (atla) {
       if (m[1] && m[2] === 'w:t') atla = false; // eski </w:t> da atlanır
       continue;
     }
+    if (m[2] === 'w:p') {
+      if (!m[1]) {
+        const k = `p${pSira++}`;
+        const metin = Object.prototype.hasOwnProperty.call(degisiklik, k) && String(degisiklik[k]).trim() ? degisiklik[k] : null;
+        if (m[4]) {
+          // <w:p/>: boş, kapanışı yok
+          out += metin != null ? `${parca.replace(/\s*\/>$/, '>')}${yeniRun(metin)}</w:p>` : parca;
+          continue;
+        }
+        acikP.push({ metin, rPr: '', yazi: false });
+      } else {
+        const ac = acikP.pop();
+        if (ac && ac.metin != null && !ac.yazi) out += yeniRun(ac.metin, ac.rPr);
+      }
+      out += parca;
+      continue;
+    }
+    const ustP = acikP[acikP.length - 1];
+    if (m[2] === 'w:pPr') pPrIci += m[1] ? -1 : m[4] ? 0 : 1;
+    if (ustP && pPrIci > 0 && m[2] === 'w:rPr') {
+      if (!m[1] && !m[4]) rPrYakala = '';
+      else if (m[1] && rPrYakala != null) {
+        ustP.rPr = `<w:rPr>${rPrYakala}</w:rPr>`;
+        rPrYakala = null;
+      }
+    } else if (rPrYakala != null) rPrYakala += parca;
+    if (ustP && !m[1] && m[2] === 'w:t') ustP.yazi = true; // paragrafta yazı varmış: ekleme yapılmaz
     if (!m[1] && m[2] === 'w:t') {
       const i = sira++;
       if (Object.prototype.hasOwnProperty.call(degisiklik, i)) {
@@ -226,9 +263,12 @@ function paragrafHtml(p, ctx, hucrede) {
   gez(p);
   const sayfaOnce = acik(pPr || {}, 'w:pageBreakBefore');
   if (!ic) {
-    // Boş paragraf: Word'deki gibi bir satır yer kaplar (yazı boyutu kadar).
+    // Boş paragraf: Word'deki gibi bir satır yer kaplar (yazı boyutu kadar). Tablo hücresindeyse düzenleme modunda
+    // yazılabilir alan olur (data-i="p<sıra>" → docxDuzenle paragrafa yazı ekler), ör. ŞÖK'teki öğretmen adları.
     const sz = (yaziStili(pRpr, temel).sz || ctx.stiller.varsayilanBoyut) / 2;
-    ic = `<span style="font-size:${sz}pt">&nbsp;</span>`;
+    ic = hucrede && p.pi != null
+      ? `<span style="font-size:${sz}pt"><span class="t bosh" data-i="p${p.pi}"></span>&#8203;</span>`
+      : `<span style="font-size:${sz}pt">&nbsp;</span>`;
   }
   return { html: `<p style="${css.join(';')}">${madde}${ic}</p>`, sayfaSonu: durum.sayfaSonu, sayfaOnce };
 }
@@ -378,6 +418,9 @@ body.duz .t:focus{outline:2px solid #2563EB;background:#EFF6FF}
 body.duz .t.bos{background:#FEF3C7}
 body.duz .t.degisti{background:#DCFCE7}
 .t:empty{display:inline-block;min-width:1.2em}
+.t.bosh{display:inline-block;min-width:0;min-height:1.15em;vertical-align:top}
+body.duz .t.bosh{min-width:calc(100% - 4px)}
+body.duz .t.bosh.degisti{background:#DCFCE7}
 </style></head><body>
 <div id="alan">${sayfaHtml}</div>
 <script>
@@ -395,7 +438,7 @@ function mod(acik){document.body.classList.toggle('duz',!!acik);var ts=document.
 window.duzenleModu=mod;
 document.addEventListener('focusin',function(e){var el=e.target;if(!el.classList||!el.classList.contains('t'))return;var i=el.getAttribute('data-i');if(!(i in ilk))ilk[i]=el.textContent;if(/^…+$/.test(el.textContent.trim())){var r=document.createRange();r.selectNodeContents(el);var s=window.getSelection();s.removeAllRanges();s.addRange(r);}});
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('t')){e.preventDefault();e.target.blur();}});
-document.addEventListener('input',function(e){var el=e.target;if(!el.classList||!el.classList.contains('t'))return;var i=el.getAttribute('data-i');var t=el.textContent.replace(/\\s+/g,' ');el.classList.toggle('degisti',t!==ilk[i]);el.classList.toggle('bos',/^…+$/.test(t.trim()));gonder({tip:'duzenle',i:+i,t:t});});
+document.addEventListener('input',function(e){var el=e.target;if(!el.classList||!el.classList.contains('t'))return;var i=el.getAttribute('data-i');var t=el.textContent.replace(/\\s+/g,' ');el.classList.toggle('degisti',t!==ilk[i]);el.classList.toggle('bos',/^…+$/.test(t.trim()));gonder({tip:'duzenle',i:/^p/.test(i)?i:+i,t:t});});
 function al(e){var d=e.data;if(typeof d==='string'){try{d=JSON.parse(d)}catch(x){return}}if(d&&d.tip==='duzenleModu')mod(d.acik);}
 window.addEventListener('message',al);document.addEventListener('message',al);
 })();
