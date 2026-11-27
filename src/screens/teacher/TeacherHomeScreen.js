@@ -294,10 +294,13 @@ export default function TeacherHomeScreen({ navigation }) {
       {/* ---- Karşılama bandı ---- */}
       <View style={[st.hero, { backgroundColor: heroBg, paddingTop: insets.top + spacing.sm }]}>
         {/* Dekor ayrı katmanda: taşan daireler bant içinde odaklanınca bandı yana kaydırmasın (web). */}
-        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>
-          <View style={[st.blob, { width: 220, height: 220, top: -80, right: -60 }]} />
-          <View style={[st.blob, { width: 140, height: 140, bottom: -50, left: -40 }]} />
-        </View>
+        {/* Karanlıkta daire YOK: bant düz ve mat (2026-11-27, kullanıcı isteği — daireler parlak gösteriyordu). */}
+        {mode !== 'dark' ? (
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>
+            <View style={[st.blob, { width: 220, height: 220, top: -80, right: -60 }]} />
+            <View style={[st.blob, { width: 140, height: 140, bottom: -50, left: -40 }]} />
+          </View>
+        ) : null}
         {/* Üst satır: solda OKUL logosu (assets/logo.png: karakalem harfler, beyaz, saydam), sağda profil + ayarlar. */}
         <View style={st.heroTop}>
           {colors.onAccent === '#FFFFFF' ? (

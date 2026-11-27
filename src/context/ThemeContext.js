@@ -19,7 +19,7 @@ export const ACCENTS = {
 };
 // Karanlık temanın renkleri (tema rengi seçiminden bağımsız). bant = üst bant (zeminden koyu), vurgu = düğme/bağlantı,
 // murekkep = vurgu dolgulu düğmenin yazısı, kartA/kartB = beyaz yazılı ünite/etkinlik kartı dolguları.
-const KARANLIK = { bant: '#1E293B', vurgu: '#A5B4FC', vurguKoyu: '#818CF8', ikinci: '#7DD3FC', murekkep: '#1E1B4B', yesil: '#86EFAC', kirmizi: '#FCA5A5', kartA: '#5B5FA8', kartB: '#3F6C93' };
+const KARANLIK = { bant: '#3A4866', vurgu: '#A5B4FC', vurguKoyu: '#818CF8', ikinci: '#7DD3FC', murekkep: '#1E1B4B', yesil: '#86EFAC', kirmizi: '#FCA5A5', kartA: '#5B5FA8', kartB: '#3F6C93' };
 // Eski sürümde seçilmiş, artık olmayan renkler (çivit, mor, yeşil, klasik mavi) turkuaza döner.
 const DEFAULT_ACCENT = 'coral'; // varsayılan tema mercan (2026-11-27, kullanıcı isteği; önce turkuazdı)
 
