@@ -34,11 +34,6 @@ const longDate = (k) => {
   const d = new Date(k + 'T00:00:00');
   return `${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${MONTH_NAMES[d.getMonth()]}`;
 };
-// '2026-10-28' → '28.10.2026' (kutu başlığındaki kısa tarih)
-const noktaliTarih = (k) => {
-  const [y, m, d] = String(k || '').split('-');
-  return d && m && y ? `${d}.${m}.${y}` : '';
-};
 const shortDate = (k) => {
   if (!k) return '';
   const d = new Date(k + 'T00:00:00');
@@ -340,10 +335,11 @@ export default function TeacherHomeScreen({ navigation }) {
             return (
               <Pressable onPress={() => openLesson(focus)} style={({ pressed }) => [st.focus, shadow, { backgroundColor: colors.card, borderColor: colors.border }, pressed && { opacity: 0.94 }]}>
                 {tatilNotu ? <TatilSeridi text={tatilNotu} colors={colors} /> : null}
-                {/* Tarih satırı ile sınıf rozeti aynı hizada (üstte fazladan satır yok) */}
+                {/* Ders satırı ile sınıf rozeti aynı hizada (üstte fazladan satır yok). Tarih YAZILMAZ (2026-11-27, kullanıcı
+                    isteği: kalabalık yapıyordu); ana sayfanın üstünde bugünün tarihi zaten var. */}
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
                   <Text style={[st.when, { color: colors.text, fontSize: font.small, flex: 1 }]}>
-                    {noktaliTarih(focusDay)} · {focus.period}. ders{altDersOf(focus.alt) ? ` · ${altDersOf(focus.alt).name}` : ''}
+                    {focus.period}. ders{altDersOf(focus.alt) ? ` · ${altDersOf(focus.alt).name}` : ''}
                     {focus.start ? <Text style={{ color: colors.textMuted }}>{`  ${focus.start}–${focus.end}`}</Text> : null}
                   </Text>
                   <View style={[st.classBadge, { backgroundColor: c, marginTop: 0 }]}>
