@@ -503,16 +503,17 @@ export default function TeacherHomeScreen({ navigation }) {
           <Tile i={0} icon="📁" tint={colors.second} title="Evraklar" onPress={() => navigation.navigate('Docs')} />
           <Tile i={1} icon="🏫" tint={colors.second} title="Sınıf" onPress={() => navigation.navigate('Classes')} />
           <Tile i={2} icon="🎯" tint={colors.accent} title="Etkinlikler" onPress={() => navigation.navigate('Activities')} />
-          <Tile i={3} icon="🖥️" tint={colors.second} title="Akıllı tahta" onPress={() => navigation.navigate('Board')} />
           <Tile
-            i={4}
+            i={3}
             icon="📝"
             tint={colors.accent}
             title="Notlarım"
             badge={todayNotes.length || null}
             onPress={() => navigation.navigate('Notes')}
           />
-          <Tile i={5} icon="📅" tint={colors.accent} title="Yıllık plan" onPress={() => navigation.navigate('YearPlan')} />
+          <Tile i={4} icon="📅" tint={colors.accent} title="Yıllık plan" onPress={() => navigation.navigate('YearPlan')} />
+          {/* Akıllı tahtanın yeri (2026-11-27, geçici — kullanıcı "sonra bakarız" dedi). Takvim ayrıca tarihe dokununca da açılır. */}
+          <Tile i={5} icon="🗓️" tint={colors.second} title="Eğitim takvimi" onPress={() => navigation.navigate('Takvim')} />
         </View>
         </Collapsible>
 

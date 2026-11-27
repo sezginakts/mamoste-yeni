@@ -98,7 +98,7 @@ export default function ActivityPlayScreen({ route, navigation }) {
               })
             : null}
         </ScrollView>
-        <Pressable onPress={download} disabled={busy} style={st.dl} accessibilityLabel="Akıllı tahta için indir">
+        <Pressable onPress={download} disabled={busy} style={st.dl} accessibilityLabel="Oyunu indir">
           {busy ? <ActivityIndicator color="#fff" size="small" /> : <Text style={{ color: '#fff', fontWeight: '800' }}>⬇ İndir</Text>}
         </Pressable>
       </View>

@@ -32,11 +32,7 @@ import ClassesScreen from './src/screens/teacher/ClassesScreen';
 import HomeworkCreateScreen from './src/screens/teacher/HomeworkCreateScreen';
 import HomeworkShareScreen from './src/screens/teacher/HomeworkShareScreen';
 import TeacherBackupScreen from './src/screens/teacher/TeacherBackupScreen';
-import BoardScreen from './src/screens/teacher/BoardScreen';
 import DocsScreen from './src/screens/teacher/DocsScreen';
-import BoardConnectScreen from './src/screens/teacher/BoardConnectScreen';
-import BoardRemoteScreen from './src/screens/teacher/BoardRemoteScreen';
-import { BoardLinkProvider } from './src/teacher/BoardLink';
 import RosterImportScreen from './src/screens/teacher/RosterImportScreen';
 import YearPlanScreen from './src/screens/teacher/YearPlanScreen';
 import { PlanProvider, usePlans } from './src/teacher/PlanContext';
@@ -242,11 +238,8 @@ function RootNavigator() {
             <Stack.Screen name="ExamResults" component={Sinif.ExamResults} />
             <Stack.Screen name="HomeworkShare" component={Sinif.HomeworkShare} />
             <Stack.Screen name="TeacherBackup" component={TeacherBackupScreen} />
-            <Stack.Screen name="Board" component={BoardScreen} />
             <Stack.Screen name="Docs" component={DocsScreen} />
             <Stack.Screen name="Takvim" component={TakvimScreen} />
-            <Stack.Screen name="BoardConnect" component={BoardConnectScreen} />
-            <Stack.Screen name="BoardRemote" component={BoardRemoteScreen} />
             <Stack.Screen name="Activities" component={ActivitiesScreen} />
             <Stack.Screen name="ActivityPlay" component={ActivityPlayScreen} options={{ orientation: 'default', gestureEnabled: false }} />
           </>
@@ -301,7 +294,6 @@ export default function App() {
                   <TeacherProvider>
                     <PlanProvider>
                       <DeskProvider>
-                        <BoardLinkProvider>
                           {/* Klavye açılınca tüm ekran (oyunlar dahil) klavyenin üstüne sığsın.
                               Android tam ekran (edge-to-edge) düzende pencere kendiliğinden küçülmüyor; iOS'ta hiç küçülmez. */}
                           <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
@@ -310,7 +302,6 @@ export default function App() {
                           <ConfirmHost />
                           <BellOverlay />
                           <ReviewScheduler />
-                        </BoardLinkProvider>
                       </DeskProvider>
                     </PlanProvider>
                   </TeacherProvider>
