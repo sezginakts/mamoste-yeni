@@ -331,6 +331,17 @@ export default function SettingsScreen({ navigation }) {
         <Text style={[styles.toggleLabel, { flex: 1 }]}>💬 Destek ve iletişim</Text>
         <Text style={[styles.back, { fontSize: 13 }]}>›</Text>
       </Pressable>
+      {/* Premium bilgisi (öğretmen): ücretsiz sürenin baştan açıkça yazılması (App Store 3.1.1 deneme süresi kuralı).
+          Bilerek sessiz — yalnız Hakkında açılınca görünür (2026-11-28, kullanıcı kararı); mağaza inceleme notunda yeri yazılır. */}
+      {role === 'teacher' && premium.denemeBitis ? (
+        <Text style={[styles.toggleDesc, { marginTop: spacing.sm, marginLeft: spacing.xs }]}>
+          {premium.aktif
+            ? 'Okul Premium aktif.'
+            : premium.kilitli
+              ? "Okul Premium: ilk 6 aylık ücretsiz süre doldu. Sınıf, Evraklar, Etkinlikler, zil sesi ve tema seçenekleri yıllık Premium abonelikle kullanılır."
+              : `Okul Premium: ilk 6 ay ücretsiz (${new Date(premium.denemeBitis).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })} tarihine kadar). Sonra Sınıf, Evraklar, Etkinlikler, zil sesi ve tema seçenekleri yıllık Premium abonelikle kullanılır.`}
+        </Text>
+      ) : null}
       </Collapsible>
 
       {/* Yalnız geliştirmede (__DEV__; mağaza derlemesinde YOK): premium aşamasını elle seçip dene. */}

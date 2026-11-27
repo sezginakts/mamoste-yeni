@@ -52,8 +52,13 @@ demo öğretmen hesabına bayrak koy, o hesapta Premium her zaman görünür (ki
 update auth.users set raw_user_meta_data = coalesce(raw_user_meta_data, '{}') || '{"premium_onizleme": true}'
 where email = '<demo hesabın e-postası>';
 ```
-App Review notlarına yaz: "Premium aboneliği yeni kullanıcıya 6 ay sonra sunulur. Demo hesapta Ayarlar'ın en üstündeki
-⭐ Premium satırından ya da ana sayfadaki banttan görülebilir."
+App Review notlarına yaz: "Premium aboneliği yeni kullanıcıya 6 ay sonra sunulur. Ücretsiz süre ve bitince Premium'a geçen
+özellikler uygulama içinde Ayarlar → Hakkında'da, mağaza açıklamasında ve Kullanım Koşulları'nda yazılıdır. Demo hesapta
+Premium ekranı Ayarlar'ın en üstündeki ⭐ Premium satırından ya da ana sayfadaki banttan açılır."
+
+Ücretsiz sürenin açıkça söylenmesi (App Store 3.1.1) üç yerde: Ayarlar → Hakkında'daki satır (öğretmen, bitiş tarihiyle),
+mağaza açıklaması, kullanım koşulları 2. bölüm. Mağaza açıklamasına eklenecek cümle (iki mağaza):
+"İlk 6 ay bütün özellikler ücretsiz; sonra Sınıf, Evraklar, Etkinlikler, zil sesi ve tema seçenekleri yıllık Premium abonelikle (450 TL) kullanılır."
 
 ## 6. Deneme
 - Web / geliştirme: Ayarlar'ın en altında **Premium testi** (yalnız `__DEV__`; mağaza derlemesinde yok): Gizli · Son hafta · Süre bitti · Abone.
