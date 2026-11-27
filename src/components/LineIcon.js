@@ -9,6 +9,13 @@ const ICONS = {
       <Circle cx="12" cy="7" r="4" />
     </>
   ),
+  eye: (
+    <>
+      <Path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+      <Circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  chevronDown: <Path d="M6 9l6 6 6-6" />,
   settings: (
     <>
       <Circle cx="12" cy="12" r="3" />

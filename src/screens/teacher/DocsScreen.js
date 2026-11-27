@@ -28,6 +28,7 @@ import EvrakSecim from '../../teacher/EvrakSecim';
 import EvrakKulup from '../../teacher/EvrakKulup';
 import DateWheel from '../../components/DateWheel';
 import Collapsible from '../../components/Collapsible';
+import LineIcon from '../../components/LineIcon';
 
 const ISTER_YAZI = { sinif: 'sınıf seçilir', ogrenci: 'öğrenci seçilir', kulup: 'Kulübüm’den', duzey: 'düzey seçilir' };
 
@@ -241,15 +242,16 @@ export default function DocsScreen({ navigation }) {
     const d = dates.dateOf(doc);
     const custom = dates.isCustom(doc);
     return (
-      <View style={[st.row, { gap: 8, marginTop: 6 }]}>
+      <View style={[st.row, { gap: 8, marginTop: short ? 6 : 0 }]}>
         <Pressable
           onPress={() => setTarihDoc(doc)}
           hitSlop={6}
           accessibilityRole="button"
           accessibilityLabel={`${doc.ad} tarihi ${trTarih(d)}, değiştir`}
-          style={[st.chip, { borderColor: tint + '66', backgroundColor: tint + '14' }]}
+          style={({ pressed }) => [st.tarih, pressed && { opacity: 0.6 }]}
         >
-          <Text style={{ color: colors.text, fontWeight: '800', fontSize: font.small }}>📅 {short ? trTarih(d).slice(0, 5) : trTarih(d)}</Text>
+          <Text style={{ color: custom ? tint : colors.textMuted, fontWeight: '500', fontSize: font.small }}>{short ? trTarih(d).slice(0, 5) : trTarih(d)}</Text>
+          <LineIcon name="chevronDown" size={14} color={custom ? tint : colors.textFaint} strokeWidth={2} />
         </Pressable>
         {custom ? (
           <Pressable onPress={() => dates.setDate(doc, null)} hitSlop={8} accessibilityLabel="Varsayılan tarihe dön">
@@ -427,39 +429,41 @@ export default function DocsScreen({ navigation }) {
                       // evrakta etiket YOK (eskiden her evrakta "YENİ" yazıyordu, anlamsızdı).
                       const isNew = !!docs.seen[d.id] && docs.seen[d.id] !== d.tarih;
                       return (
-                        <View key={d.id} style={[st.doc, shadow, { backgroundColor: colors.card, borderColor: colors.border, borderLeftColor: tint }]}>
-                          <View style={{ flex: 1 }}>
-                            <View style={[st.row, { gap: 6, flexWrap: 'wrap' }]}>
-                              <Text style={{ color: colors.text, fontWeight: '800', fontSize: font.body, flexShrink: 1 }}>{d.kisa || d.ad}</Text>
-                              {isNew ? (
-                                <View style={[st.badge, { backgroundColor: tint }]}>
-                                  <Text style={st.badgeT}>GÜNCELLENDİ</Text>
-                                </View>
-                              ) : null}
-                            </View>
-                            <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 2 }}>
-                              {[d.donem, ...(d.ister || []).filter((x) => x !== 'kulup' && !(x === 'sinif' && (d.ister || []).includes('ogrenci'))).map((x) => ISTER_YAZI[x]), d.bos ? 'Boş şablon' : null].filter(Boolean).join(' · ')}
-                            </Text>
-                            <DateChip doc={d} tint={tint} />
+                        <View key={d.id} style={[st.doc, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                          <View style={[st.row, { gap: 8, flexWrap: 'wrap' }]}>
+                            <View style={[st.nokta, { backgroundColor: tint }]} />
+                            <Text style={{ color: colors.text, fontWeight: '600', fontSize: font.body, flexShrink: 1 }}>{d.kisa || d.ad}</Text>
+                            {isNew ? (
+                              <View style={[st.badge, { backgroundColor: tint + '1A' }]}>
+                                <Text style={[st.badgeT, { color: tint }]}>GÜNCELLENDİ</Text>
+                              </View>
+                            ) : null}
                           </View>
-                          <View style={{ gap: 6 }}>
-                            <Pressable
-                              onPress={() => indirBas(d)}
-                              disabled={!!busy}
-                              accessibilityRole="button"
-                              accessibilityLabel={`${d.ad} indir`}
-                              style={({ pressed }) => [st.dl, { backgroundColor: tint }, (pressed || (busy && busy !== d.id)) && { opacity: 0.6 }]}
-                            >
-                              {busy === d.id ? <ActivityIndicator color="#fff" size="small" /> : <Text style={{ color: '#fff', fontWeight: '900' }}>⬇ İndir</Text>}
-                            </Pressable>
+                          <Text style={{ color: colors.textFaint, fontSize: font.small, marginTop: 2, marginLeft: 14 }}>
+                            {[d.donem, ...(d.ister || []).filter((x) => x !== 'kulup' && !(x === 'sinif' && (d.ister || []).includes('ogrenci'))).map((x) => ISTER_YAZI[x]), d.bos ? 'Boş şablon' : null].filter(Boolean).join(' · ')}
+                          </Text>
+                          <View style={[st.alt, { borderTopColor: colors.border }]}>
+                            <DateChip doc={d} tint={tint} />
+                            <View style={{ flex: 1 }} />
                             <Pressable
                               onPress={() => indirBas(d, 'onizle')}
                               disabled={!!busy || onizBusy}
                               accessibilityRole="button"
                               accessibilityLabel={`${d.ad} önizle`}
-                              style={({ pressed }) => [st.dl, st.oniz, { borderColor: tint }, pressed && { opacity: 0.6 }]}
+                              hitSlop={6}
+                              style={({ pressed }) => [st.dl, st.ikonlu, pressed && { opacity: 0.6 }]}
                             >
-                              <Text style={{ color: tint, fontWeight: '900' }}>👁 Önizle</Text>
+                              <LineIcon name="eye" size={15} color={colors.textMuted} strokeWidth={1.8} />
+                              <Text style={{ color: colors.textMuted, fontWeight: '600', fontSize: font.small }}>Önizle</Text>
+                            </Pressable>
+                            <Pressable
+                              onPress={() => indirBas(d)}
+                              disabled={!!busy}
+                              accessibilityRole="button"
+                              accessibilityLabel={`${d.ad} indir`}
+                              style={({ pressed }) => [st.dl, { backgroundColor: tint + '14', borderColor: tint + '40', borderWidth: 1 }, (pressed || (busy && busy !== d.id)) && { opacity: 0.6 }]}
+                            >
+                              {busy === d.id ? <ActivityIndicator color={tint} size="small" /> : <Text style={{ color: tint, fontWeight: '600', fontSize: font.small }}>İndir</Text>}
                             </Pressable>
                           </View>
                         </View>
@@ -472,8 +476,8 @@ export default function DocsScreen({ navigation }) {
                         {g.items
                           .filter((d) => d.grup === 'aylik')
                           .map((d) => (
-                            <View key={d.id} style={[st.month, shadow, { backgroundColor: colors.card, borderColor: colors.border }]}>
-                              <Text style={{ color: colors.text, fontWeight: '900', fontSize: font.body }} numberOfLines={1}>
+                            <View key={d.id} style={[st.month, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                              <Text style={{ color: colors.text, fontWeight: '600', fontSize: font.body }} numberOfLines={1}>
                                 {d.kisa || d.ad}
                               </Text>
                               <DateChip doc={d} tint={tint} short />
@@ -482,12 +486,13 @@ export default function DocsScreen({ navigation }) {
                                 disabled={!!busy}
                                 accessibilityRole="button"
                                 accessibilityLabel={`${d.ad} indir`}
-                                style={({ pressed }) => [st.dlSmall, { backgroundColor: tint }, (pressed || (busy && busy !== d.id)) && { opacity: 0.6 }]}
+                                style={({ pressed }) => [st.dlSmall, { backgroundColor: tint + '14', borderColor: tint + '40', borderWidth: 1 }, (pressed || (busy && busy !== d.id)) && { opacity: 0.6 }]}
                               >
-                                {busy === d.id ? <ActivityIndicator color="#fff" size="small" /> : <Text style={{ color: '#fff', fontWeight: '900', fontSize: font.small }}>⬇ İndir</Text>}
+                                {busy === d.id ? <ActivityIndicator color={tint} size="small" /> : <Text style={{ color: tint, fontWeight: '600', fontSize: font.small }}>İndir</Text>}
                               </Pressable>
-                              <Pressable onPress={() => indirBas(d, 'onizle')} disabled={!!busy || onizBusy} accessibilityRole="button" accessibilityLabel={`${d.ad} önizle`} style={({ pressed }) => [st.dlSmall, st.oniz, { marginTop: 6, borderColor: tint }, pressed && { opacity: 0.6 }]}>
-                                <Text style={{ color: tint, fontWeight: '900', fontSize: font.small }}>👁 Önizle</Text>
+                              <Pressable onPress={() => indirBas(d, 'onizle')} disabled={!!busy || onizBusy} accessibilityRole="button" accessibilityLabel={`${d.ad} önizle`} style={({ pressed }) => [st.dlSmall, st.ikonlu, { marginTop: 2 }, pressed && { opacity: 0.6 }]}>
+                                <LineIcon name="eye" size={14} color={colors.textMuted} strokeWidth={1.8} />
+                                <Text style={{ color: colors.textMuted, fontWeight: '600', fontSize: font.small }}>Önizle</Text>
                               </Pressable>
                             </View>
                           ))}
@@ -534,13 +539,16 @@ const st = StyleSheet.create({
   card: { borderRadius: radius.lg, borderWidth: 1, padding: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   section: { fontSize: font.tiny, fontWeight: '900', letterSpacing: 1, marginTop: spacing.sm },
-  doc: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radius.lg, borderWidth: 1, borderLeftWidth: 5, padding: spacing.md },
+  doc: { borderRadius: radius.md, borderWidth: 1, paddingHorizontal: spacing.md, paddingTop: spacing.md, paddingBottom: spacing.sm },
+  nokta: { width: 6, height: 6, borderRadius: 3 },
+  alt: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: spacing.sm, paddingTop: spacing.sm, borderTopWidth: 1 },
+  tarih: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingVertical: 4, paddingRight: 6 },
+  ikonlu: { flexDirection: 'row', justifyContent: 'center', gap: 5 },
   badge: { borderRadius: radius.pill, paddingHorizontal: 7, paddingVertical: 2 },
-  badgeT: { color: '#fff', fontWeight: '900', fontSize: 10, letterSpacing: 0.5 },
-  dl: { borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 10, minWidth: 92, alignItems: 'center' },
-  oniz: { borderWidth: 1.5, backgroundColor: 'transparent' },
+  badgeT: { color: '#fff', fontWeight: '700', fontSize: 10, letterSpacing: 0.5 },
+  dl: { borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 6, minWidth: 64, alignItems: 'center' },
   chip: { borderRadius: radius.pill, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 4 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  month: { flexGrow: 1, flexBasis: '30%', maxWidth: '33%', minWidth: 96, borderRadius: radius.lg, borderWidth: 1, padding: spacing.sm, alignItems: 'center' },
+  month: { flexGrow: 1, flexBasis: '30%', maxWidth: '33%', minWidth: 96, borderRadius: radius.md, borderWidth: 1, padding: spacing.sm, alignItems: 'center' },
   dlSmall: { marginTop: spacing.sm, borderRadius: radius.pill, paddingVertical: 8, alignSelf: 'stretch', alignItems: 'center' },
 });
