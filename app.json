@@ -3,6 +3,14 @@
     "name": "Okul",
     "slug": "ingapp",
     "version": "1.0.1",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/7f6d4c2b-a8a7-444c-9d32-5c21fbb39a0b",
+      "fallbackToCacheTimeout": 0,
+      "checkAutomatically": "ON_LOAD"
+    },
     "orientation": "default",
     "userInterfaceStyle": "light",
     "scheme": "ingapp",
