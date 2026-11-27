@@ -155,7 +155,7 @@ const dakika = (t) => +t.split(':')[0] * 60 + +t.split(':')[1];
 export function toplantiSaati(desk, tarih = new Date()) {
   const duzenler = (desk && desk.schedules) || {};
   const gun = ((tarih.getDay() + 6) % 7) + 1; // Pzt=1
-  const gununki = gun <= 5 && desk && desk.daySchedule ? desk.daySchedule[gun] : desk && desk.activeSchedule;
+  const gununki = gun <= 5 && desk && desk.dayKeyFor ? desk.dayKeyFor(gun) : gun <= 5 && desk && desk.daySchedule ? desk.daySchedule[gun] : desk && desk.activeSchedule;
   const sirali = [gununki, desk && desk.activeSchedule, 'a', 'b'].map((k) => duzenler[k]).filter(Boolean);
   const duzen = sirali.find((d) => (d.periods || []).some((p) => saatGecerli(p.end)));
   if (!duzen) return '12:30';

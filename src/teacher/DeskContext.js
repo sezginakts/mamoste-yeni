@@ -308,10 +308,26 @@ export function DeskProvider({ children }) {
     AsyncStorage.setItem(S_DAY, JSON.stringify(next)).catch(() => {});
   };
 
-  // Bir günün saatleri: o güne atanmış düzenin listesi.
-  const periodsFor = (day) => {
-    const key = daySchedule[day] || 'a';
-    return (schedules[key] || schedules.a).periods;
+  // Bir günün okulu (saat düzeni) — zil, ana kart, ana sayfa programı ve Ders Programı HEPSİ bunu kullanır:
+  // - Bütün günler aynı okula bağlıysa (öğretmen günleri iki okula bölmemiş): SEÇİLİ okul (activeSchedule). Öğretmen
+  //   "2. Okul"u seçip saatlerini girince zil de o saatlerle çalar (eskiden günler hep A'da kaldığı için zil 1. okulun
+  //   saatleriyle çalıyordu, ana sayfa ise boş okuldan öbürüne düşüp başka saat gösteriyordu — 2026-11-27 düzeltildi).
+  // - Günler bölünmüşse (ör. Pzt-Sal 1. okul, Çar-Cum 2. okul): her gün kendi okulu.
+  // - O okulun saati hiç girilmemişse saati girilmiş öbür okul.
+  const doluSaat = (s) => !!(s && Array.isArray(s.periods) && s.periods.some((p) => p && p.start));
+  const gunlerBolunmus = [2, 3, 4, 5].some((g) => (daySchedule[g] || 'a') !== (daySchedule[1] || 'a'));
+  const dayKeyFor = (day) => {
+    let key = gunlerBolunmus ? daySchedule[day] || 'a' : activeSchedule;
+    if (!doluSaat(schedules[key])) key = SCHED_IDS.find((k) => doluSaat(schedules[k])) || key;
+    return key;
+  };
+  const periodsFor = (day) => (schedules[dayKeyFor(day)] || schedules.a).periods;
+  // Gün başlığına dokunma: günü öbür okula geçir. Günler bölünmemişken önce bütün günler o anki okula (seçili okul)
+  // yazılır, sonra dokunulan gün değişir — yoksa diğer günler sessizce A'ya düşerdi.
+  const toggleDaySchedule = (day) => {
+    const temel = gunlerBolunmus ? { ...daySchedule } : Object.fromEntries([1, 2, 3, 4, 5].map((g) => [g, dayKeyFor(g)]));
+    const cur = temel[day] || 'a';
+    saveDaySchedule({ ...temel, [day]: cur === 'a' ? 'b' : 'a' });
   };
   const todayPeriods = periodsFor(weekdayOf());
   const activePeriods = (schedules[activeSchedule] || schedules.a).periods;
@@ -347,7 +363,7 @@ export function DeskProvider({ children }) {
   const bells = useMemo(
     () => (bell.mode === 'off' ? [] : bellTimes({ dayPeriods, lessons: shown, mode: bell.mode, end: bell.end })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [bell, schedules, daySchedule, shown]
+    [bell, schedules, daySchedule, activeSchedule, shown]
   );
   const tarihliKurulu = useRef(false); // son kurulum tarihli miydi (tatil bitince haftalığa dönmek için)
   const zilKur = () => {
@@ -413,6 +429,8 @@ export function DeskProvider({ children }) {
       activeSchedule,
       setActiveSchedule,
       periodsFor,
+      dayKeyFor, // günün GEÇERLİ okulu ('a' | 'b'): zil ve ekranlar bununla aynı saati kullanır
+      toggleDaySchedule,
       todayPeriods,
       setDaySchedule: (day, key) => saveDaySchedule({ ...daySchedule, [day]: SCHED_IDS.includes(key) ? key : 'a' }),
       renameSchedule: (key, name) => saveSchedules({ ...schedules, [key]: { ...schedules[key], name: String(name || '').trim() || (key === 'a' ? '1. Okul' : '2. Okul') } }),

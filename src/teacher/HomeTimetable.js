@@ -63,9 +63,9 @@ export default function HomeTimetable({ buyuk = false, alan = null }) {
   // öğretmen her gün elle değiştirmek zorunda kalıyordu.)
   const duzenler = desk.schedules || {};
   const saatGunu = tekGun || (bugun >= 1 && bugun <= 5 ? bugun : 1);
-  const gununKey = (desk.daySchedule && desk.daySchedule[saatGunu]) || 'a';
+  // Günün okulu zil ile AYNI kuraldan (DeskContext.dayKeyFor: günler bölünmemişse seçili okul, saati yoksa öbür okul).
+  const gununKey = desk.dayKeyFor ? desk.dayKeyFor(saatGunu) : (desk.daySchedule && desk.daySchedule[saatGunu]) || 'a';
   const secili = duzenler[gununKey] || {};
-  // Saat sütununun düzeni: bugünün okulu; onun saati yoksa saati girilmiş öbür okul.
   const gosterilen = doluSaat(secili.periods) ? secili : Object.values(duzenler).find((d) => doluSaat(d.periods)) || secili;
   // İki okulun da saati girilmişse hangi okulun saatleri olduğu altta yazar.
   const ikiOkul = Object.values(duzenler).filter((d) => doluSaat(d.periods)).length > 1;

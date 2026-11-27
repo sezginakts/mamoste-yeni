@@ -55,12 +55,10 @@ export default function TimetableScreen({ navigation }) {
   const ogle = ogleOf(activeSched);
   const rowCount = Math.max(2, ...[1, 2, 3, 4, 5].map((g) => desk.periodsFor(g).length));
   const hasTimes = SCHED_KEYS.some((k) => (desk.schedules[k].periods || []).some((p) => p.start));
-  const gunDuzeni = (day) => desk.schedules[desk.daySchedule[day] || 'a'] || desk.schedules.a;
-  const gunuDegistir = (day) => {
-    const cur = desk.daySchedule[day] || 'a';
-    const next = cur === 'a' ? 'b' : 'a';
-    desk.setDaySchedule(day, next);
-  };
+  // Günün okulu zil ile aynı kuraldan (DeskContext.dayKeyFor): günler bölünmemişse seçili okul.
+  const gunKeyOf = (day) => desk.dayKeyFor(day);
+  const gunDuzeni = (day) => desk.schedules[gunKeyOf(day)] || desk.schedules.a;
+  const gunuDegistir = (day) => desk.toggleDaySchedule(day);
 
   const lessonCount = Object.keys(desk.lessons).length;
   const tema = useProgramTemasi(); // ana sayfadaki programın görünümü
@@ -88,7 +86,7 @@ export default function TimetableScreen({ navigation }) {
             </Pressable>
           </View>
           <Text style={{ color: colors.textFaint, fontSize: font.tiny, marginTop: 4 }}>
-            Gün başlığındaki harfe dokun: o gün hangi okulun saatleri geçerli olsun. Bu ekrandaki saat sütunu seçili okulundur; ana sayfadaki programda her gün o günün okulunun saatleri kendiliğinden görünür.
+            Tek okulda çalışıyorsan seçili okulun saatleri geçerlidir; ders zili de bu saatlerle çalar. İki okul arasında günlerin bölünüyorsa gün başlığındaki harfe dokun: o gün hangi okulun saatleri (ve zili) geçerli olsun.
           </Text>
         </View>
 
@@ -149,7 +147,7 @@ export default function TimetableScreen({ navigation }) {
             </View>
             {SHORT.map((d, i) => {
               const isToday = today === i + 1;
-              const gunKey = desk.daySchedule[i + 1] || 'a';
+              const gunKey = gunKeyOf(i + 1);
               return (
                 <Pressable
                   key={d}
