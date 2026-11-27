@@ -121,7 +121,11 @@
       },
       "supabaseUrl": "https://ahnssnoffxxctekjjmci.supabase.co",
       "supabaseKey": "sb_publishable_xkfw1jHOBrexxHLG0T8iQw_HkIn7ks7",
-      "tahtaUrl": "https://sezginakts.github.io/mamoste-tahta/"
+      "tahtaUrl": "https://sezginakts.github.io/mamoste-tahta/",
+      "revenuecat": {
+        "ios": "",
+        "android": ""
+      }
     },
     "owner": "szgngst"
   }

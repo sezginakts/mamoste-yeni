@@ -14,6 +14,7 @@ import { confirmAction, notify } from '../teacher/ui';
 import { GIZLILIK_URL, DESTEK_URL, sayfaAc } from '../utils/links';
 import { ringBell } from '../components/BellOverlay';
 import { bellsRolling, MAX_BELLS, ZIL_SESLERI, zilSesi, playBell } from '../utils/bell';
+import { usePremium, premiumTest } from '../premium/premium';
 
 const THEMES = [
   { key: 'light', label: 'Aydınlık', emoji: '☀️' },
@@ -23,6 +24,10 @@ const THEMES = [
 export default function SettingsScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const { colors, mode, setThemeMode, accent, setAccent, darkTone, setDarkTone } = useTheme();
+  // Premium (öğretmen): zil sesi ve tema rengi seçimi kilitliyken 🔒 → Premium ekranı. 6 ay dolmadan 7 gün öncesine kadar görünmez.
+  const premium = usePremium();
+  const kilit = premium.kilitli;
+  const premiumaGit = () => navigation.navigate('Premium');
   const styles = useThemedStyles(makeStyles);
   // Rol kalıcıdır (yalnız yönetici sıfırlar); branş her öğretmen için değiştirilebilir, her branşın verisi ayrıdır.
   const { role, branch, branchId, myBranchObjects, switchBranch, makePrimary, resetRole, resetBranch, fixedRole } = useRole();
@@ -91,6 +96,15 @@ export default function SettingsScreen({ navigation }) {
         <Text style={styles.title}>Ayarlar</Text>
         <View style={{ width: 50 }} />
       </View>
+
+      {role === 'teacher' && premium.gorunur ? (
+        <Pressable onPress={premiumaGit} style={[styles.toggleRow, { borderColor: colors.accent, borderWidth: 1.5 }]} accessibilityRole="button">
+          <Text style={[styles.toggleLabel, { flex: 1 }]}>
+            ⭐ {premium.aktif ? 'Premium aktif' : premium.kilitli ? "Premium'a geç" : `Premium · ücretsiz süre ${premium.kalanGun} gün`}
+          </Text>
+          <Text style={[styles.back, { fontSize: 13 }]}>›</Text>
+        </Pressable>
+      ) : null}
 
       {/* Bütün başlıklar açılır-kapanır (2026-11-27, kullanıcı isteği; Collapsible: varsayılan kapalı, hatırlanmaz). */}
       {/* Kullanım modu */}
@@ -189,11 +203,13 @@ export default function SettingsScreen({ navigation }) {
           <Text style={styles.altBaslik}>Zil sesi</Text>
           <View style={styles.sesGrid}>
             {ZIL_SESLERI.map((z) => {
-              const active = zilSesi(desk.bell.ses).id === z.id;
+              const active = zilSesi(kilit ? 'klasik' : desk.bell.ses).id === z.id;
+              const kilitliSes = kilit && z.id !== 'klasik';
               return (
                 <Pressable
                   key={z.id}
                   onPress={() => {
+                    if (kilitliSes) return premiumaGit();
                     desk.setBell({ ses: z.id });
                     playBell(z.id);
                   }}
@@ -202,7 +218,7 @@ export default function SettingsScreen({ navigation }) {
                   accessibilityLabel={`Zil sesi: ${z.ad}`}
                   style={[styles.themeChip, styles.sesChip, active && { borderColor: colors.accent, backgroundColor: colors.accent + (mode === 'dark' ? '33' : '1A') }]}
                 >
-                  <Text style={[styles.themeLabel, { fontSize: 13 }, active && { color: colors.accent }]}>{active ? '🔔 ' : '♪ '}{z.ad}</Text>
+                  <Text style={[styles.themeLabel, { fontSize: 13 }, active && { color: colors.accent }]}>{kilitliSes ? '🔒 ' : active ? '🔔 ' : '♪ '}{z.ad}</Text>
                 </Pressable>
               );
             })}
@@ -236,12 +252,13 @@ export default function SettingsScreen({ navigation }) {
           <View style={styles.accentRow}>
             {Object.entries(KARANLIK_TONLAR).map(([key, k]) => {
               const active = darkTone === key;
+              const kilitliTon = kilit && !active;
               return (
-                <Pressable key={key} onPress={() => setDarkTone(key)} style={styles.accentItem} accessibilityRole="radio" accessibilityState={{ selected: active }} accessibilityLabel={k.label}>
+                <Pressable key={key} onPress={() => (kilitliTon ? premiumaGit() : setDarkTone(key))} style={styles.accentItem} accessibilityRole="radio" accessibilityState={{ selected: active }} accessibilityLabel={k.label}>
                   <View style={[styles.accentDot, { backgroundColor: k.ornek, borderColor: active ? colors.text : k.vurgu + '88' }]}>
                     <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: k.vurgu }} />
                   </View>
-                  <Text style={[styles.accentLabel, active && { color: colors.text, fontWeight: '800' }]} numberOfLines={1}>{k.label}</Text>
+                  <Text style={[styles.accentLabel, active && { color: colors.text, fontWeight: '800' }]} numberOfLines={1}>{kilitliTon ? '🔒 ' : ''}{k.label}</Text>
                 </Pressable>
               );
             })}
@@ -253,13 +270,14 @@ export default function SettingsScreen({ navigation }) {
       <View style={styles.accentRow}>
         {Object.entries(ACCENTS).map(([key, a]) => {
           const active = accent === key;
+          const kilitliRenk = kilit && !active;
           const c = mode === 'dark' ? a.dark : a.light;
           return (
-            <Pressable key={key} onPress={() => setAccent(key)} style={styles.accentItem} accessibilityRole="radio" accessibilityState={{ selected: active }} accessibilityLabel={a.label}>
+            <Pressable key={key} onPress={() => (kilitliRenk ? premiumaGit() : setAccent(key))} style={styles.accentItem} accessibilityRole="radio" accessibilityState={{ selected: active }} accessibilityLabel={a.label}>
               <View style={[styles.accentDot, { backgroundColor: c, borderColor: active ? colors.text : 'transparent' }]}>
                 {active ? <Text style={{ color: '#fff', fontWeight: '900' }}>✓</Text> : null}
               </View>
-              <Text style={[styles.accentLabel, active && { color: colors.text, fontWeight: '800' }]} numberOfLines={1}>{a.label}</Text>
+              <Text style={[styles.accentLabel, active && { color: colors.text, fontWeight: '800' }]} numberOfLines={1}>{kilitliRenk ? '🔒 ' : ''}{a.label}</Text>
             </Pressable>
           );
         })}
@@ -314,6 +332,29 @@ export default function SettingsScreen({ navigation }) {
         <Text style={[styles.back, { fontSize: 13 }]}>›</Text>
       </Pressable>
       </Collapsible>
+
+      {/* Yalnız geliştirmede (__DEV__; mağaza derlemesinde YOK): premium aşamasını elle seçip dene. */}
+      {__DEV__ && role === 'teacher' ? (
+        <View style={{ marginTop: spacing.lg }}>
+          <Text style={styles.altBaslik}>Premium testi (yalnız geliştirmede)</Text>
+          <View style={[styles.goalRow, { flexWrap: 'wrap' }]}>
+            {[
+              [null, 'Gerçek'],
+              ['gizli', 'Gizli'],
+              ['son-hafta', 'Son hafta'],
+              ['bitti', 'Süre bitti'],
+              ['aktif', 'Abone'],
+            ].map(([k, l]) => {
+              const active = (premium.test || null) === k;
+              return (
+                <Pressable key={l} onPress={() => premiumTest(k)} style={[styles.themeChip, { flexBasis: '30%', paddingVertical: 8 }, active && { borderColor: colors.accent }]}>
+                  <Text style={[styles.themeLabel, { fontSize: 12 }, active && { color: colors.accent }]}>{l}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      ) : null}
 
       <Text style={styles.version}>Okul · v1.0</Text>
       {/* Yalnız yönetici (deneme için): rol seçimine dönüş — göze batmasın diye en altta soluk bağlantı (2026-11-27). */}

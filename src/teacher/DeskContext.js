@@ -9,6 +9,7 @@
 // Zil:    bell = { mode: 'off' | 'mine' | 'all', end: ders bitişinde de çalsın } → utils/bell (haftalık bildirimler)
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { usePremium } from '../premium/premium';
 import { shortId } from '../utils/codec';
 import { useRole } from '../context/RoleContext';
 import { getBranchItem } from '../utils/branchStore';
@@ -359,14 +360,16 @@ export function DeskProvider({ children }) {
 
   // Zil: her gün kendi saat düzeniyle kurulur.
   const bellTimer = useRef(null);
+  // Zil sesi seçimi Premium'da (premium.js): kilitliyken Klasik çalar (seçim silinmez); kilit değişince ziller yeniden kurulur.
+  const { kilitli: premiumKilit } = usePremium();
   const dayPeriods = [1, 2, 3, 4, 5].map((g) => periodsFor(g));
   const bells = useMemo(
     () => (bell.mode === 'off' ? [] : bellTimes({ dayPeriods, lessons: shown, mode: bell.mode, end: true })), // ders sonu zili HEP (ayar kaldırıldı, 2026-11-27)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [bell, schedules, daySchedule, activeSchedule, shown]
+    [bell, schedules, daySchedule, activeSchedule, shown, premiumKilit]
   );
   // Zil sesi (bell.ses; Ayarlar → Ders Zili → Zil sesi): uygulama içinde çalan ses ve kurulan bildirimlerin sesi.
-  setZilSesi(bell.ses);
+  setZilSesi(premiumKilit ? 'klasik' : bell.ses);
   const tarihliKurulu = useRef(false); // son kurulum tarihli miydi (tatil bitince haftalığa dönmek için)
   const zilKur = () => {
     tarihliKurulu.current = bellsDated(bells);

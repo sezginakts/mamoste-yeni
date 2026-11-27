@@ -26,6 +26,7 @@ import { Card, SectionTitle, Field, SmallButton, formatJoinCode, sinifAdiBicim, 
 import { useTeacherProfile } from '../../teacher/profile';
 import HomeTimetable from '../../teacher/HomeTimetable';
 import { yatayKilitle, dikeyKilitle } from '../../utils/orientation';
+import { usePremium } from '../../premium/premium';
 
 const DAY_NAMES = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 const MONTH_NAMES = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
@@ -85,6 +86,9 @@ export default function TeacherHomeScreen({ navigation }) {
   const { colors, shadow, mode } = useTheme();
   const insets = useSafeAreaInsets();
   const t = useTeacher();
+  // Premium: son 7 gün bant, süre bitince bant + kısayollarda 🔒 (6 ay dolmadan 7 gün öncesine kadar HİÇ görünmez).
+  const premium = usePremium();
+  const pk = premium.kilitli;
   const { branch, branchId, myBranches, switchBranch } = useRole();
   // SINIFLARIM: listedeki bütün derslerin sınıfları (listeden çıkarılmış dersin sınıfı görünmez, silinmez).
   const dersListem = myBranches && myBranches.length ? myBranches : [branchId];
@@ -506,13 +510,30 @@ export default function TeacherHomeScreen({ navigation }) {
           ) : null}
         </View>
 
+        {premium.asama === 'son-hafta' || pk ? (
+          <Pressable
+            onPress={() => navigation.navigate('Premium')}
+            style={({ pressed }) => [st.premiumBant, { backgroundColor: colors.card, borderColor: colors.accent }, pressed && { opacity: 0.85 }]}
+            accessibilityRole="button"
+            accessibilityLabel="Premium'a geç"
+          >
+            <Text style={{ fontSize: 22 }}>⭐</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: colors.text, fontWeight: '800', fontSize: 15 }}>
+                {pk ? 'Ücretsiz süre doldu' : premium.kalanGun > 1 ? `Ücretsiz sürenin son ${premium.kalanGun} günü` : 'Ücretsiz süre bugün bitiyor'}
+              </Text>
+              <Text style={{ color: colors.textMuted, fontSize: font.tiny, marginTop: 2 }}>Sınıf, Evraklar ve Etkinlikler için Premium'a geç ›</Text>
+            </View>
+          </Pressable>
+        ) : null}
+
         {/* ---- Kısayollar ---- */}
         {/* defaultOpen: ana sayfa açıldığında kısayollar görünür başlar; kullanıcı isterse kapatır. */}
         <Collapsible title="KISAYOLLAR" renk={colors.accent} defaultOpen style={{ marginTop: spacing.lg }}>
         <View style={st.grid}>
-          <Tile i={0} icon="📁" tint={colors.second} title="Evraklar" onPress={() => navigation.navigate('Docs')} />
-          <Tile i={1} icon="🏫" tint={colors.second} title="Sınıf" onPress={() => navigation.navigate('Classes')} />
-          <Tile i={2} icon="🎯" tint={colors.accent} title="Etkinlikler" onPress={() => navigation.navigate('Activities')} />
+          <Tile i={0} icon="📁" tint={colors.second} title="Evraklar" kilit={pk} onPress={() => navigation.navigate('Docs')} />
+          <Tile i={1} icon="🏫" tint={colors.second} title="Sınıf" kilit={pk} onPress={() => navigation.navigate('Classes')} />
+          <Tile i={2} icon="🎯" tint={colors.accent} title="Etkinlikler" kilit={pk} onPress={() => navigation.navigate('Activities')} />
           <Tile
             i={3}
             icon="📝"
@@ -706,7 +727,7 @@ function classOrder(a, b) {
   return g(a) - g(b) || String(a).localeCompare(String(b), 'tr');
 }
 
-function Tile({ icon, tint, title, sub, onPress, badge, i = 0 }) {
+function Tile({ icon, tint, title, sub, onPress, badge, kilit, i = 0 }) {
   const { colors, shadow } = useTheme();
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [st.tile, shadow, { backgroundColor: colors.card, borderColor: colors.border }, pressed && { transform: [{ scale: 0.97 }] }]}>
@@ -715,6 +736,7 @@ function Tile({ icon, tint, title, sub, onPress, badge, i = 0 }) {
       </View>
       <Text style={[{ color: colors.text, fontWeight: '800', fontSize: font.small, marginTop: spacing.sm, textAlign: 'center' }]} numberOfLines={1}>{title}</Text>
       {sub ? <Text style={{ color: colors.textMuted, fontSize: font.tiny, textAlign: 'center' }} numberOfLines={1}>{sub}</Text> : null}
+      {kilit ? <Text style={st.kilit}>🔒</Text> : null}
       {badge ? (
         <View style={st.badge}>
           <Text style={{ color: '#fff', fontWeight: '900', fontSize: 11 }}>{badge}</Text>
@@ -725,6 +747,8 @@ function Tile({ icon, tint, title, sub, onPress, badge, i = 0 }) {
 }
 
 const st = StyleSheet.create({
+  premiumBant: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderWidth: 1.5, borderRadius: radius.lg, padding: spacing.md, marginTop: spacing.lg },
+  kilit: { position: 'absolute', top: 6, left: 8, fontSize: 12 },
   // Haftalık ders programı kartı (ana sayfa, salt okunur): günler üstte, saatler solda
   ttCard: { borderWidth: 1, borderRadius: radius.lg, padding: spacing.md, marginTop: spacing.lg },
   ttHead: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.sm },

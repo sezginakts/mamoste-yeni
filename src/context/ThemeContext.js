@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PALETTES, makeShadow, setAccentNow, setKaranlikNow } from '../theme';
+import { usePremium } from '../premium/premium';
 
 const KEY = '@ingapp/theme/v1';
 const ACCENT_KEY = '@ingapp/accent/v1';
@@ -51,9 +52,11 @@ const DEFAULT_ACCENT = 'coral'; // varsayılan tema mercan (2026-11-27, kullanı
 
 export function ThemeProvider({ children }) {
   const [mode, setMode] = useState('light');
-  const [accent, setAccentState] = useState(DEFAULT_ACCENT);
-  const [ton, setTonState] = useState(DEFAULT_TON);
+  const [secilenRenk, setAccentState] = useState(DEFAULT_ACCENT);
+  const [secilenTon, setTonState] = useState(DEFAULT_TON);
   const [loaded, setLoaded] = useState(false);
+  // Tema rengi / karanlık ton seçimi Premium'da (premium.js): kilitliyken varsayılan renkler kullanılır, seçim silinmez.
+  const { kilitli } = usePremium();
 
   useEffect(() => {
     (async () => {
@@ -85,8 +88,11 @@ export function ThemeProvider({ children }) {
   };
 
   const toggleTheme = () => setThemeMode(mode === 'light' ? 'dark' : 'light');
+  const temaKilitli = kilitli;
 
   const value = useMemo(() => {
+    const ton = kilitli ? DEFAULT_TON : secilenTon;
+    const accent = kilitli ? DEFAULT_ACCENT : secilenRenk;
     const a = ACCENTS[accent] || ACCENTS[DEFAULT_ACCENT];
     const base = PALETTES[mode] || PALETTES.light;
     const dark = mode === 'dark';
@@ -118,7 +124,7 @@ export function ThemeProvider({ children }) {
       };
       // Ünite / etkinlik kartları beyaz yazılı dolgu: koyu zemine uyan orta tonlar.
       setAccentNow(K.kartA, K.kartB);
-      return { mode, colors, shadow: makeShadow(colors), setThemeMode, toggleTheme, accent, setAccent, darkTone: ton, setDarkTone, loaded };
+      return { mode, colors, shadow: makeShadow(colors), setThemeMode, toggleTheme, accent, setAccent, darkTone: ton, setDarkTone, temaKilitli, loaded };
     }
     const accentC = a.light;
     const colors = {
@@ -135,8 +141,8 @@ export function ThemeProvider({ children }) {
       onAccent: a.darkInk ? a.ink : '#FFFFFF',
     };
     setAccentNow(a.light, b.light);
-    return { mode, colors, shadow: makeShadow(colors), setThemeMode, toggleTheme, accent, setAccent, darkTone: ton, setDarkTone, loaded };
-  }, [mode, accent, ton, loaded]);
+    return { mode, colors, shadow: makeShadow(colors), setThemeMode, toggleTheme, accent, setAccent, darkTone: ton, setDarkTone, temaKilitli, loaded };
+  }, [mode, secilenRenk, secilenTon, loaded, kilitli]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

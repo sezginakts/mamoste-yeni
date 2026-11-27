@@ -9,6 +9,7 @@ const SITE = String(extra.tahtaUrl || 'https://sezginakts.github.io/mamoste-taht
 
 export const GIZLILIK_URL = SITE + 'gizlilik.html';
 export const DESTEK_URL = SITE + 'destek.html';
+export const KULLANIM_URL = SITE + 'kullanim.html'; // kullanım koşulları (premium abonelik şartları da burada)
 
 // Telefonda uygulama içi tarayıcıda (Safari görünümü), web'de yeni sekmede açar.
 export async function sayfaAc(url) {

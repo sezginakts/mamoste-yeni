@@ -72,19 +72,41 @@ import ReviewScheduler from './src/teacher/ReviewScheduler';
 import { onHomeworkNotification } from './src/utils/push';
 import { takvimiYenile } from './src/teacher/takvimYukle';
 import TakvimScreen from './src/screens/teacher/TakvimScreen';
+import PremiumScreen from './src/screens/teacher/PremiumScreen';
+import { usePremium, premiumYukle, premiumRol, premiumHesap } from './src/premium/premium';
+import { magazaKur } from './src/premium/magaza';
+import { supabase } from './src/lib/supabase';
+
+// Premium kilidi (src/premium/premium.js): ücretsiz 6 ay dolup abone olunmadıysa ekranın YERİNE Premium ekranı açılır.
+// Rota düzeyinde olduğu için her yoldan (kısayol, bildirim, sınıf kartı, profil) gelen giriş kilitlenir.
+const premiumli = (Ekran, ozellik) => {
+  const Kilitli = (props) => {
+    const p = usePremium();
+    return p.kilitli ? <PremiumScreen {...props} ozellik={ozellik} /> : <Ekran {...props} />;
+  };
+  Kilitli.displayName = `Premium(${Ekran.displayName || Ekran.name || 'Ekran'})`;
+  return Kilitli;
+};
 
 // Sınıf ekranı ve oradan açılan ekranlar sınıf temasında (açık yeşil zemin, yeşil vurgu) — ThemeContext.sinifTemali.
 const Sinif = {
-  TeacherClass: sinifTemali(TeacherClassScreen),
-  RosterImport: sinifTemali(RosterImportScreen),
-  HomeworkCreate: sinifTemali(HomeworkCreateScreen),
-  TaskCreate: sinifTemali(TaskCreateScreen),
-  QuizCreate: sinifTemali(QuizCreateScreen),
-  TopicTree: sinifTemali(TopicTreeScreen),
-  OwnQuestion: sinifTemali(OwnQuestionScreen),
-  ExamCreate: sinifTemali(ExamCreateScreen),
-  ExamResults: sinifTemali(ExamResultsScreen),
-  HomeworkShare: sinifTemali(HomeworkShareScreen),
+  TeacherClass: premiumli(sinifTemali(TeacherClassScreen), 'Sınıf'),
+  RosterImport: premiumli(sinifTemali(RosterImportScreen), 'Sınıf'),
+  HomeworkCreate: premiumli(sinifTemali(HomeworkCreateScreen), 'Sınıf'),
+  TaskCreate: premiumli(sinifTemali(TaskCreateScreen), 'Sınıf'),
+  QuizCreate: premiumli(sinifTemali(QuizCreateScreen), 'Sınıf'),
+  TopicTree: premiumli(sinifTemali(TopicTreeScreen), 'Sınıf'),
+  OwnQuestion: premiumli(sinifTemali(OwnQuestionScreen), 'Sınıf'),
+  ExamCreate: premiumli(sinifTemali(ExamCreateScreen), 'Sınıf'),
+  ExamResults: premiumli(sinifTemali(ExamResultsScreen), 'Sınıf'),
+  HomeworkShare: premiumli(sinifTemali(HomeworkShareScreen), 'Sınıf'),
+};
+
+const Premiumlu = {
+  Classes: premiumli(ClassesScreen, 'Sınıf'),
+  Docs: premiumli(DocsScreen, 'Evraklar'),
+  Activities: premiumli(ActivitiesScreen, 'Etkinlikler'),
+  ActivityPlay: premiumli(ActivityPlayScreen, 'Etkinlikler'),
 };
 
 const Stack = createNativeStackNavigator();
@@ -120,7 +142,20 @@ function RootNavigator() {
   // Eğitim takvimi yayından güncellenir (yeni yıl derlemesiz gelir; evrak tarihleri, zil tatilleri, takvim ekranı).
   useEffect(() => {
     takvimiYenile();
+    premiumYukle();
   }, []);
+  // Premium yalnız öğretmende; mağaza (RevenueCat) öğretmen uygulamasında kurulur, abonelik giriş yapılmış hesaba bağlanır.
+  const premium = usePremium();
+  const userId = auth.user ? auth.user.id : null;
+  useEffect(() => {
+    premiumRol(role);
+  }, [role]);
+  useEffect(() => {
+    if (!premium.yuklendi || role !== 'teacher') return;
+    premiumHesap(auth.user, supabase);
+    magazaKur(userId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [premium.yuklendi, role, userId]);
   useEffect(() => {
     if (!loaded || role !== 'student') return undefined;
     return onHomeworkNotification(openHomework);
@@ -138,7 +173,7 @@ function RootNavigator() {
     },
   };
 
-  if (!loaded || !themeLoaded || !teacherLoaded || !roleLoaded || !plansLoaded || !deskLoaded || !auth.loaded) {
+  if (!loaded || !premium.yuklendi || !themeLoaded || !teacherLoaded || !roleLoaded || !plansLoaded || !deskLoaded || !auth.loaded) {
     return (
       <View style={[styles.loading, { backgroundColor: colors.bg }]}>
         <ActivityIndicator color={colors.primary} size="large" />
@@ -224,7 +259,7 @@ function RootNavigator() {
         {isTeacher ? (
           <>
             <Stack.Screen name="TeacherClass" component={Sinif.TeacherClass} />
-            <Stack.Screen name="Classes" component={ClassesScreen} />
+            <Stack.Screen name="Classes" component={Premiumlu.Classes} />
             <Stack.Screen name="RosterImport" component={Sinif.RosterImport} />
             <Stack.Screen name="YearPlan" component={YearPlanScreen} />
             <Stack.Screen name="Timetable" component={TimetableScreen} />
@@ -238,10 +273,11 @@ function RootNavigator() {
             <Stack.Screen name="ExamResults" component={Sinif.ExamResults} />
             <Stack.Screen name="HomeworkShare" component={Sinif.HomeworkShare} />
             <Stack.Screen name="TeacherBackup" component={TeacherBackupScreen} />
-            <Stack.Screen name="Docs" component={DocsScreen} />
+            <Stack.Screen name="Docs" component={Premiumlu.Docs} />
             <Stack.Screen name="Takvim" component={TakvimScreen} />
-            <Stack.Screen name="Activities" component={ActivitiesScreen} />
-            <Stack.Screen name="ActivityPlay" component={ActivityPlayScreen} options={{ orientation: 'default', gestureEnabled: false }} />
+            <Stack.Screen name="Activities" component={Premiumlu.Activities} />
+            <Stack.Screen name="Premium" component={PremiumScreen} />
+            <Stack.Screen name="ActivityPlay" component={Premiumlu.ActivityPlay} options={{ orientation: 'default', gestureEnabled: false }} />
           </>
         ) : (
           <>
