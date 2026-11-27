@@ -67,6 +67,29 @@ const head = (title) =>
 const infoTable = (rows) => table(rows, [3000, 6600], { head: false });
 
 // ---------- imza blokları ----------
+// Resmî Yazışmalarda Uygulanacak Usul ve Esaslar Hakkında Yönetmelik (RG 10.06.2020/31151):
+// md. 17 — ad (ilk harf büyük) SOYAD, unvan ADIN ALTINDA, ortalı; kâğıtta imza ad soyadın ÜSTÜNDEKİ boşluğa atılır;
+//          iki imzada üst unvan sağda. md. 20/3 — onay ibaresi, tarih ve imza için boşluk, ad soyad, unvan alt alta ortalı.
+// Okullarda onay ibaresi olarak "UYGUNDUR" kullanılıyor (yönetmelikte "OLUR"). Blok çerçevesiz tablo: sütunlar yan yana,
+// her sütun kendi içinde ortalı, adlar aynı satırda hizalı.
+// kisiler: [{ ad, unvan, onay }] — onay: true → "UYGUNDUR" + {tarih} (müdür, en sağda).
+const IMZA_BOSLUK = 3; // imza için boş satır
+const imza = (kisiler, toplam = 9600) => {
+  const w = Math.floor(toplam / kisiler.length);
+  const sutun = (k) => {
+    const ust = k.onay ? [{ t: 'UYGUNDUR', b: true }, { t: '{tarih}' }] : [{ t: '' }, { t: '' }];
+    const satirlar = [...ust, ...Array.from({ length: IMZA_BOSLUK }, () => ({ t: '' })), { t: k.ad }, { t: k.unvan }];
+    return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/></w:tcPr>${satirlar.map((s) => p(s.t, { center: true, after: 0, b: s.b })).join('')}</w:tc>`;
+  };
+  const yok = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map((k) => `<w:${k} w:val="nil"/>`).join('');
+  return (
+    `<w:tbl><w:tblPr><w:tblW w:w="${w * kisiler.length}" w:type="dxa"/><w:tblBorders>${yok}</w:tblBorders></w:tblPr>` +
+    `<w:tblGrid>${kisiler.map(() => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>` +
+    `<w:tr><w:trPr><w:cantSplit/></w:trPr>${kisiler.map(sutun).join('')}</w:tr></w:tbl>`
+  );
+};
+const MUDUR_ONAY = { ad: '{mudur}', unvan: 'Okul Müdürü', onay: true };
+
 const sign = {
   zumre: () =>
     p('') +
@@ -79,15 +102,12 @@ const sign = {
       [3800, 3800, 2000]
     ) +
     p('') +
-    table(
-      [
-        ['Zümre Başkanı', 'UYGUNDUR'],
-        // Zümre başkanı girilmemişse müdür yardımcısı yazılır, unvanı da "Müdür Yardımcısı" olur (baglam.js).
-        // Koşullu bölüm: unvanı tanımayan eski uygulama (1.0.0) {^…} kolunu yazar → "{brans} Öğretmeni" (eskisi gibi).
-        ['{zumre_baskani}\n{#zumre_baskani_unvan}{zumre_baskani_unvan}{/zumre_baskani_unvan}{^zumre_baskani_unvan}{brans} Öğretmeni{/zumre_baskani_unvan}', '{tarih}\n{mudur}\nOkul Müdürü'],
-      ],
-      [4800, 4800]
-    ),
+    // Zümre başkanı girilmemişse müdür yardımcısı yazılır, unvanı da "Müdür Yardımcısı" olur (baglam.js).
+    // Koşullu bölüm: unvanı tanımayan eski uygulama (1.0.0) {^…} kolunu yazar → "{brans} Öğretmeni" (eskisi gibi).
+    imza([
+      { ad: '{zumre_baskani}', unvan: '{#zumre_baskani_unvan}{zumre_baskani_unvan}{/zumre_baskani_unvan}{^zumre_baskani_unvan}{brans} Öğretmeni{/zumre_baskani_unvan}' },
+      MUDUR_ONAY,
+    ]),
   sok: () =>
     p('') +
     section('ŞUBE ÖĞRETMENLER KURULU ÜYELERİ') +
@@ -99,31 +119,18 @@ const sign = {
       [3800, 3800, 2000]
     ) +
     p('') +
-    table(
-      [
-        ['Sınıf Rehber Öğretmeni', 'UYGUNDUR'],
-        ['{danisman}', '{tarih}\n{mudur}\nOkul Müdürü'],
-      ],
-      [4800, 4800]
-    ),
+    imza([{ ad: '{danisman}', unvan: 'Sınıf Rehber Öğretmeni' }, MUDUR_ONAY]),
   rehber: (who = 'Sınıf Rehber Öğretmeni') =>
     p('') +
-    table(
-      [
-        [who, 'UYGUNDUR'],
-        ['{danisman}', '{tarih}\n{mudur}\nOkul Müdürü'],
-      ],
-      [4800, 4800]
-    ),
+    imza([{ ad: '{danisman}', unvan: who }, MUDUR_ONAY]),
   kulup: () =>
     p('') +
-    table(
-      [
-        ['Kulüp Başkanı', 'Danışman Öğretmen', 'Müdür Yardımcısı', 'UYGUNDUR'],
-        ['{kulup_baskani}', '{kulup_danisman}', '{mudur_yrd}', '{tarih}\n{mudur}\nOkul Müdürü'],
-      ],
-      [2400, 2400, 2400, 2400]
-    ),
+    imza([
+      { ad: '{kulup_baskani}', unvan: 'Kulüp Başkanı' },
+      { ad: '{kulup_danisman}', unvan: 'Danışman Öğretmen' },
+      { ad: '{mudur_yrd}', unvan: 'Müdür Yardımcısı' },
+      MUDUR_ONAY,
+    ]),
   // Kulüp toplantıları: katılan üyeler (Kulübüm'deki üye listesi) + imzalar
   kulupToplanti: () => p('') + section('TOPLANTIYA KATILAN ÜYELER') + uyeTablosu() + sign.kulup(),
   bep: () => bepBirim(),
@@ -755,7 +762,7 @@ const KULUP_IZIN = {
     p('{okul} {kulup} Kulübü tarafından …… tarihinde …… yerinde düzenlenecek etkinliğe velisi bulunduğum …… sınıfı …… numaralı öğrenci …… ’nın katılmasına izin veriyorum / vermiyorum.', { justify: true }) +
     table([['Velinin adı soyadı', 'Telefonu', 'İmza'], ['', '', '']], [3800, 3000, 2800]) +
     p('') +
-    table([['Danışman Öğretmen', 'UYGUNDUR'], ['{kulup_danisman}', '{tarih}\n{mudur}\nOkul Müdürü']], [4800, 4800]),
+    imza([{ ad: '{kulup_danisman}', unvan: 'Danışman Öğretmen' }, MUDUR_ONAY]),
 };
 
 // Aylık çalışma raporları (Eylül … Haziran): plandaki çalışmalar + o ayın tarihli etkinlikleri + üye listesi; tarih ayın son iş günü.
@@ -864,7 +871,7 @@ const bepBirim = () =>
     [3600, 4000, 2000]
   ) +
   p('') +
-  table([['UYGUNDUR'], ['{tarih}\n{mudur}\nOkul Müdürü']], [9600]);
+  imza([MUDUR_ONAY]);
 
 const BEP_TUTANAK = {
   id: 'bep-birim-tutanak',
@@ -1090,13 +1097,7 @@ const YILLIK_PLAN = {
     p('Bu plan {plan_kaynagi} esas alınarak hazırlanmıştır. Okulun ders yılı takvimine göre gerekli düzenlemeleri yapınız.', { justify: true, i: true }) +
     table([['AY', 'HAFTA', 'SAAT', 'ÜNİTE / TEMA', 'ÖĞRENME ÇIKTILARI'], dongu('haftalar', ['{ay}', '{hafta}\n{tarihler}', '{saat}', '{unite}', '{ciktilar}'])], [900, 1200, 600, 2600, 9100], { size: 9 }) +
     p('') +
-    table(
-      [
-        ['Ders Öğretmeni', 'UYGUNDUR'],
-        ['{ogretmen}\n{brans} Öğretmeni', '{tarih}\n{mudur}\nOkul Müdürü'],
-      ],
-      [7200, 7200]
-    ),
+    imza([{ ad: '{ogretmen}', unvan: '{brans} Öğretmeni' }, MUDUR_ONAY], 14400),
 };
 
 // ---------- docx paketleme ----------
