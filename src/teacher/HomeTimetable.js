@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { font, radius, timetableColorFor } from '../theme';
+import { KaralamaYazi, KaralamaCerceve } from '../components/KaralamaYazi';
 import { useTheme } from '../context/ThemeContext';
 import { useDesk, weekdayOf, ogleOf } from './DeskContext';
 import { classColor } from '../screens/teacher/TimetableScreen';
@@ -39,6 +40,7 @@ const dersAdi = (l) => (altDersOf(l.alt) ? altDersOf(l.alt).name : branchOf(l.de
 export default function HomeTimetable({ buyuk = false, alan = null }) {
   const { colors, mode } = useTheme();
   const karanlik = mode === 'dark';
+  const kalem = karanlik; // karakalem sınıf kutusu yalnız karanlık temada
   const desk = useDesk();
   // Görünüm teması (Ders Programı ekranında seçilir): satir (varsayılan) · klasik.
   const tema = useProgramTemasi();
@@ -239,12 +241,24 @@ export default function HomeTimetable({ buyuk = false, alan = null }) {
                   ]}
                 >
                   {l ? (
-                    <View style={[...kutuStil, olcu.sabitY && tema !== 'satir' && { flex: 1, paddingVertical: 1 }, (olcu.tekSatir || tekGun) && st.kutuSatir, tekGun && st.tekGunKutu]}>
+                    <View style={[...kutuStil, kalem && tema === 'satir' && st.hapKalem, olcu.sabitY && tema !== 'satir' && { flex: 1, paddingVertical: 1 }, (olcu.tekSatir || tekGun) && st.kutuSatir, tekGun && st.tekGunKutu]}>
+                      {/* Yalnız KARANLIK temada: OKUL logosu gibi karakalem yazı + kalem çerçeve (2026-11-29 kullanıcı kararı) */}
+                      {kalem && tema === 'satir' ? <KaralamaCerceve color={renk} /> : null}
                       <View style={st.adSatir}>
                         {tema === 'nokta' ? <View style={[st.nokta, { backgroundColor: renk }]} /> : null}
-                        <Text style={[st.kutuT, { color: adRenk, fontSize: olcu.boxT }, !olcu.tekSatir && { flexShrink: 1 }, satirY(olcu.boxT)]} {...kutuYazi}>{l.label || '—'}</Text>
+                        {kalem ? (
+                          <KaralamaYazi color={adRenk} fontSize={Math.round(olcu.boxT * 1.45)} style={[st.kutuT, !olcu.tekSatir && { flexShrink: 1 }]} {...kutuYazi}>{l.label || '—'}</KaralamaYazi>
+                        ) : (
+                          <Text style={[st.kutuDuz, { color: adRenk, fontSize: olcu.boxT }, !olcu.tekSatir && { flexShrink: 1 }, satirY(olcu.boxT)]} {...kutuYazi}>{l.label || '—'}</Text>
+                        )}
                       </View>
-                      {l.ders && (dersYaz || tekGun) ? <Text style={[st.kutuTag, { color: etiketRenk, fontSize: tekGun ? olcu.boxT : olcu.boxTag }, satirY(olcu.boxTag)]} {...kutuYazi}>{tekGun ? dersAdi(l) : dersKisa(l)}</Text> : null}
+                      {l.ders && (dersYaz || tekGun) ? (
+                        kalem ? (
+                          <KaralamaYazi color={etiketRenk} fontSize={Math.round((tekGun ? olcu.boxT : olcu.boxTag) * 1.3)} style={st.kutuTag} {...kutuYazi}>{tekGun ? dersAdi(l) : dersKisa(l)}</KaralamaYazi>
+                        ) : (
+                          <Text style={[st.kutuTagDuz, { color: etiketRenk, fontSize: tekGun ? olcu.boxT : olcu.boxTag }, satirY(olcu.boxTag)]} {...kutuYazi}>{tekGun ? dersAdi(l) : dersKisa(l)}</Text>
+                        )
+                      ) : null}
                     </View>
                   ) : null}
                 </View>
@@ -286,8 +300,11 @@ const st = StyleSheet.create({
   hap: { alignSelf: 'stretch', marginHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderRadius: 18, paddingVertical: 3, paddingHorizontal: 4 },
   adSatir: { flexDirection: 'row', alignItems: 'center', gap: 3, maxWidth: '100%' },
   nokta: { width: 6, height: 6, borderRadius: 3 },
-  kutuT: { fontWeight: '900' },
-  kutuTag: { fontWeight: '900', letterSpacing: 0.3 },
+  kutuT: { letterSpacing: 0.5 }, // yazı tipi KaralamaYazi'da (OKUL logosu gibi taralı, dolu)
+  hapKalem: { borderWidth: 0, backgroundColor: 'transparent' }, // çerçeve + zemin KaralamaCerceve çizer
+  kutuTag: { letterSpacing: 0.3 },
+  kutuDuz: { fontWeight: '900' }, // aydınlık tema: eski düz yazı
+  kutuTagDuz: { fontWeight: '900', letterSpacing: 0.3 },
   ogle: { borderTopWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center', borderRadius: 4 },
   ogleT: { fontWeight: '900', letterSpacing: 2, includeFontPadding: false },
 });

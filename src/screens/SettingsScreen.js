@@ -98,7 +98,7 @@ export default function SettingsScreen({ navigation }) {
       </View>
 
       {role === 'teacher' && premium.gorunur ? (
-        <Pressable onPress={premiumaGit} style={[styles.toggleRow, { borderColor: colors.accent, borderWidth: 1.5 }]} accessibilityRole="button">
+        <Pressable onPress={premiumaGit} style={[styles.toggleRow, { backgroundColor: colors.card, borderColor: colors.accent, borderWidth: 1.5 }]} accessibilityRole="button">
           <Text style={[styles.toggleLabel, { flex: 1 }]}>
             ⭐ {premium.aktif ? 'Premium aktif' : premium.kilitli ? "Premium'a geç" : `Premium · ücretsiz süre ${premium.kalanGun} gün`}
           </Text>
@@ -109,21 +109,21 @@ export default function SettingsScreen({ navigation }) {
       {/* Bütün başlıklar açılır-kapanır (2026-11-27, kullanıcı isteği; Collapsible: varsayılan kapalı, hatırlanmaz). */}
       {/* Kullanım modu */}
       <Collapsible title="Kullanım Modu" defaultOpen style={styles.bolum} titleStyle={styles.bolumBaslik}>
-      <View style={styles.toggleRow}>
-        <Text style={[styles.toggleLabel, { flex: 1 }]}>{role === 'teacher' ? '👩‍🏫 Öğretmen' : '🎒 Öğrenci'}</Text>
+      <View style={[styles.toggleRow, styles.kucukSatir]}>
+        <Text style={[styles.toggleLabel, styles.kucukYazi, { flex: 1 }]}>{role === 'teacher' ? '👩‍🏫 Öğretmen' : '🎒 Öğrenci'}</Text>
       </View>
       {role === 'teacher' ? (
         <>
           {/* Seçili dersler: dokununca o ders aktif olur, "Öne al" ile listede birinci (ana ders) yapılır.
               Dersin kendi sınıfları/planı/notları branşa bağlı olduğundan sıra değişince SİLİNMEZ. */}
           {(myBranchObjects || []).length > 1 ? (
-            <View style={[styles.toggleRow, { marginTop: spacing.sm, flexDirection: 'column', alignItems: 'stretch' }]}>
-              <Text style={[styles.toggleLabel, { marginBottom: 2 }]}>Derslerim</Text>
+            <View style={[styles.toggleRow, styles.kucukSatir, { marginTop: spacing.sm, flexDirection: 'column', alignItems: 'stretch' }]}>
+              <Text style={[styles.toggleLabel, styles.kucukYazi, { marginBottom: 2 }]}>Derslerim</Text>
               {myBranchObjects.map((d, i) => {
                 const on = d.id === branchId;
                 const ana = i === 0;
                 return (
-                  <View key={d.id} style={[styles.branchRow, { borderColor: on ? d.color : colors.border, backgroundColor: on ? d.color + '1A' : 'transparent' }]}>
+                  <View key={d.id} style={[styles.branchRow, styles.kucukBrans, { borderColor: on ? d.color : colors.border, backgroundColor: on ? d.color + '1A' : 'transparent' }]}>
                     <Pressable
                       onPress={() => switchBranch(d.id)}
                       accessibilityRole="radio"
@@ -134,7 +134,7 @@ export default function SettingsScreen({ navigation }) {
                       <View style={[styles.orderBadge, { backgroundColor: on ? d.color : colors.border }]}>
                         <Text style={styles.orderText}>{i + 1}</Text>
                       </View>
-                      <Text style={[styles.toggleLabel, { flex: 1 }]}>
+                      <Text style={[styles.toggleLabel, styles.kucukYazi, { flex: 1 }]}>
                         {d.short ? `${d.short} · ` : ''}
                         {d.name}
                         {ana ? '  (ana ders)' : ''}
@@ -153,93 +153,23 @@ export default function SettingsScreen({ navigation }) {
               </Text>
             </View>
           ) : null}
-          <Pressable onPress={resetBranch} style={[styles.toggleRow, { marginTop: spacing.sm }]}>
-            <Text style={[styles.toggleLabel, { flex: 1 }]}>{(myBranchObjects || []).length > 1 ? 'Derslerim' : branch ? `${branch.emoji} ${branch.name}` : 'Branş'}</Text>
+          <Pressable onPress={resetBranch} style={[styles.toggleRow, styles.kucukSatir, { marginTop: spacing.sm }]}>
+            <Text style={[styles.toggleLabel, styles.kucukYazi, { flex: 1 }]}>{(myBranchObjects || []).length > 1 ? 'Derslerim' : branch ? `${branch.emoji} ${branch.name}` : 'Branş'}</Text>
             <Text style={[styles.back, { fontSize: 13 }]}>Derslerimi değiştir ›</Text>
           </Pressable>
         </>
       ) : null}
       </Collapsible>
 
-      {/* Ders zili: ders saatlerinde bildirim + uygulama açıksa zil animasyonu */}
-      {role === 'teacher' ? (
-        <>
-          <Collapsible title="Ders Zili" style={styles.bolum} titleStyle={styles.bolumBaslik}>
-          <View style={styles.goalRow}>
-            {[
-              ['off', 'Kapalı'],
-              ['mine', 'Derslerimde'],
-              ['all', 'Her ders saati'],
-            ].map(([k, l]) => {
-              const active = desk.bell.mode === k;
-              return (
-                <Pressable key={k} onPress={() => desk.setBell({ mode: k })} style={[styles.themeChip, active && { borderColor: colors.accent, backgroundColor: colors.accent + (mode === 'dark' ? '33' : '1A') }]}>
-                  <Text style={[styles.themeLabel, { fontSize: 13 }, active && { color: colors.accent }]}>{l}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-          {desk.bell.mode !== 'off' ? (
-            <>
-              {/* "Ders bitince de çalsın" anahtarı kaldırıldı (2026-11-27, kullanıcı isteği): zil HEP ders başında ve sonunda çalar. */}
-              {!hasTimes ? (
-                <Pressable onPress={() => navigation.navigate('Timetable')} style={[styles.toggleRow, { marginTop: spacing.sm }]}>
-                  <Text style={[styles.toggleDesc, { flex: 1, marginTop: 0, fontSize: 13 }]}>Zil için ders saatlerini gir ›</Text>
-                </Pressable>
-              ) : desk.bell.mode === 'mine' && !desk.hasTimetable ? (
-                <Pressable onPress={() => navigation.navigate('Timetable')} style={[styles.toggleRow, { marginTop: spacing.sm }]}>
-                  <Text style={[styles.toggleDesc, { flex: 1, marginTop: 0, fontSize: 13 }]}>Derslerinde çalması için ders programını gir ›</Text>
-                </Pressable>
-              ) : (
-                <Text style={[styles.toggleDesc, { marginTop: spacing.sm, marginLeft: spacing.xs }]}>
-                  {bellsRolling(desk.bells)
-                    ? `Haftada ${desk.bells.length} zil (ders başı ${desk.bells.filter((b) => b.kind === 'start').length}, ders sonu ${desk.bells.filter((b) => b.kind === 'end').length}). Telefon aynı anda en fazla ${MAX_BELLS} zil bekletebildiği için önümüzdeki günlerin zilleri kurulur; uygulamayı açtıkça yenilenir. Tatil günlerinde çalmaz.`
-                    : `Haftada ${desk.bells.length} zil kurulu (ders başı ${desk.bells.filter((b) => b.kind === 'start').length}, ders sonu ${desk.bells.filter((b) => b.kind === 'end').length}). Tatil günlerinde çalmaz.`}
-                </Text>
-              )}
-            </>
-          ) : null}
-          {/* Zil sesi: dokununca seçilir ve çalar (dinleme). Telefonda yeni sesler yeni derlemeyle bildirime girer. */}
-          <Text style={styles.altBaslik}>Zil sesi</Text>
-          <View style={styles.sesGrid}>
-            {ZIL_SESLERI.map((z) => {
-              const active = zilSesi(kilit ? 'klasik' : desk.bell.ses).id === z.id;
-              const kilitliSes = kilit && z.id !== 'klasik';
-              return (
-                <Pressable
-                  key={z.id}
-                  onPress={() => {
-                    if (kilitliSes) return premiumaGit();
-                    desk.setBell({ ses: z.id });
-                    playBell(z.id);
-                  }}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: active }}
-                  accessibilityLabel={`Zil sesi: ${z.ad}`}
-                  style={[styles.themeChip, styles.sesChip, active && { borderColor: colors.accent, backgroundColor: colors.accent + (mode === 'dark' ? '33' : '1A') }]}
-                >
-                  <Text style={[styles.themeLabel, { fontSize: 13 }, active && { color: colors.accent }]}>{kilitliSes ? '🔒 ' : active ? '🔔 ' : '♪ '}{z.ad}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-          <Pressable onPress={() => ringBell({ title: '🔔 Ders başladı', body: 'Zil böyle çalar' })} style={[styles.toggleRow, { marginTop: spacing.sm }]}>
-            <Text style={[styles.toggleLabel, { flex: 1 }]}>🔔 Zili dene</Text>
-            <Text style={[styles.back, { fontSize: 13 }]}>›</Text>
-          </Pressable>
-          </Collapsible>
-        </>
-      ) : null}
-
       {/* Tema: aydınlık/karanlık + altında karanlıkta "Karanlık ton", aydınlıkta "Uygulama rengi" (tek başlık, 2026-11-27) */}
-      <Collapsible title="Tema" style={styles.bolum} titleStyle={styles.bolumBaslik}>
+      <Collapsible title="Tema" defaultOpen style={styles.bolum} titleStyle={styles.bolumBaslik}>
       <View style={styles.goalRow}>
         {THEMES.map((t) => {
           const active = mode === t.key;
           return (
-            <Pressable key={t.key} onPress={() => setThemeMode(t.key)} style={[styles.themeChip, active && { borderColor: colors.accent, backgroundColor: colors.accent + (mode === 'dark' ? '33' : '1A') }]}>
+            <Pressable key={t.key} onPress={() => setThemeMode(t.key)} style={[styles.themeChip, styles.temaChip, active && { borderColor: colors.accent, backgroundColor: colors.accent + (mode === 'dark' ? '33' : '1A') }]}>
               <Text style={styles.themeEmoji}>{t.emoji}</Text>
-              <Text style={[styles.themeLabel, active && { color: colors.accent }]}>{t.label}</Text>
+              <Text style={[styles.themeLabel, { fontSize: 13.5 }, active && { color: colors.accent }]}>{t.label}</Text>
             </Pressable>
           );
         })}
@@ -284,6 +214,76 @@ export default function SettingsScreen({ navigation }) {
       </View>
       ) : null}
       </Collapsible>
+
+      {/* Ders zili: ders saatlerinde bildirim + uygulama açıksa zil animasyonu */}
+      {role === 'teacher' ? (
+        <>
+          <Collapsible title="Ders Zili" style={styles.bolum} titleStyle={styles.bolumBaslik}>
+          <View style={styles.goalRow}>
+            {[
+              ['off', 'Kapalı'],
+              ['mine', 'Derslerimde'],
+              ['all', 'Her ders saati'],
+            ].map(([k, l]) => {
+              const active = desk.bell.mode === k;
+              return (
+                <Pressable key={k} onPress={() => desk.setBell({ mode: k })} style={[styles.themeChip, styles.temaChip, active && { borderColor: colors.accent, backgroundColor: colors.accent + (mode === 'dark' ? '33' : '1A') }]}>
+                  <Text style={[styles.themeLabel, { fontSize: 13 }, active && { color: colors.accent }]}>{l}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          {desk.bell.mode !== 'off' ? (
+            <>
+              {/* "Ders bitince de çalsın" anahtarı kaldırıldı (2026-11-27, kullanıcı isteği): zil HEP ders başında ve sonunda çalar. */}
+              {!hasTimes ? (
+                <Pressable onPress={() => navigation.navigate('Timetable')} style={[styles.toggleRow, styles.kucukSatir, { marginTop: spacing.sm }]}>
+                  <Text style={[styles.toggleDesc, { flex: 1, marginTop: 0, fontSize: 13 }]}>Zil için ders saatlerini gir ›</Text>
+                </Pressable>
+              ) : desk.bell.mode === 'mine' && !desk.hasTimetable ? (
+                <Pressable onPress={() => navigation.navigate('Timetable')} style={[styles.toggleRow, styles.kucukSatir, { marginTop: spacing.sm }]}>
+                  <Text style={[styles.toggleDesc, { flex: 1, marginTop: 0, fontSize: 13 }]}>Derslerinde çalması için ders programını gir ›</Text>
+                </Pressable>
+              ) : (
+                <Text style={[styles.toggleDesc, { marginTop: spacing.sm, marginLeft: spacing.xs }]}>
+                  {bellsRolling(desk.bells)
+                    ? `Haftada ${desk.bells.length} zil (ders başı ${desk.bells.filter((b) => b.kind === 'start').length}, ders sonu ${desk.bells.filter((b) => b.kind === 'end').length}). Telefon aynı anda en fazla ${MAX_BELLS} zil bekletebildiği için önümüzdeki günlerin zilleri kurulur; uygulamayı açtıkça yenilenir. Tatil günlerinde çalmaz.`
+                    : `Haftada ${desk.bells.length} zil kurulu (ders başı ${desk.bells.filter((b) => b.kind === 'start').length}, ders sonu ${desk.bells.filter((b) => b.kind === 'end').length}). Tatil günlerinde çalmaz.`}
+                </Text>
+              )}
+            </>
+          ) : null}
+          {/* Zil sesi: dokununca seçilir ve çalar (dinleme). Telefonda yeni sesler yeni derlemeyle bildirime girer. */}
+          <Text style={styles.altBaslik}>Zil sesi</Text>
+          <View style={styles.sesGrid}>
+            {ZIL_SESLERI.map((z) => {
+              const active = zilSesi(kilit ? 'klasik' : desk.bell.ses).id === z.id;
+              const kilitliSes = kilit && z.id !== 'klasik';
+              return (
+                <Pressable
+                  key={z.id}
+                  onPress={() => {
+                    if (kilitliSes) return premiumaGit();
+                    desk.setBell({ ses: z.id });
+                    playBell(z.id);
+                  }}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={`Zil sesi: ${z.ad}`}
+                  style={[styles.themeChip, styles.sesChip, styles.temaChip, active && { borderColor: colors.accent, backgroundColor: colors.accent + (mode === 'dark' ? '33' : '1A') }]}
+                >
+                  <Text style={[styles.themeLabel, { fontSize: 13 }, active && { color: colors.accent }]}>{kilitliSes ? '🔒 ' : active ? '🔔 ' : '♪ '}{z.ad}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          <Pressable onPress={() => ringBell({ title: '🔔 Ders başladı', body: 'Zil böyle çalar' })} style={[styles.toggleRow, styles.kucukSatir, { marginTop: spacing.sm }]}>
+            <Text style={[styles.toggleLabel, styles.kucukYazi, { flex: 1 }]}>🔔 Zili dene</Text>
+            <Text style={[styles.back, { fontSize: 13 }]}>›</Text>
+          </Pressable>
+          </Collapsible>
+        </>
+      ) : null}
 
       {/* En alt: Yedek → Çıkış yap → Hesabımı sil (sırasıyla) */}
       {role === 'teacher' ? (
@@ -358,7 +358,7 @@ export default function SettingsScreen({ navigation }) {
             ].map(([k, l]) => {
               const active = (premium.test || null) === k;
               return (
-                <Pressable key={l} onPress={() => premiumTest(k)} style={[styles.themeChip, { flexBasis: '30%', paddingVertical: 8 }, active && { borderColor: colors.accent }]}>
+                <Pressable key={l} onPress={() => premiumTest(k)} style={[styles.themeChip, { flexBasis: '30%', paddingVertical: 8, backgroundColor: colors.card }, active && { borderColor: colors.accent }]}>
                   <Text style={[styles.themeLabel, { fontSize: 12 }, active && { color: colors.accent }]}>{l}</Text>
                 </Pressable>
               );
@@ -384,18 +384,23 @@ export default function SettingsScreen({ navigation }) {
 const makeStyles = (colors, shadow) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.lg },
-  themeChip: { flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.card, borderRadius: radius.md, paddingVertical: spacing.md, borderWidth: 2, borderColor: colors.border },
-  themeEmoji: { fontSize: 20 },
-  accentRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, borderWidth: 1, borderColor: colors.border },
-  accentItem: { width: 72, alignItems: 'center' },
-  accentDot: { width: 40, height: 40, borderRadius: 20, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
+  themeChip: { flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.bg, borderRadius: radius.md, paddingVertical: spacing.md, borderWidth: 2, borderColor: colors.border },
+  themeEmoji: { fontSize: 16 },
+  temaChip: { paddingVertical: 9, borderWidth: 1.5, gap: 6 },
+  kucukSatir: { paddingVertical: 9 },
+  kucukYazi: { fontSize: 13.5 },
+  kucukBrans: { paddingVertical: 7 },
+  accentRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, backgroundColor: colors.bg, borderRadius: radius.md, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.border },
+  accentItem: { width: 60, alignItems: 'center' },
+  accentDot: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   accentLabel: { color: colors.textMuted, fontSize: font.tiny, marginTop: 4 },
   themeLabel: { color: colors.text, fontSize: 14.5, fontWeight: '800' },
   back: { color: colors.accent, fontSize: 14.5, fontWeight: '800' },
   title: { color: colors.text, fontSize: 18, fontWeight: '900' },
   sectionTitle: { color: colors.text, fontSize: 17, fontWeight: '800', marginTop: spacing.lg, marginBottom: spacing.sm },
-  bolum: { marginTop: spacing.lg },
-  bolumBaslik: { color: colors.text, fontSize: 17, fontWeight: '800', letterSpacing: 0 },
+  // Her bölüm tek çerçeveli kutu: başlık + içerik birlikte, içteki satırlar gri zeminle kutudan ayrışır (2026-11-29).
+  bolum: { marginTop: spacing.md, backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, paddingVertical: spacing.md },
+  bolumBaslik: { color: colors.text, fontSize: 16, fontWeight: '800', letterSpacing: 0 },
   sesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   sesChip: { flexBasis: '48%', flexGrow: 1, paddingVertical: 12 },
   altBaslik: { color: colors.textMuted, fontSize: 13, fontWeight: '800', marginTop: spacing.md, marginBottom: spacing.sm },
@@ -404,7 +409,7 @@ const makeStyles = (colors, shadow) => StyleSheet.create({
   goalChip: { flex: 1, backgroundColor: colors.card, borderRadius: radius.md, paddingVertical: spacing.md, alignItems: 'center', borderWidth: 2, borderColor: colors.border },
   goalNum: { color: colors.text, fontSize: font.h2, fontWeight: '900' },
   goalLabel: { color: colors.textMuted, fontSize: font.tiny },
-  toggleRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, borderWidth: 1, borderColor: colors.border },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg, borderRadius: radius.md, padding: spacing.md, borderWidth: 1, borderColor: colors.border },
   toggleLabel: { color: colors.text, fontSize: 14.5, fontWeight: '700' },
   branchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderWidth: 1.5, borderRadius: radius.sm, paddingHorizontal: spacing.md, paddingVertical: 10, marginTop: 6 },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },

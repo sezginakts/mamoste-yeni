@@ -8,7 +8,7 @@ import { useTeacher } from '../../teacher/TeacherContext';
 import { useRole } from '../../context/RoleContext';
 import { useTeacherProfile, PROFILE_LIMITS } from '../../teacher/profile';
 import { Header, Card, SectionTitle, Field, SmallButton, Stat, formatJoinCode, confirmAction, Chip } from '../../teacher/ui';
-import { TEACHER_AVATARS } from '../../data/avatars';
+import OgretmenAvatar, { OGRETMEN_AVATARLAR } from '../../components/OgretmenAvatar';
 import { activitiesFor, ACTIVITY_TYPES } from '../../data/activities';
 import PaylasKarti from '../../components/PaylasKarti';
 
@@ -44,6 +44,17 @@ export default function TeacherProfileScreen({ navigation }) {
       setMsg({ ok: false, text: /column|schema/i.test(e.message) ? 'Sunucu henüz güncellenmedi (yeni migration uygulanmalı).' : e.message });
     }
     setBusy(false);
+  };
+
+  // Avatar dokununca HEMEN kaydedilir (eskiden aşağıdaki "Kaydet" gerekiyordu, fark edilmiyordu — 2026-11-29).
+  // Yalnız avatar yazılır; formda yazılıp kaydedilmemiş başka alanlar olduğu gibi bekler.
+  const avatarSec = async (e) => {
+    setForm((f) => ({ ...f, avatar: e }));
+    try {
+      await save({ ...profile, avatar: e });
+    } catch (err) {
+      setMsg({ ok: false, text: err.message });
+    }
   };
 
   // Tüm sınıfların davet kodunu birden yenile (sınıftakiler kalır).
@@ -85,7 +96,7 @@ export default function TeacherProfileScreen({ navigation }) {
       <ScrollView contentContainerStyle={{ padding: spacing.md, paddingBottom: spacing.xxl }} keyboardShouldPersistTaps="handled">
         <Card style={{ alignItems: 'center', paddingVertical: spacing.lg }}>
           <View style={[s.bigAv, { backgroundColor: colors.cardSoft, borderColor: colors.accent }]}>
-            <Text style={{ fontSize: 52 }}>{form.avatar || '🧑‍🏫'}</Text>
+            <OgretmenAvatar value={form.avatar} size={90} />
           </View>
           <Text style={{ color: colors.text, fontSize: font.h3, fontWeight: '900', marginTop: spacing.sm }}>{form.display_name.trim() || 'Adını yaz'}</Text>
           <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 2 }}>
@@ -99,16 +110,19 @@ export default function TeacherProfileScreen({ navigation }) {
         <SectionTitle>AVATAR</SectionTitle>
         <Card>
           <View style={s.avGrid}>
-            {TEACHER_AVATARS.map((a) => (
-              <Pressable
-                key={a}
-                onPress={() => set('avatar')(a)}
-                accessibilityLabel={`Avatar ${a}`}
-                style={[s.avCell, { borderColor: form.avatar === a ? colors.accent : 'transparent', backgroundColor: form.avatar === a ? colors.accent + '22' : colors.cardSoft }]}
-              >
-                <Text style={{ fontSize: 26 }}>{a}</Text>
-              </Pressable>
-            ))}
+            {OGRETMEN_AVATARLAR.map(({ e }) => {
+              const secili = (form.avatar || '🧑‍🏫') === e;
+              return (
+                <Pressable
+                  key={e}
+                  onPress={() => avatarSec(e)}
+                  accessibilityLabel={`Avatar ${e}`}
+                  style={[s.avCell, { borderColor: secili ? colors.accent : 'transparent', backgroundColor: 'transparent' }]}
+                >
+                  <OgretmenAvatar value={e} size={50} />
+                </Pressable>
+              );
+            })}
           </View>
         </Card>
 
@@ -191,7 +205,7 @@ export default function TeacherProfileScreen({ navigation }) {
 const s = StyleSheet.create({
   bigAv: { width: 96, height: 96, borderRadius: 48, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
   avGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
-  avCell: { width: 48, height: 48, borderRadius: 24, borderWidth: 2.5, alignItems: 'center', justifyContent: 'center' },
+  avCell: { width: 58, height: 58, borderRadius: 29, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
   statRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
 });

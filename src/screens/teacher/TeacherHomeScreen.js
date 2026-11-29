@@ -28,6 +28,7 @@ import HomeTimetable from '../../teacher/HomeTimetable';
 import { yatayKilitle, dikeyKilitle } from '../../utils/orientation';
 import { usePremium } from '../../premium/premium';
 import { TARIH_FONT, CIKTI_FONT } from '../../theme/fontAilesi';
+import OgretmenAvatar from '../../components/OgretmenAvatar';
 
 const DAY_NAMES = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 const MONTH_NAMES = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
@@ -322,7 +323,8 @@ export default function TeacherHomeScreen({ navigation }) {
               {/* Profil: öğretmenin kendi avatarı (Profil → AVATAR'dan emoji/ikon seçilir).
                   Eski çizgi "kullanıcı" ikonu istendiğinde: <LineIcon name="user" /> */}
               <Pressable onPress={() => navigation.navigate('Profile')} style={({ pressed }) => [st.tool, pressed && st.toolOn]} accessibilityLabel="Profilim" hitSlop={4}>
-                <Text style={{ fontSize: 20 }}>{profile.avatar || '🧑‍🏫'}</Text>
+                {/* Profil ekranındaki resimli avatar */}
+                <OgretmenAvatar value={profile.avatar} size={30} />
               </Pressable>
               <View style={st.toolLine} />
               <Pressable onPress={() => navigation.navigate('Settings')} style={({ pressed }) => [st.tool, pressed && st.toolOn]} accessibilityLabel="Ayarlar" hitSlop={4}>

@@ -13,6 +13,7 @@ import { branchOf } from '../data/branches';
 import { dayKey } from '../utils/helpers';
 import { scheduleDaily, cancelReminder } from '../utils/notify';
 import PaylasKarti from '../components/PaylasKarti';
+import OgretmenAvatar from '../components/OgretmenAvatar';
 
 const WEEK_DAYS = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 const REMINDER_TIMES = ['16:00', '17:00', '18:00', '19:00', '20:00', '21:00'];
@@ -177,6 +178,7 @@ export default function StudentProfileScreen({ navigation }) {
         {/* Uygulamayı paylaş: sistem paylaşım sayfası (WhatsApp, mesaj, e-posta…) */}
         <PaylasKarti
           ad="Okul Öğrenci"
+          uygulama="ogrenci"
           aciklama="Ödev, test ve gelişim takibi tek uygulamada."
           colors={colors}
           style={{ marginTop: spacing.md }}
@@ -289,7 +291,7 @@ export default function StudentProfileScreen({ navigation }) {
             <Card key={c.rid} onPress={more ? () => setOpen(isOpen ? null : c.rid) : undefined}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
                 <View style={[s.tAv, { backgroundColor: colors.cardSoft }]}>
-                  <Text style={{ fontSize: 24 }}>{c.tAvatar || b.emoji}</Text>
+                  {c.tAvatar ? <OgretmenAvatar value={c.tAvatar} size={44} /> : <Text style={{ fontSize: 24 }}>{b.emoji}</Text>}
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: colors.text, fontWeight: '800' }}>{b.emoji} {b.name} · {c.cn}</Text>
