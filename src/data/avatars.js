@@ -39,6 +39,7 @@ export function starTier(stars) {
   return { ...t, next, ratio: next ? ((stars || 0) - t.min) / (next.min - t.min) : 1 };
 }
 
+// ESKİ öğretmen emoji listesi (artık kullanılmıyor): öğretmen avatarı components/OgretmenAvatar (çizgi simgeler).
 export const TEACHER_AVATARS = [
   '🧑‍🏫', '👩‍🏫', '👨‍🏫', '🦉', '📚', '🌍', '🧪', '🧮', '🎨', '🎵', '⚽', '💻',
   '📐', '🔭', '🗺️', '✏️', '🌱', '🌟', '🦊', '🐼', '🐢', '🦁', '☕', '🍎',
