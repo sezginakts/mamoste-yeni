@@ -38,6 +38,14 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      # Gradle bellek sınırı: varsayılan (2 GB yığın, 512 MB metaspace) mağaza derlemesindeki lint adımında
+      # "JVM Metaspace" doluyor, derleme ~48 dk sürüp çöküyordu (2026-11-29). Kullanıcı klasöründeki
+      # gradle.properties projedekini ezer; makinede 16 GB bellek var.
+      - name: Gradle belleği
+        run: |
+          mkdir -p ~/.gradle
+          echo "org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=2g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" >> ~/.gradle/gradle.properties
+
       - name: Bağımlılıklar
         run: npm ci
 

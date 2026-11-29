@@ -24,6 +24,12 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      # Gradle bellek sınırı (bkz. android-build.yml: lint adımında JVM Metaspace doluyordu).
+      - name: Gradle belleği
+        run: |
+          mkdir -p ~/.gradle
+          echo "org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=2g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" >> ~/.gradle/gradle.properties
+
       - name: Bağımlılıklar
         run: npm ci
 
