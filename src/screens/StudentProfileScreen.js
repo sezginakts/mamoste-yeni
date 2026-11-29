@@ -178,6 +178,7 @@ export default function StudentProfileScreen({ navigation }) {
         {/* Uygulamayı paylaş: sistem paylaşım sayfası (WhatsApp, mesaj, e-posta…) */}
         <PaylasKarti
           ad="Okul Öğrenci"
+          uygulama="ogrenci"
           aciklama="Ödev, test ve gelişim takibi tek uygulamada."
           colors={colors}
           style={{ marginTop: spacing.md }}

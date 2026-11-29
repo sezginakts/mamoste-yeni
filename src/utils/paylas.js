@@ -1,21 +1,35 @@
 // Uygulamayı paylaş: telefonda sistem paylaşım sayfası (WhatsApp, mesaj, e-posta…),
-// web'de navigator.share varsa o, yoksa pano. Tek yerden, her platformda çalışır.
+// web'de navigator.share varsa o, yoksa pano. Gönderilen: App Store + Google Play bağlantısı.
 import { Platform, Share } from 'react-native';
 
-export const PAYLAS_LINK = 'https://sezginakts.github.io/mamoste-tahta/uygulama/';
+// App Store kimlikleri eas.json → submit.ascAppId; Play paket adları app.config.js.
+export const MAGAZA = {
+  ogretmen: {
+    ios: 'https://apps.apple.com/tr/app/id6829294277',
+    android: 'https://play.google.com/store/apps/details?id=com.ingapp.cumle',
+  },
+  ogrenci: {
+    ios: 'https://apps.apple.com/tr/app/id6829294611',
+    android: 'https://play.google.com/store/apps/details?id=com.ingapp.ogrenci',
+  },
+};
 
-export function paylasMetni(ad, aciklama) {
+export function paylasMetni(ad, aciklama, uygulama = 'ogretmen') {
+  const m = MAGAZA[uygulama] || MAGAZA.ogretmen;
   const satir = aciklama || 'Ders programı, evrak ve öğrenci takibi tek uygulamada.';
-  return `${ad} — ${satir}\n${PAYLAS_LINK}`;
+  // iPhone'dan App Store, Android'den Google Play bağlantısı; web'de ikisi birden.
+  if (Platform.OS === 'ios') return `${ad} — ${satir}\n${m.ios}`;
+  if (Platform.OS === 'android') return `${ad} — ${satir}\n${m.android}`;
+  return `${ad} — ${satir}\n\niPhone: ${m.ios}\nAndroid: ${m.android}`;
 }
 
 // Dönüş: 'shared' | 'copied' | 'failed'
-export async function uygulamayiPaylas(ad = 'Okul', aciklama) {
-  const message = paylasMetni(ad, aciklama);
+export async function uygulamayiPaylas(ad = 'Okul', aciklama, uygulama = 'ogretmen') {
+  const message = paylasMetni(ad, aciklama, uygulama);
   if (Platform.OS === 'web') {
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-        await navigator.share({ title: ad, text: message, url: PAYLAS_LINK });
+        await navigator.share({ title: ad, text: message });
         return 'shared';
       }
     } catch (e) {

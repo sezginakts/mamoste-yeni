@@ -1,17 +1,18 @@
 // "Uygulamayı paylaş" kartı: telefonda sistem paylaşım sayfası (WhatsApp, mesaj, e-posta…),
 // web'de navigator.share → pano. İkisi de olmazsa bağlantıyı elle kopyalanabilir şekilde gösterir.
 import React, { useState } from 'react';
-import { View, Text, Modal, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Modal, Pressable, StyleSheet, Platform } from 'react-native';
 import { spacing, font } from '../theme';
 import { Card } from '../teacher/ui';
 import { uygulamayiPaylas, paylasMetni } from '../utils/paylas';
+import PaylasIkonu from './PaylasIkonu';
 
-export default function PaylasKarti({ ad = 'Okul', aciklama, colors, style }) {
+export default function PaylasKarti({ ad = 'Okul', aciklama, uygulama = 'ogretmen', colors, style }) {
   const [durum, setDurum] = useState(null);
   const [elle, setElle] = useState(false);
 
   const dokun = async () => {
-    const sonuc = await uygulamayiPaylas(ad, aciklama);
+    const sonuc = await uygulamayiPaylas(ad, aciklama, uygulama);
     if (sonuc === 'failed') setElle(true);
     else setDurum(sonuc === 'copied' ? 'Bağlantı panoya kopyalandı ✓' : null);
   };
@@ -20,11 +21,11 @@ export default function PaylasKarti({ ad = 'Okul', aciklama, colors, style }) {
     <>
       <Card onPress={dokun} style={style}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-          <Text style={{ fontSize: 26 }}>📤</Text>
+          <PaylasIkonu size={24} color={colors.accent} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: colors.text, fontWeight: '800', fontSize: font.body }}>Uygulamayı paylaş</Text>
             <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 2 }}>
-              {durum || 'WhatsApp, mesaj, e-posta… ile gönder'}
+              {durum || (Platform.OS === 'ios' ? 'App Store bağlantısını gönder' : Platform.OS === 'android' ? 'Google Play bağlantısını gönder' : 'Mağaza bağlantısını gönder')}
             </Text>
           </View>
           <Text style={{ color: colors.textMuted, fontSize: 20 }}>›</Text>
@@ -39,7 +40,7 @@ export default function PaylasKarti({ ad = 'Okul', aciklama, colors, style }) {
               Paylaşım penceresi açılamadı. Aşağıdaki metni seçip kopyalayabilirsin.
             </Text>
             <Text selectable style={[s.metin, { color: colors.text, backgroundColor: colors.cardSoft, borderColor: colors.border }]}>
-              {paylasMetni(ad, aciklama)}
+              {paylasMetni(ad, aciklama, uygulama)}
             </Text>
             <Pressable onPress={() => setElle(false)} style={[s.kapat, { backgroundColor: colors.accent }]}>
               <Text style={{ color: '#fff', fontWeight: '900' }}>Kapat</Text>
