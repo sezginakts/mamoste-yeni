@@ -44,7 +44,8 @@ const ROLES = [
   ['content', /content frame|icerik|konu cercevesi|vocabulary|kelime/],
   ['activities', /etkinlik|activit|tasks and assignments|suggested|context/],
   ['activities2', /ogrenme[- ]ogretme|uygulama|yontem|method|material|arac|gerec/],
-  ['unit', /unite|tema|theme|\bunits?\b|topics?/],
+  // "Öğrenme alanı" eski programlı MEB planlarında (Görsel, Müzik 3–4/7–8, TVT 8) ünite sütununun adı (2026-11-29).
+  ['unit', /unite|tema|theme|\bunits?\b|topics?|ogrenme alani/],
   ['topic', /konu|subject/],
   ['notes', /aciklama|belirli gun|important days|celebration|kutlama|\bnotes?\b|remarks/],
   ['evaluation', /degerlendirme|evaluation|assessment|olcme/],
@@ -383,7 +384,9 @@ export function parseYearPlan(rawRows, today = new Date(), forceYear = null) {
     const entry = { start: null, end: null, ...(range || {}), week: wk ? +wk[1] : null, hours, ...fields };
     // Tatil haftası: kazanımı yok ve içerik kısa bir tatil yazısı ("ARA TATİL", "FIRST MID-TERM BREAK").
     const body = [fields.unit, fields.topic, fields.outcomes, fields.activities].filter(Boolean).join(' ');
+    // Kodlu öğrenme çıktısı olan hafta asla tatil değildir (Hayat Bilgisi'nde "bayram" geçen çıktılar tatil sanılıyordu).
     entry.holiday =
+      !/[A-ZÇĞİÖŞÜ]{1,4}\.?\s?\d{1,2}\.\d+/.test(fields.outcomes || '') &&
       body.length < 80 &&
       isHoliday([whenText, body, fields.notes].join(' ')) &&
       (!fields.unit || isHoliday(fields.unit + ' ' + whenText)) &&

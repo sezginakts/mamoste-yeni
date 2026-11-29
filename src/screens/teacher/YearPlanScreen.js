@@ -279,6 +279,30 @@ export default function YearPlanScreen({ route, navigation }) {
     const msg = `“${plan.name}” planı silinsin mi?\n\n${meb ? `${plan.grade}. sınıf için yeniden MEB'in ${MEB_PLAN_YEAR} çerçeve yıllık planı kullanılacak.` : 'Bu sınıf için MEB planı yok; ana sayfada öğrenme çıktısı görünmez.'}`;
     confirmAction({ title: 'Planı sil', message: msg, ok: 'Sil', destructive: true, onOk: go });
   };
+  // Kendi planını yükleyen öğretmen yanlış/eksik bir plandan tek dokunuşla MEB planına dönebilsin (2026-11-29, kullanıcı
+  // isteği). Kendi planı kaldırılınca o düzeyde MEB planı kendiliğinden kullanılır (PlanContext); MEB planı olmayan derste
+  // düğme çıkmaz, yalnız "Bu planı sil" kalır.
+  const mebVar = !!(plan && !plan.builtin && plan.grade && (plan.alt ? (mebPlanlariAlt(branchId)[plan.alt] || {})[plan.grade] : mebPlans(branchId)[plan.grade]));
+  const mebeDon = () =>
+    confirmAction({
+      title: 'MEB planına dön',
+      message: `Yüklediğin “${plan.name}” planı kaldırılır; ${plan.grade}. sınıf için MEB'in ${MEB_PLAN_YEAR} çerçeve yıllık planı kullanılır.\n\nKendi planını istersen sonra yeniden yükleyebilirsin.`,
+      ok: 'MEB planına dön',
+      onOk: () => {
+        removePlan(plan.id);
+        setPlanId(null);
+        setOffset(0);
+        setSecTarih(null);
+        setDonunce(true); // plan listesi güncellenince bugünkü / sıradaki derse git (aşağıdaki etki)
+      },
+    });
+  const [donunce, setDonunce] = useState(false);
+  useEffect(() => {
+    if (!donunce) return;
+    setDonunce(false);
+    bugunkuDerseDon();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [plans]);
 
   // ---- Yükleme önizlemesi ----
   if (draft) {
@@ -431,6 +455,12 @@ export default function YearPlanScreen({ route, navigation }) {
               </ScrollView>
             ) : null}
 
+            {mebVar ? (
+              <Pressable onPress={mebeDon} style={[st.hint, { borderColor: colors.border, backgroundColor: colors.card, flexDirection: 'row', alignItems: 'center' }]} accessibilityRole="button">
+                <Text style={{ color: colors.textMuted, fontSize: font.small, flex: 1 }}>📄 Kendi yüklediğin plan kullanılıyor</Text>
+                <Text style={{ color: colors.accent, fontWeight: '800', fontSize: font.small }}>↺ MEB planına dön</Text>
+              </Pressable>
+            ) : null}
             {/* Gezgin (2026-11-28, kullanıcı isteği — ders çipleri kafa karıştırıyordu, kaldırıldı):
                 1) ortadaki tarihe dokununca takvim: istenen günün dersi açılır;
                 2) ‹ hafta ›: önceki / sonraki hafta (aynı gün ve saatteki ders);
@@ -557,7 +587,9 @@ export default function YearPlanScreen({ route, navigation }) {
               <PlanCalendar visible weeks={plan.weeks} selected={shown && shown.start} onClose={() => setCalOpen(false)} onPick={pickDay} />
             ) : null}
 
-            {plan.builtin ? null : (
+            {plan.builtin ? null : mebVar ? (
+              <SmallButton title="↺ MEB planına dön" onPress={mebeDon} style={{ alignSelf: 'flex-start', marginTop: spacing.lg }} />
+            ) : (
               <SmallButton title="Bu planı sil" color={colors.danger} onPress={confirmRemove} style={{ alignSelf: 'flex-start', marginTop: spacing.lg }} />
             )}
           </>
