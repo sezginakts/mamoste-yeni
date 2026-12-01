@@ -121,12 +121,20 @@ export default function HomeTimetable({ buyuk = false, alan = null }) {
   // yazı sığacak boy BİR KEZ hesaplanıp hepsine verilir. Telefonun yazı büyütme ayarı da ızgarayı bozmasın diye
   // ızgara yazıları büyütülmez (maxFontSizeMultiplier 1).
   const W = genis || (alan && alan.w) || 0;
+  // Karakalem (karanlık tema) yazı daha büyük basılır (okunsun diye 1,45 / 1,3 kat) ve Rubik harfleri geniştir:
+  // boy da hücreye göre sınırlanır — dar telefonda (iPhone) "7-F" "7…" diye kesiliyordu (2026-12-02).
+  olcu.kalemT = Math.round(olcu.boxT * 1.45);
+  olcu.kalemTag = Math.round(olcu.boxTag * 1.3);
+  olcu.hapKenar = 10;
   if (W) {
     const harf = 0.66; // kalın Manrope'ta bir harfin yaklaşık eni (yazı boyuna oranı)
     const uzun = (f, en) => week.reduce((m, l) => Math.max(m, String(f(l) || '').length), en);
     const etiketN = uzun((l) => l.label, 3);
     const dersN = uzun((l) => l.ders && dersKisa(l), 2);
     const hucreW = (W - olcu.saatKolon) / gunler.length - 2 - 2; // hücre iç boşluğu + kenarlık
+    // Dar hücrede hapın yan boşluğu küçülür (her iki yanda 10 px yazıya yer bırakmıyordu).
+    if (hucreW < 70) olcu.hapKenar = 3;
+    const kHarf = 0.74; // Rubik Scribble'da bir harfin yaklaşık eni (yazı boyuna oranı)
     if (olcu.tekSatir) {
       const yer = hucreW - 8 - 5; // kutu iç boşluğu + iki yazı arası
       const gerek = etiketN * olcu.boxT * harf + dersN * olcu.boxTag * harf;
@@ -136,9 +144,22 @@ export default function HomeTimetable({ buyuk = false, alan = null }) {
         olcu.boxTag = Math.floor(olcu.boxTag * k);
       }
     } else {
-      const yer = hucreW - (satirT ? 30 : 4); // kutu iç boşluğu (hapın yan boşlukları daha geniş)
+      const yer = hucreW - (satirT ? 2 * olcu.hapKenar + 10 : 4); // kutu iç boşluğu (hapın yan boşlukları daha geniş)
       olcu.boxT = Math.min(olcu.boxT, Math.floor(yer / (etiketN * harf)));
       olcu.boxTag = Math.min(olcu.boxTag, Math.floor(yer / (dersN * harf)));
+      olcu.kalemT = Math.min(Math.round(olcu.boxT * 1.45), Math.floor(yer / (etiketN * kHarf)));
+      olcu.kalemTag = Math.min(Math.round(olcu.boxTag * 1.3), Math.floor(yer / (dersN * kHarf)));
+    }
+    if (olcu.tekSatir) {
+      const yer = hucreW - 8 - 5;
+      olcu.kalemT = Math.round(olcu.boxT * 1.45);
+      olcu.kalemTag = Math.round(olcu.boxTag * 1.3);
+      const gerek = (etiketN * olcu.kalemT + dersN * olcu.kalemTag) * kHarf;
+      if (gerek > yer) {
+        const k = yer / gerek;
+        olcu.kalemT = Math.floor(olcu.kalemT * k);
+        olcu.kalemTag = Math.floor(olcu.kalemTag * k);
+      }
     }
     // Saat sütunu: numara (1.) + "08:10"
     olcu.saatT = Math.min(olcu.saatT, Math.floor((olcu.saatKolon - 2 - 19) / (5 * 0.62)));
@@ -222,7 +243,7 @@ export default function HomeTimetable({ buyuk = false, alan = null }) {
               // Temaya göre kutu: zemin, kenar, yazı renkleri ve biçim.
               const kutuStil =
                 tema === 'satir'
-                  ? [st.hap, { backgroundColor: besMi ? '#FEF3C7' : col + '1F', borderColor: renk }]
+                  ? [st.hap, { marginHorizontal: olcu.hapKenar, backgroundColor: besMi ? '#FEF3C7' : col + '1F', borderColor: renk }]
                   : tema === 'dolu'
                     ? [st.kutu, { backgroundColor: renk, borderColor: renk }]
                     : tema === 'nokta'
@@ -247,14 +268,14 @@ export default function HomeTimetable({ buyuk = false, alan = null }) {
                       <View style={st.adSatir}>
                         {tema === 'nokta' ? <View style={[st.nokta, { backgroundColor: renk }]} /> : null}
                         {kalem ? (
-                          <KaralamaYazi color={adRenk} fontSize={Math.round(olcu.boxT * 1.45)} style={[st.kutuT, !olcu.tekSatir && { flexShrink: 1 }]} {...kutuYazi}>{l.label || '—'}</KaralamaYazi>
+                          <KaralamaYazi color={adRenk} fontSize={olcu.kalemT} style={[st.kutuT, !olcu.tekSatir && { flexShrink: 1 }]} {...kutuYazi}>{l.label || '—'}</KaralamaYazi>
                         ) : (
                           <Text style={[st.kutuDuz, { color: adRenk, fontSize: olcu.boxT }, !olcu.tekSatir && { flexShrink: 1 }, satirY(olcu.boxT)]} {...kutuYazi}>{l.label || '—'}</Text>
                         )}
                       </View>
                       {l.ders && (dersYaz || tekGun) ? (
                         kalem ? (
-                          <KaralamaYazi color={etiketRenk} fontSize={Math.round((tekGun ? olcu.boxT : olcu.boxTag) * 1.3)} style={st.kutuTag} {...kutuYazi}>{tekGun ? dersAdi(l) : dersKisa(l)}</KaralamaYazi>
+                          <KaralamaYazi color={etiketRenk} fontSize={tekGun ? Math.round(olcu.boxT * 1.3) : olcu.kalemTag} style={st.kutuTag} {...kutuYazi}>{tekGun ? dersAdi(l) : dersKisa(l)}</KaralamaYazi>
                         ) : (
                           <Text style={[st.kutuTagDuz, { color: etiketRenk, fontSize: tekGun ? olcu.boxT : olcu.boxTag }, satirY(olcu.boxTag)]} {...kutuYazi}>{tekGun ? dersAdi(l) : dersKisa(l)}</Text>
                         )
