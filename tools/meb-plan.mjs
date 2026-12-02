@@ -73,6 +73,28 @@ const KAYNAK = [
   ['ilkokul-matematik', { 'sinif/matematik': [1, 4] }],
   ['ilkokul-turkce-dersi-yillik', { 'sinif/turkce': [1, 4] }],
   ['insan-haklari', { 'sinif/ihvd': [4, 4] }],
+  // Lise DKAB tymm'de yok: dogm.meb.gov.tr/www/cerceve-yillik-planlar/icerik/2257 → 2026-2027dkab9_TYMM.xlsx … dkab12.xlsx
+  // (tek sayfa "Sayfa1"): dört dosya, sayfa adı "9. Sınıf"… yapılarak dkab-lise.zip'e konur (2026-12-02).
+  ['dkab-lise', { 'lise-din': [9, 12] }],
+  // LİSE (tymm.meb.gov.tr/taslak-cerceve-planlari/ortaogretim, 2026-12-02): ZIP'ler "lise-" ön ekiyle kaydedilir (ortaokul
+  // ZIP'leriyle aynı adı taşıyanlar karışmasın). Bir ZIP'te Anadolu / Fen / Sosyal Bilimler lisesi ayrı dosya: ANADOLU
+  // LİSESİ dosyası alınır (en yaygın okul türü). Üçüncü öğe: dosya adı süzgeci.
+  ['lise-beden-egitimi', { 'lise-beden': [9, 12] }],
+  ['lise-biyoloji', { biyoloji: [9, 12] }, /ANADOLU/i],
+  ['lise-cografya', { cografya: [9, 12] }, /ANADOLU/i], // 11–12: "2 SAAT" sayfası (ilk gelen) alınır
+  ['lise-felsefe', { felsefe: [10, 11] }, /ANADOLU.*FELSEFE/i],
+  ['lise-fizik', { fizik: [9, 12] }, /ANADOLU/i],
+  ['lise-gorsel', { 'lise-gorsel': [9, 12] }],
+  ['lise-kimya', { kimya: [9, 12] }, /ANADOLU/i],
+  ['lise-matematik', { 'lise-matematik': [9, 12] }, /ANADOLU/i],
+  ['lise-muzik', { 'lise-muzik': [9, 12] }],
+  ['lise-tarih', { tarih: [9, 12] }, /ANADOLU/i], // 12. sınıf sayfası T.C. İnkılap Tarihi
+  ['lise-turk-dili', { edebiyat: [9, 12] }, /ANADOLU/i],
+  ['lise-ingilizce', { 'lise-ingilizce': [9, 12] }],
+  // Bilgisayar Bilimi: MEB 2026-27 çerçeve planı YAYIMLAMADI. Kaynak öğretmen sitesi sinifdefterim.com
+  // ("BİLGİSAYAR BİLİMİ KUR 1 YILLIK PLAN (YENİ MÜFREDAT)", 9–12, 2 saat, .docx; kazanımlar MEB 2018 Bilgisayar Bilimi
+  // programının kodlarıyla). Word tablosu tek xlsx'e çevrilir, aynı sayfa 9–12 için (Kur 1 düzeyden bağımsız). 2026-12-03.
+  ['lise-bilgisayar', { 'lise-bilisim': [9, 12] }],
 ];
 // Aynı düzeyde birden çok sayfa varsa seçilecek (yayınevi planı değil MEB planı)
 const TERCIH = (ad) => (/hecce|ada yay/i.test(ad) ? 0 : 1);
@@ -193,7 +215,7 @@ function sayfaOku(ws, ad, uyari, sinif) {
     satirlar.push({ i, nos: null });
   });
   // Başlık satırları (ilk hafta satırından önceki) olduğu gibi; hafta satırları takvim tarihiyle (aralık → ayrı satırlar)
-  const yeni = rows.slice(0, ilkVeri);
+  const yeni = Object.assign(rows.slice(0, ilkVeri), { otp: new Map() }); // otp: hafta no → "Okul temelli planlama" etiketi
   let sonEtiket = '';
   for (const s of satirlar) {
     if (s.i < ilkVeri) continue;
@@ -213,6 +235,10 @@ function sayfaOku(ws, ad, uyari, sinif) {
       const kopya = [...r];
       kopya[sutun] = sonEtiket = `${n}. Hafta: ${etiket(h)}`;
       yeni.push(kopya);
+      // "OKUL TEMELLİ PLANLAMA" / "SCHOOL-BASED PLANNING" haftası: etiket çoğu zaman ders saati sütununda, okuyucu onu
+      // düşürüyordu ve hafta tamamen boş görünüyordu → hafta numarasıyla not edilir, okumadan sonra `content`e yazılır.
+      const otp = r.find((c, k) => k !== sutun && /okul\s*temell[iİ]\s*planlama|school[-\s]*based\s*planning/i.test(c));
+      if (otp && yeni.otp) yeni.otp.set(n, otp.trim());
     }
   }
   return yeni;
@@ -223,14 +249,16 @@ const zipler = fs.readdirSync(klasor).filter((f) => f.endsWith('.zip'));
 const sonuc = {}; // 'turkce' → {grade: weeks} | 'sinif/hayat' → {grade: weeks}
 const sayfaAdi = {};
 const uyarilar = [];
-for (const [onek, hedef] of KAYNAK) {
+for (const [onek, hedef, dosyaSuzgeci] of KAYNAK) {
   const dosya = zipler.find((f) => f.normalize('NFC').startsWith(onek));
   if (!dosya) {
     uyarilar.push(`KAYNAK YOK: ${onek}`);
     continue;
   }
   const z = new PizZip(fs.readFileSync(path.join(klasor, dosya)));
-  const xlsler = Object.keys(z.files).filter((n) => /\.xlsx?$/i.test(n) && !z.files[n].dir);
+  const xlsler = Object.keys(z.files).filter(
+    (n) => /\.xlsx?$/i.test(n) && !z.files[n].dir && !/__MACOSX|\/\._/.test(n) && (!dosyaSuzgeci || dosyaSuzgeci.test(n))
+  );
   for (const x of xlsler) {
     const wb = XLSX.read(z.file(x).asUint8Array(), { type: 'array', codepage: 65001, raw: false, cellDates: true });
     for (const ad of wb.SheetNames) {
@@ -254,7 +282,10 @@ for (const [onek, hedef] of KAYNAK) {
       // Aynı düzey ikinci kez geldiyse MEB planını tercih et
       if (sonuc[anahtar] && sonuc[anahtar][g] && TERCIH(ad) <= TERCIH(sayfaAdi[`${anahtar}/${g}`])) continue;
       sonuc[anahtar] = sonuc[anahtar] || {};
-      sonuc[anahtar][g] = res.weeks.filter((w) => !w.holiday).map((w) => ({ ...w, outcomes: temizle(w.outcomes) }));
+      sonuc[anahtar][g] = res.weeks
+        .filter((w) => !w.holiday)
+        .map((w) => ({ ...w, outcomes: temizle(w.outcomes) }))
+        .map((w) => (rows.otp.has(w.week) && !w.outcomes.trim() && !w.unit && !w.content ? { ...w, content: rows.otp.get(w.week) } : w));
       sayfaAdi[`${anahtar}/${g}`] = ad;
       uyarilar.push(...ub);
     }

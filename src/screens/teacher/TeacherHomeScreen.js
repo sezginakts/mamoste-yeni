@@ -5,6 +5,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { useSafeAreaInsets, initialWindowMetrics } from 'react-native-safe-area-context';
 import { spacing, font, radius, inkOn } from '../../theme';
 import { usePlans } from '../../teacher/PlanContext';
+import { planDurumu, usePlanSurumu } from '../../data/yearPlans';
 import { weekForDay } from '../../teacher/yearPlan';
 import { useDesk, weekdayOf, sortNotes, gradeOfName } from '../../teacher/DeskContext';
 import { outcomesForLesson, splitOutcome, outcomeParts, unitColor, lessonSlot, TatilSeridi } from '../../teacher/planUi';
@@ -185,6 +186,8 @@ export default function TeacherHomeScreen({ navigation }) {
   }, []);
   const attention = useMemo(() => attentionItems(t.classes), [t.classes]);
   const { plans, planForGrade } = usePlans();
+  usePlanSurumu(); // plan inince / inemeyince kart yeniden çizilsin
+  const mebDurum = planDurumu(branchId); // 'var' | 'iniyor' | 'hata' | 'yok'
   const desk = useDesk();
   // Silinmiş sınıfın ders programında kalmasını engelle (hayalet 5-C kartı).
   usePruneStaleLessons();
@@ -368,7 +371,15 @@ export default function TeacherHomeScreen({ navigation }) {
                   </View>
                 </View>
 
-                {!p ? (
+                {!p && (mebDurum === 'iniyor' || mebDurum === 'hata') ? (
+                  // MEB planı henüz inmedi: "yüklü değil / plan yükle" YAZILMAZ (öğretmen yanlış yere yönlenirdi).
+                  <View style={{ marginTop: spacing.md }}>
+                    <Text style={[st.outText, { color: colors.text }]}>{mebDurum === 'iniyor' ? 'MEB yıllık planı indiriliyor…' : 'MEB yıllık planı indirilemedi.'}</Text>
+                    <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 4 }}>
+                      {mebDurum === 'iniyor' ? 'Birkaç saniye içinde bu dersin öğrenme çıktısı burada görünür.' : 'İnternet bağlantısı gelince kendiliğinden yeniden denenir.'}
+                    </Text>
+                  </View>
+                ) : !p ? (
                   <View style={{ marginTop: spacing.md }}>
                     <Text style={[st.outText, { color: colors.text }]}>{focus.grade ? `${focus.grade}. sınıf` : 'Bu sınıfın'}{altDersOf(focus.alt) ? ` ${altDersOf(focus.alt).name}` : ''} yıllık planı yüklü değil.</Text>
                     <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 4 }}>Planı yükleyince bu dersin öğrenme çıktısı burada görünür.</Text>

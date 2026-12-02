@@ -7,12 +7,20 @@
 // planı derleme gerekmeden gelir. mebPlans() senkron kalır: plan inmemişse {} döner ve indirmeyi başlatır; inince
 // planlarDegisince / usePlanSurumu ile ekranlar yeniden çizilir. Beklemesi gereken iş (ör. tekrar takvimi) planYukle'yi bekler.
 import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 import { icerikAl } from '../../utils/icerik';
 
 export const MEB_PLAN_YEAR = '2026-2027';
 
 // Planı olan branşlar (icerik/plan/ dosyaları). Sınıf öğretmeni: sinif.json = { altDers: { düzey: weeks } }.
-export const PLANLI_BRANSLAR = ['ingilizce', 'teknoloji-tasarim', 'turkce', 'matematik', 'fen', 'sosyal', 'inkilap', 'din', 'gorsel', 'muzik', 'beden', 'bilisim', 'sinif'];
+// Lise (2026-12-02): tymm ortaöğretim taslak planları (Anadolu Lisesi dosyası) + DKAB dogm.meb.gov.tr'den.
+// Bilgisayar Bilimi: MEB yayımlamadı → öğretmen sitesi sinifdefterim.com'un 2026-27 Kur 1 planı. Sağlık Bilgisi ve
+// Seçmeli için doğrulanabilir 2026-27 planı yok (öğretmen yükler).
+export const PLANLI_BRANSLAR = [
+  'ingilizce', 'teknoloji-tasarim', 'turkce', 'matematik', 'fen', 'sosyal', 'inkilap', 'din', 'gorsel', 'muzik', 'beden', 'bilisim', 'sinif',
+  'edebiyat', 'fizik', 'kimya', 'biyoloji', 'tarih', 'cografya', 'felsefe',
+  'lise-matematik', 'lise-ingilizce', 'lise-din', 'lise-beden', 'lise-gorsel', 'lise-muzik', 'lise-bilisim',
+];
 const BOS = {};
 
 // MEB planlarının çoğunda (matematik, fen, Türkçe, sosyal…) ünite / tema adı `content` alanında, `unit` boş; İngilizce ve
@@ -52,21 +60,68 @@ export function usePlanSurumu() {
   return s;
 }
 
+// İnemeyen planlar YENİDEN denenir (2026-12-02): eskiden ilk indirme başarısız olunca (internet o an yok / yavaş)
+// hiçbir şey yeniden denemiyordu, ana kart uygulama kapatılıp açılana kadar "yıllık planı yüklü değil" diyordu
+// (DKAB öğretmeni gördü). Artık artan aralıkla (10 sn → en çok 2 dk) ve uygulama öne gelince yeniden denenir.
+const hatali = new Map(); // branş → { deneme, zamanlayici }
+const bildir = () => {
+  surum++;
+  dinleyiciler.forEach((fn) => fn(surum));
+};
+function yenidenDene(branchId) {
+  const h = hatali.get(branchId) || { deneme: 0, zamanlayici: null };
+  if (h.zamanlayici) clearTimeout(h.zamanlayici);
+  const bekle = Math.min(120000, 10000 * 2 ** Math.min(h.deneme, 4));
+  h.deneme++;
+  h.zamanlayici = setTimeout(() => {
+    h.zamanlayici = null;
+    planYukle(branchId);
+  }, bekle);
+  hatali.set(branchId, h);
+}
+let appStateKuruldu = false;
+function appStateKur() {
+  if (appStateKuruldu) return;
+  appStateKuruldu = true;
+  try {
+    AppState.addEventListener('change', (s) => {
+      if (s === 'active') [...hatali.keys()].forEach((b) => planYukle(b));
+    });
+  } catch (e) {
+    // AppState yoksa zamanlayıcı yeter
+  }
+}
+
+// Planın durumu (ana kart doğru mesajı yazsın): 'var' | 'iniyor' | 'hata' | 'yok' (bu dersin MEB planı yok).
+export function planDurumu(branchId) {
+  if (!branchId || !PLANLI_BRANSLAR.includes(branchId)) return 'yok';
+  if (ham.has(branchId)) return 'var';
+  if (hatali.has(branchId)) return 'hata'; // inemedi, arka planda yeniden deneniyor
+  return 'iniyor';
+}
+
 // Branşın planını indir (telefonda varsa oradan). Döner ham plan ya da null (internet yok, kopya yok).
 export function planYukle(branchId) {
   if (!branchId || !PLANLI_BRANSLAR.includes(branchId)) return Promise.resolve(null);
   if (ham.has(branchId)) return Promise.resolve(ham.get(branchId));
+  appStateKur();
   if (!yukleniyor.has(branchId)) {
     yukleniyor.set(
       branchId,
       icerikAl(`plan/${branchId}.json`).then((v) => {
         yukleniyor.delete(branchId);
         if (v) {
+          const h = hatali.get(branchId);
+          if (h && h.zamanlayici) clearTimeout(h.zamanlayici);
+          hatali.delete(branchId);
           ham.set(branchId, v);
           norm.delete(branchId);
           normAlt.delete(branchId);
-          surum++;
-          dinleyiciler.forEach((fn) => fn(surum));
+          bildir();
+        } else {
+          const ilk = !hatali.has(branchId);
+          yenidenDene(branchId);
+          if (ilk) bildir(); // ana kart "indirilemedi" yazsın
         }
         return v || null;
       })
@@ -82,7 +137,7 @@ export function planYukle(branchId) {
 export function mebPlanlariAlt(branchId) {
   if (branchId !== 'sinif') return BOS;
   if (!ham.has('sinif')) {
-    planYukle('sinif');
+    if (!hatali.has('sinif')) planYukle('sinif'); // inemediyse zamanlayıcı yeniden dener (her çizimde değil)
     return BOS;
   }
   if (!normAlt.has('sinif')) {
@@ -97,7 +152,7 @@ export function mebPlanlariAlt(branchId) {
 export function mebPlans(branchId) {
   if (!branchId || branchId === 'sinif' || !PLANLI_BRANSLAR.includes(branchId)) return BOS;
   if (!ham.has(branchId)) {
-    planYukle(branchId);
+    if (!hatali.has(branchId)) planYukle(branchId);
     return BOS;
   }
   if (!norm.has(branchId)) norm.set(branchId, normalize(ham.get(branchId)));
