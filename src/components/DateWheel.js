@@ -7,6 +7,8 @@ import { spacing, font, radius } from '../theme';
 import { useTheme } from '../context/ThemeContext';
 
 const ITEM = 44;
+const ETIKET = 22; // GÜN / AY / YIL yazısının sabit yüksekliği
+const UST = 8; // tekerlek kutusunun üst iç boşluğu (st.wheels paddingTop)
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
 // Seçim kaydırma DURUNCA okunur. Yalnız onMomentumScrollEnd yetmiyordu: tarayıcıda (fare tekerleği / dokunmatik tahta)
@@ -30,7 +32,11 @@ function Kolon({ items, index, onChange, etiket, colors }) {
   };
   return (
     <View style={{ flex: 1 }}>
-      <Text style={{ color: colors.textFaint, fontSize: font.tiny, textAlign: 'center', marginBottom: 4 }}>{etiket}</Text>
+      {/* Etiket SABİT yükseklikte: seçim şeridi tekerleğin ortasına buna göre yerleşir. Eskiden şerit "kutunun %50'si"ne
+          konuyordu; kutu etiketi de içerdiği için telefonda (farklı yazı boyu) şerit satırların altına kayıyordu. */}
+      <Text style={{ color: colors.textFaint, fontSize: font.tiny, textAlign: 'center', height: ETIKET, lineHeight: ETIKET }} numberOfLines={1}>
+        {etiket}
+      </Text>
       <View style={{ height: ITEM * 3, overflow: 'hidden' }}>
         <ScrollView
           ref={ref}
@@ -47,7 +53,12 @@ function Kolon({ items, index, onChange, etiket, colors }) {
         >
           {items.map((v, i) => (
             <Pressable key={`${v}-${i}`} onPress={() => onChange(i)} accessibilityRole="button" accessibilityLabel={`${etiket} ${v}`} style={{ height: ITEM, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: i === index ? colors.text : colors.textMuted, fontSize: i === index ? font.h3 : font.body, fontWeight: i === index ? '900' : '600' }}>{v}</Text>
+              <Text
+                style={{ color: i === index ? colors.text : colors.textMuted, fontSize: i === index ? font.h3 : font.body, fontWeight: i === index ? '900' : '600', lineHeight: 28, includeFontPadding: false, textAlignVertical: 'center' }}
+                numberOfLines={1}
+              >
+                {v}
+              </Text>
             </Pressable>
           ))}
         </ScrollView>
@@ -83,10 +94,11 @@ export default function DateWheel({ visible, value, onClose, onPick }) {
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={st.backdrop} onPress={onClose} accessibilityLabel="Kapat">
-        <Pressable style={[st.sheet, { backgroundColor: colors.card, paddingBottom: insets.bottom + spacing.md }]} onPress={() => {}}>
-          <View style={[st.grabber, { backgroundColor: colors.border }]} />
+    // Pencere ekranın ortasının biraz üstünde (2026-12-03, kullanıcı isteği): alttaki sayfa gibi açılınca "Bu tarihe yaz"
+    // düğmesi telefonun geri / ana ekran tuşlarının hemen üstüne geliyor, yanlışlıkla onlara basılıyordu.
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable style={[st.backdrop, { paddingTop: insets.top + spacing.lg, paddingBottom: insets.bottom + spacing.xl * 3 }]} onPress={onClose} accessibilityLabel="Kapat">
+        <Pressable style={[st.sheet, { backgroundColor: colors.card }]} onPress={() => {}}>
           <Text style={{ color: colors.text, fontWeight: '900', fontSize: font.h3, marginBottom: spacing.sm }}>Tarih seç</Text>
           <View style={[st.wheels, { borderColor: colors.border }]}>
             <View style={[st.ortaCizgi, { borderColor: colors.accent + '66', backgroundColor: colors.accent + '0F' }]} pointerEvents="none" />
@@ -104,10 +116,10 @@ export default function DateWheel({ visible, value, onClose, onPick }) {
 }
 
 const st = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(15,23,42,0.45)', justifyContent: 'flex-end' },
-  sheet: { borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: spacing.lg },
-  grabber: { width: 44, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: spacing.md },
-  wheels: { flexDirection: 'row', gap: spacing.sm, borderWidth: 1, borderRadius: radius.md, paddingVertical: spacing.sm, overflow: 'hidden' },
-  ortaCizgi: { position: 'absolute', left: 0, right: 0, top: '50%', marginTop: -22, height: 44, borderTopWidth: 1, borderBottomWidth: 1 },
+  backdrop: { flex: 1, backgroundColor: 'rgba(15,23,42,0.45)', justifyContent: 'center', paddingHorizontal: spacing.md },
+  sheet: { borderRadius: radius.lg, padding: spacing.lg, width: '100%', maxWidth: 480, alignSelf: 'center' },
+  wheels: { flexDirection: 'row', gap: spacing.sm, borderWidth: 1, borderRadius: radius.md, paddingTop: UST, paddingBottom: spacing.sm, overflow: 'hidden' },
+  // Şerit tekerleğin ORTA satırında: üst boşluk + etiket + bir satır (yüzdeyle değil, ölçüyle — telefonda kaymasın).
+  ortaCizgi: { position: 'absolute', left: 0, right: 0, top: UST + ETIKET + ITEM, height: ITEM, borderTopWidth: 1, borderBottomWidth: 1 },
   sec: { marginTop: spacing.md, borderRadius: radius.pill, paddingVertical: spacing.md, alignItems: 'center' },
 });
