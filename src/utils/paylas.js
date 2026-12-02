@@ -49,3 +49,30 @@ export async function uygulamayiPaylas(ad = 'Okul', aciklama, uygulama = 'ogretm
     return 'failed';
   }
 }
+
+// Herhangi bir metni paylaş (ör. Notlarım'daki not): telefonda sistem paylaşım sayfası (WhatsApp, mesaj, e-posta, Notlar…),
+// web'de navigator.share varsa o, yoksa pano. Dönüş: 'shared' | 'copied' | 'failed'.
+export async function metniPaylas(message, title) {
+  if (Platform.OS === 'web') {
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        await navigator.share({ title, text: message });
+        return 'shared';
+      }
+    } catch (e) {
+      // pencere kapatıldı / desteklenmiyor → panoya düş
+    }
+    try {
+      await navigator.clipboard.writeText(message);
+      return 'copied';
+    } catch (e) {
+      return 'failed';
+    }
+  }
+  try {
+    await Share.share(title ? { message, title } : { message });
+    return 'shared';
+  } catch (e) {
+    return 'failed';
+  }
+}
