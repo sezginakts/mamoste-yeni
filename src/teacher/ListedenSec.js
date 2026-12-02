@@ -10,7 +10,8 @@ import { spacing, font, radius } from '../theme';
 import { useTheme } from '../context/ThemeContext';
 import { Field } from './ui';
 
-const sade = (s) => String(s || '').toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9 ]/g, '');
+// Şapkalı harfler düz harfe: "zeka" yazınca "Zekâ Oyunları" bulunsun.
+const sade = (s) => String(s || '').toLocaleLowerCase('tr').replace(/â/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u').replace(/[^a-zçğıöşü0-9 ]/g, '');
 const adOf = (s) => (typeof s === 'string' ? s : s.ad);
 
 export default function ListedenSec({ label, value, onChange, onSec, secenekler = [], placeholder, bosNot, acSinyal = 0 }) {

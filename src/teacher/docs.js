@@ -16,7 +16,7 @@ import { doldur } from './evrak/motor';
 import { varsayilanlar, varsayilanlariDoldur } from './evrak/varsayilan';
 import { evrakVerisi, eksikler } from './evrak/baglam';
 import { ETIKETLER } from './evrak/sozluk';
-import { varsayilanTarih, egitimYili } from './evrak/takvim';
+import { egitimYili } from './evrak/takvim';
 import { ogleOf } from './DeskContext';
 
 // Ekrandaki başlıklar (sıra tools/evrak/yayinla.mjs → KATEGORILER ile aynı).
@@ -63,7 +63,9 @@ export function useDocList() {
     setLoading(true);
     setError(null);
     try {
-      let r = await fetch(`${BASE}liste3.json?t=${Date.now()}`);
+      // liste4 (2026-12-03): kulübe özel kulüp evrakları (evrak/v4). Yoksa liste3 (v3), o da yoksa en eski liste.json.
+      let r = await fetch(`${BASE}liste4.json?t=${Date.now()}`);
+      if (!r.ok) r = await fetch(`${BASE}liste3.json?t=${Date.now()}`);
       if (!r.ok) r = await fetch(`${BASE}liste.json?t=${Date.now()}`);
       if (!r.ok) throw new Error(String(r.status));
       const d = await r.json();
@@ -102,7 +104,7 @@ export function useDocList() {
 //   danismanlar: sınıf rehber öğretmenleri ({ '6-A': 'Ad Soyad' }; indirirken sınıf seçilince sorulur)
 //   kulup: { ad, baskan, danisman, uyeler: [{ no, ad, sinif }] } — üyeler sınıf listelerinden seçilir
 //   sinif / ogrenci / danisman: ESKİ tek alanlar (yalnız liste.json şablonları için)
-const EMPTY_KULUP = { ad: '', baskan: '', danisman: '', uyeler: [] };
+const EMPTY_KULUP = { ad: '', baskan: '', danisman: '', digerDanismanlar: '', uyeler: [] };
 export const EMPTY_INFO = {
   ad: '', okul: '', okulKodu: '', il: '', ilce: '', mudur: '', mudurYrd: '', rehber: '',
   zumreler: {}, zumreBaskanlari: {}, danismanlar: {}, kulup: EMPTY_KULUP, sonSinif: '', rehberSinif: '',
@@ -123,8 +125,10 @@ export async function loadDocInfo() {
 }
 export const saveDocInfo = (info) => AsyncStorage.setItem(INFO_KEY, JSON.stringify(info)).catch(() => {});
 
-// Varsayılan evrak tarihi (evrakın normalde hazırlandığı gün; kurallar evrak/takvim.js).
-export const docDefaultDate = (doc, now = new Date()) => varsayilanTarih(doc ? doc.gun : null, now);
+// Varsayılan evrak tarihi = BUGÜN (2026-12-03, kullanıcı kararı: "o gün hangi tarihse ona ayarlı olsun, öğretmen isterse
+// 📅 ile değiştirir"). Eskiden evrakın normalde hazırlandığı gün kuralıyla (doc.gun → evrak/takvim.js varsayilanTarih,
+// ör. zümre @zumre_1) geliyordu; o kural şablondaki {gun:} etiketleri için duruyor.
+export const docDefaultDate = (doc, now = new Date()) => new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
 
 // Öğretmenin elle değiştirdiği tarihler { [doc.id]: ms } — cihazda; başka eğitim yılından kalanlar yok sayılır.
 export function useDocDates() {

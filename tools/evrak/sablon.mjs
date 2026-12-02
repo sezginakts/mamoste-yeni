@@ -89,6 +89,8 @@ const imza = (kisiler, toplam = 9600) => {
   );
 };
 const MUDUR_ONAY = { ad: '{mudur}', unvan: 'Okul Müdürü', onay: true };
+// v4 kulüp: danışman öğretmen(ler) imza tablosu ({kulup_danismanlar} döngüsü; tek danışmanda tek satır)
+const danismanImza = () => table([['Danışman Öğretmen', 'Unvanı', 'İmza'], dongu('kulup_danismanlar', ['{ad}', 'Danışman Öğretmen', ''])], [4600, 2800, 2200]);
 
 const sign = {
   zumre: () =>
@@ -125,19 +127,25 @@ const sign = {
     imza([{ ad: '{danisman}', unvan: who }, MUDUR_ONAY]),
   kulup: () =>
     p('') +
+    // Müdür yardımcısı imzası kaldırıldı (2026-12-03): Sosyal Etkinlikler Yönetmeliğinde kulüp evrakında müdür yardımcısı
+    // imzası yok (EK-7/b'deki "Sosyal Etkinlikler Kurul Başkanı" dışında); onay okul müdürünün.
     imza([
       { ad: '{kulup_baskani}', unvan: 'Kulüp Başkanı' },
       { ad: '{kulup_danisman}', unvan: 'Danışman Öğretmen' },
-      { ad: '{mudur_yrd}', unvan: 'Müdür Yardımcısı' },
       MUDUR_ONAY,
     ]),
   // Kulüp toplantıları: katılan üyeler (Kulübüm'deki üye listesi) + imzalar
   kulupToplanti: () => p('') + section('TOPLANTIYA KATILAN ÜYELER') + uyeTablosu() + sign.kulup(),
+  // v4 (2026-12-03): Sosyal Etkinlikler Yönetmeliği (2017) — başkan / yönetim kurulu yok, "öğrenci kulübü temsilcisi" (md. 17)
+  // Danışman öğretmenler (bir kulüpte birden çok olabilir): her biri imza tablosunda bir satır.
+  kulup4: () => p('') + danismanImza() + p('') + imza([{ ad: '{kulup_baskani}', unvan: 'Öğrenci Kulübü Temsilcisi' }, MUDUR_ONAY]),
+  kulupToplanti4: () => p('') + section('TOPLANTIYA KATILAN ÜYELER') + uyeTablosu() + sign.kulup4(),
   bep: () => bepBirim(),
 };
 
 // Toplantı tutanağı: gündem maddeleri, her maddenin görüşülmesi, kararlar.
-function meeting({ title, info, items, kararlar, imza, katilanlar = true }) {
+// ek: kararlardan önce eklenecek bölüm (ör. v4 kulüp: ikinci dönem çalışma takvimi tablosu)
+function meeting({ title, info, items, kararlar, imza, katilanlar = true, ek = '' }) {
   return (
     head(title) +
     infoTable(info) +
@@ -148,6 +156,7 @@ function meeting({ title, info, items, kararlar, imza, katilanlar = true }) {
     p('') +
     section('GÜNDEM MADDELERİNİN GÖRÜŞÜLMESİ') +
     items.map((x, i) => pLead(`${i + 1}. ${x[0]}: `, x[1])).join('') +
+    ek +
     section('ALINAN KARARLAR') +
     numbered(kararlar) +
     sign[imza]()
@@ -796,7 +805,385 @@ const KULUP_AYLIK = KULUP_AYLAR.map((m, i) => ({
     p(GUCLUK, { justify: true }) +
     sign.kulup(),
 }));
+// v3 kulüp evrakları DONMUŞ: yayındaki 1.0.x / 1.1.0 bunları indirir (evrak/v3). Değiştirme — yenisi aşağıda (v4).
 const KULUP = [KULUP_PLAN, KULUP_ILK, KULUP_ORTA, KULUP_SONU, KULUP_DONEM, KULUP_RAPOR, KULUP_TUZUK, KULUP_IZIN, ...KULUP_AYLIK];
+
+// ---------- Kulüp v4 (2026-12-03) ----------
+// MEB Eğitim Kurumları Sosyal Etkinlikler Yönetmeliği (RG 8.6.2017/30090, son değişiklik 18.1.2023/32077) esas alındı:
+// - kulüp listesi EK-4 (src/teacher/evrak/kulupler.js); içerik kulübe göre ({kulup_plan}, {kulup_ay_MM}, {kulup_amac}…)
+// - yıllık plan EK-7/b "Öğrenci Kulübü Sosyal Etkinlikler Yıllık Çalışma Planı"; belgeler EK-1/2/3; veli izni EK-5
+// - başkan / yönetim / denetleme kurulu / tüzük YOK (2005 yönetmeliği); "öğrenci kulübü temsilcisi" (md. 17)
+// - md. 16/1-a üye listesi sosyal etkinlikler kuruluna; md. 9 toplum hizmeti; md. 20 karar defteri / toplantı tutanakları
+const SAYFA_SONU = '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+// Üye başına bir sayfa: ilk sayfadan sonrakilerin başına sayfa sonu.
+const uyeSayfalari = (icerik) => p('{#uye_sayfalari}') + p('{#sonraki}') + SAYFA_SONU + p('{/sonraki}') + icerik + p('{/uye_sayfalari}');
+const KULUP_INFO4 = (extra = []) =>
+  infoTable([['Kulüp adı', '{kulup} Kulübü'], ['Danışman öğretmen(ler)', '{kulup_danisman}'], ['Öğrenci kulübü temsilcisi', '{kulup_baskani}'], ['Üye sayısı', '{uye_sayisi}'], ...extra]);
+const calismaTablosu = (ad, son = 'KATILAN ÖĞRENCİ') =>
+  table([['TARİH', 'ÇALIŞMA / ETKİNLİK', son], dongu(ad, ['{tarih}', '{etkinlik}', '{katilan}'])], [1500, 6000, 2100]);
+const v4 = (s) => ({ ...s, v: 4 });
+
+const K4_PLAN = v4({
+  id: 'kulup-yillik-plan',
+  kategori: 'kulup',
+  ad: 'Kulüp yıllık çalışma planı (EK-7/b)',
+  kisa: 'Yıllık Çalışma Planı',
+  donem: 'Eylül sonu · müdür onayına sunulur',
+  gun: '10-02',
+  body: () =>
+    head('ÖĞRENCİ KULÜBÜ SOSYAL ETKİNLİKLER YILLIK ÇALIŞMA PLANI') +
+    infoTable([['Kulüp / Etkinlik adı', '{kulup} Kulübü'], ['Öğretim yılı', '{egitim_yili}'], ['Kulübün amacı', '{kulup_amac}'], ['Danışman öğretmen(ler)', '{kulup_danisman}']]) +
+    p('') +
+    table([['AY', 'TARİH', 'YAPILACAK ETKİNLİKLER'], dongu('kulup_plan', ['{ay}', '{tarih}', '{etkinlik}'])], [1300, 1400, 6900]) +
+    p('') +
+    p(`Plan, ${KULUP_DAYANAK} (md. 16/1-g) gereğince sosyal etkinlikler kurulunun planlama ve kararları dikkate alınarak öğrencilerle birlikte hazırlanmıştır. Belirli gün ve haftalar sosyal etkinlikler kurulunun dağılımına göre güncellenebilir.`, { justify: true, i: true }) +
+    p('') +
+    danismanImza() +
+    p('') +
+    imza([
+      { ad: '{mudur_yrd}', unvan: 'Sosyal Etkinlikler Kurul Başkanı' },
+      { ad: '{kulup_baskani}', unvan: 'Öğrenci Kulübü Temsilcisi' },
+    ]) +
+    p('') +
+    imza([MUDUR_ONAY]),
+});
+
+const K4_ILK = v4({
+  id: 'kulup-ilk-toplanti',
+  kategori: 'kulup',
+  ad: 'Kulüp sene başı toplantı tutanağı',
+  kisa: 'Sene Başı Toplantısı',
+  donem: 'Eylül · ilk toplantı',
+  gun: '09-25',
+  body: () =>
+    meeting({
+      title: '{egitim_yili} EĞİTİM-ÖĞRETİM YILI {kulup} KULÜBÜ SENE BAŞI TOPLANTI TUTANAĞI',
+      info: MEETING_INFO([['Kulüp adı', '{kulup} Kulübü'], ['Danışman öğretmen(ler)', '{kulup_danisman}']]),
+      imza: 'kulupToplanti4',
+      items: [
+        ['Açılış ve yoklama', 'Toplantı danışman öğretmenin açılış konuşmasıyla başladı, kulübe katılan öğrencilerin yoklaması yapıldı.'],
+        ['Kulübün amacı ve çalışma esaslarının tanıtılması', `Danışman öğretmen kulübün amacını anlattı: {kulup_amac} Kulüp çalışmalarının ${KULUP_DAYANAK} çerçevesinde danışman öğretmenin gözetim ve sorumluluğunda öğrencilerce planlanıp yürütüleceği, her öğrencinin en az bir kulübe üye olmasının zorunlu olduğu ve kulüp üyeliğinin bu öğretim yılıyla sınırlı olduğu belirtildi.`],
+        ['Öğrenci kulübü temsilcisinin seçimi', 'Üyeler arasından yapılan seçimle {kulup_baskani} öğrenci kulübü temsilcisi seçildi. Temsilcinin yapılacak faaliyetlerle ilgili görev dağılımını danışman öğretmene bildireceği, kulüp yazışmalarını yapacağı, karar defterini tutacağı ve çalışmalarla ilgili dokümanların dosyalanmasını sağlayacağı hatırlatıldı.'],
+        ['Yıllık çalışma planının görüşülmesi', 'Sosyal etkinlikler kurulunun planlaması ve belirli gün ve haftaların kulüplere dağılımı dikkate alınarak Öğrenci Kulübü Sosyal Etkinlikler Yıllık Çalışma Planı (EK-7/b) üyelerin önerileriyle görüşüldü.'],
+        ['Toplum hizmeti çalışmaları', 'Gönüllülük esasına göre yapılabilecek toplum hizmeti çalışması olarak şu öneri görüşüldü: {kulup_toplum}'],
+        ['Görev dağılımı', 'Etkinliklerde görev alacak öğrenciler belirlendi ve görevler paylaştırıldı.'],
+        ['Dilek ve temenniler', 'Yeni öğretim yılının verimli geçmesi dileğiyle toplantı sona erdi.'],
+      ],
+      kararlar: [
+        '{kulup_baskani} öğrenci kulübü temsilcisi seçilmiştir.',
+        'Yıllık çalışma planı (EK-7/b) hazırlanarak okul müdürünün onayına sunulacaktır.',
+        'Kulübe katılan öğrencilerin listesi sosyal etkinlikler kuruluna verilecek, öğrenciler e-Okul Sosyal Etkinlik Modülüne işlenecektir.',
+        'Toplum hizmeti önerisi sosyal etkinlikler kurulunun değerlendirmesine sunulacaktır.',
+        'Kulüp düzenli olarak toplanacak, alınan kararlar karar defterine yazılacaktır.',
+      ],
+    }),
+});
+
+const K4_ORTA = v4({
+  id: 'kulup-2-donem-basi',
+  kategori: 'kulup',
+  ad: 'Kulüp ikinci dönem başı toplantı tutanağı',
+  kisa: 'İkinci Dönem Başı Toplantısı',
+  donem: 'Şubat · ikinci dönemin ilk haftası',
+  gun: '@donem2_basi+4',
+  body: () =>
+    meeting({
+      title: '{egitim_yili} EĞİTİM-ÖĞRETİM YILI {kulup} KULÜBÜ İKİNCİ DÖNEM BAŞI TOPLANTI TUTANAĞI',
+      info: MEETING_INFO([['Kulüp adı', '{kulup} Kulübü'], ['Danışman öğretmen(ler)', '{kulup_danisman}']]),
+      imza: 'kulupToplanti4',
+      items: [
+        ['Açılış ve yoklama', 'Toplantı danışman öğretmenin açılış konuşmasıyla başladı, kulüp üyelerinin yoklaması yapıldı.'],
+        ['Birinci dönem çalışmalarının değerlendirilmesi', 'Yıllık çalışma planında birinci dönem için belirlenen etkinlikler gözden geçirildi; yapılamayan çalışmaların ikinci dönemde tamamlanmasına karar verildi.'],
+        ['İkinci dönem çalışma takvimi', 'İkinci dönem çalışmaları aşağıdaki tabloda gösterildiği şekilde planlandı.'],
+        ['Okul dışı etkinlikler', 'Planlanan gezi ve okul dışı etkinlikler için okul müdürünün onayı ve Veli İzin Belgesi (EK-5) alınacağı hatırlatıldı.'],
+        ['Görev dağılımı', 'İkinci dönem etkinliklerinde görev alacak öğrenciler belirlendi.'],
+        ['Dilek ve temenniler', 'İkinci dönemin verimli geçmesi dileğiyle toplantı sona erdi.'],
+      ],
+      ek: section('İKİNCİ DÖNEM ÇALIŞMA TAKVİMİ') + calismaTablosu('kulup_donem2', 'GÖREVLİ') + p(''),
+      kararlar: [
+        'Birinci dönemde yapılamayan çalışmalar ikinci dönemde tamamlanacaktır.',
+        'İkinci dönem çalışmaları yukarıdaki takvime göre yürütülecektir.',
+        'Okul dışı etkinlikler için okul müdürünün onayı ve veli izinleri alınacaktır.',
+      ],
+    }),
+});
+
+const K4_SONU = v4({
+  id: 'kulup-sene-sonu-toplanti',
+  kategori: 'kulup',
+  ad: 'Kulüp sene sonu toplantı tutanağı',
+  kisa: 'Sene Sonu Toplantısı',
+  donem: 'Haziran · sene sonu toplantısı',
+  gun: '@ders_sonu-10',
+  body: () =>
+    meeting({
+      title: '{egitim_yili} EĞİTİM-ÖĞRETİM YILI {kulup} KULÜBÜ SENE SONU TOPLANTI TUTANAĞI',
+      info: MEETING_INFO([['Kulüp adı', '{kulup} Kulübü'], ['Danışman öğretmen(ler)', '{kulup_danisman}']]),
+      imza: 'kulupToplanti4',
+      items: [
+        ['Açılış ve yoklama', 'Toplantı danışman öğretmenin açılış konuşmasıyla başladı, kulüp üyelerinin yoklaması yapıldı.'],
+        ['Yıllık çalışmaların değerlendirilmesi', 'Yıllık çalışma planında yer alan etkinliklerin uygulanma durumu gözden geçirildi; yapılan çalışmalar yıl sonu faaliyet raporunda gösterildi.'],
+        ['Sosyal etkinlik belgeleri', 'Çalışmalara katılan öğrencilere Sosyal Etkinlik Katılım Belgesi (EK-1) verilmesi; üstün gayret gösteren öğrencilerin Sosyal Etkinlik Başarı Belgesi (EK-2) için sosyal etkinlikler kuruluna önerilmesi görüşüldü.'],
+        ['e-Okul işlemleri', 'Öğrencilerin yaptığı çalışmalar ve aldıkları belgelerin e-Okul Sosyal Etkinlik Modülüne işlenmesi kararlaştırıldı.'],
+        ['Gelecek yıl için öneriler', 'Kulüp çalışmalarının yıl başında erken planlanması, okul dışı öğrenme ortamlarından daha çok yararlanılması ve diğer kulüplerle ortak etkinlikler düzenlenmesi önerildi.'],
+        ['Dilek ve temenniler', 'Danışman öğretmen üyelere katkıları için teşekkür etti, iyi tatiller diledi. Toplantı sona erdi.'],
+      ],
+      kararlar: [
+        'Yıllık çalışmalar değerlendirilmiş, yıl sonu faaliyet raporu hazırlanarak okul müdürlüğüne sunulacaktır.',
+        'Katılım belgeleri düzenlenecek; başarı belgesi önerileri sosyal etkinlikler kuruluna iletilecektir.',
+        'Çalışmalar ve belgeler e-Okul Sosyal Etkinlik Modülüne işlenecektir.',
+      ],
+    }),
+});
+
+const kulupRapor4 = ({ baslik, dongu: d, sonuc, oneri }) =>
+  head(baslik) +
+  KULUP_INFO4() +
+  p('') +
+  section('1. YAPILAN ÇALIŞMALAR') +
+  p('Kulüp, okul müdürünün onayladığı yıllık çalışma planı (EK-7/b) doğrultusunda çalışmalarını sürdürmüştür. Yapılan çalışmalar tarihleriyle aşağıda gösterilmiştir.', { justify: true }) +
+  calismaTablosu(d) +
+  p('') +
+  section('ÇALIŞMALARA KATILAN ÖĞRENCİLER') +
+  uyeTablosu('Görevi') +
+  p('') +
+  section('2. ULAŞILAN SONUÇLAR') +
+  p(sonuc, { justify: true }) +
+  section('3. KARŞILAŞILAN GÜÇLÜKLER') +
+  p(GUCLUK, { justify: true }) +
+  section('4. ÖNERİLER') +
+  p(oneri, { justify: true }) +
+  sign.kulup4();
+
+const K4_DONEM = v4({
+  id: 'kulup-1-donem-rapor',
+  kategori: 'kulup',
+  ad: 'Kulüp birinci dönem sonu raporu',
+  kisa: 'Birinci Dönem Sonu Raporu',
+  donem: 'Ocak · birinci dönemin son haftası',
+  gun: '@donem1_sonu-2',
+  body: () =>
+    kulupRapor4({
+      baslik: '{egitim_yili} EĞİTİM-ÖĞRETİM YILI {kulup} KULÜBÜ BİRİNCİ DÖNEM SONU RAPORU',
+      dongu: 'kulup_donem1',
+      sonuc: 'Birinci dönemde planlanan çalışmalar büyük ölçüde gerçekleştirilmiş; öğrencilerin iş birliği, sorumluluk alma ve kendini ifade etme becerilerinin geliştiği gözlenmiştir.',
+      oneri: 'Birinci dönemde yapılamayan çalışmaların ikinci dönemin ilk haftalarında tamamlanması, okul dışı etkinliklerin erken planlanması önerilmektedir.',
+    }),
+});
+
+const K4_RAPOR = v4({
+  id: 'kulup-yil-sonu-rapor',
+  kategori: 'kulup',
+  ad: 'Kulüp yıl sonu faaliyet raporu',
+  kisa: 'Yıl Sonu Raporu',
+  donem: 'Haziran · ders yılının son haftaları',
+  gun: '@ders_sonu-5',
+  body: () =>
+    kulupRapor4({
+      baslik: '{egitim_yili} EĞİTİM-ÖĞRETİM YILI {kulup} KULÜBÜ YIL SONU FAALİYET RAPORU',
+      dongu: 'kulup_yil',
+      sonuc: 'Kulüp çalışmalarıyla kulübün amacına yönelik bilgi ve becerilerin kazanıldığı; öğrencilerin iş birliği, sorumluluk alma ve kendini ifade etme becerilerinin geliştiği, okul etkinliklerine katılımın arttığı gözlenmiştir.',
+      oneri: 'Kulüp çalışmalarının yıl başında erken planlanması, okul dışı öğrenme ortamlarından daha çok yararlanılması ve diğer kulüplerle ortak etkinlikler düzenlenmesi önerilmektedir.',
+    }),
+});
+
+const K4_AYLIK = KULUP_AYLAR.map((m, i) =>
+  v4({
+    id: `kulup-aylik-${m.no}`,
+    kategori: 'kulup',
+    grup: 'aylik',
+    ad: `Kulüp aylık çalışma raporu — ${m.ay}`,
+    kisa: m.ay,
+    donem: `${m.ay} sonu`,
+    gun: `ay-sonu:${m.no}`,
+    body: () =>
+      head(`{egitim_yili} EĞİTİM-ÖĞRETİM YILI {kulup} KULÜBÜ ${buyuk(m.ay)} AYI ÇALIŞMA RAPORU`) +
+      KULUP_INFO4([['Rapor dönemi', `${m.ay} ayı`]]) +
+      p('') +
+      section('1. YAPILAN ÇALIŞMALAR') +
+      calismaTablosu(`kulup_ay_${m.no}`) +
+      p('') +
+      section('BU AY ÇALIŞMALARA KATILAN ÖĞRENCİLER') +
+      uyeTablosu() +
+      p('') +
+      section('2. DEĞERLENDİRME') +
+      p(
+        `${m.ay} ayında kulüp çalışmaları yıllık çalışma planı doğrultusunda yürütülmüş, öğrencilerin etkinliklere katılımı sağlanmış ve görev dağılımına uygun hareket edilmiştir.` +
+          (i < KULUP_AYLAR.length - 1 ? ` ${KULUP_AYLAR[i + 1].ay} ayında yapılacak çalışmalar için hazırlık yapılmıştır.` : ' Yıllık çalışmalar sene sonu toplantısında değerlendirilmiştir.'),
+        { justify: true }
+      ) +
+      section('3. KARŞILAŞILAN GÜÇLÜKLER VE ÖNERİLER') +
+      p(GUCLUK, { justify: true }) +
+      sign.kulup4(),
+  })
+);
+
+// EK-5 Veli İzin Belgesi: üye başına bir sayfa (okul dışı çalışma / gezi / toplum hizmeti öncesi).
+const K4_IZIN = v4({
+  id: 'kulup-veli-izin',
+  kategori: 'kulup',
+  ad: 'Kulüp veli izin belgesi (EK-5)',
+  kisa: 'Veli İzin Belgesi',
+  donem: 'Gezi / okul dışı etkinlik / toplum hizmetinden önce',
+  gun: null,
+  body: () =>
+    uyeSayfalari(
+      p('{okul} MÜDÜRLÜĞÜNE', { center: true, b: true, after: 240 }) +
+        p('VELİ İZİN BELGESİ', { center: true, b: true, size: 12, after: 360 }) +
+        p('Velisi bulunduğum {sinif} sınıfı {no} numaralı {ad} adlı öğrencinin ……/……/20…. – ……/……/20…. tarihleri arasında planlanan {kulup} Kulübü …… çalışmasına / gezisine / toplum hizmetine katılmasında herhangi bir sakınca görmediğimi bildiririm.', { justify: true, after: 360 }) +
+        imza([{ ad: '……/……/20….', unvan: '' }, { ad: 'Veli (İmza)', unvan: 'Adı Soyadı: ……' }]) +
+        p('') +
+        infoTable([['Adres', '……'], ['Telefon', '……'], ['e-Posta', '……']])
+    ),
+});
+
+// EK-1 / EK-2: üye başına bir belge. Başarı belgesi yalnız sosyal etkinlikler kurulunun belirlediği öğrencilere verilir
+// (md. 6/9): gerekmeyen sayfalar silinir.
+const belge = (baslik, metin) =>
+  p('T.C.', { center: true, b: true, after: 0 }) +
+  p('MİLLÎ EĞİTİM BAKANLIĞI', { center: true, b: true, after: 0 }) +
+  p('{okul} MÜDÜRLÜĞÜ', { center: true, b: true, after: 480 }) +
+  p(baslik, { center: true, b: true, size: 16, after: 480 }) +
+  infoTable([['T.C. Kimlik No', '……'], ['Adı ve Soyadı', '{ad}'], ['Okulun Adı', '{okul}'], ['Sınıfı', '{sinif}'], ['Okul No', '{no}'], ['Belge No', '……'], ['Tarihi', '{tarih}']]) +
+  p('') +
+  p(metin, { justify: true, after: 480 }) +
+  imza([{ ad: '{mudur}', unvan: 'Okul Müdürü' }]) +
+  p('(Mühür)', { center: true });
+
+const K4_KATILIM = v4({
+  id: 'kulup-katilim-belgesi',
+  kategori: 'kulup',
+  ad: 'Sosyal etkinlik katılım belgesi (EK-1)',
+  kisa: 'Katılım Belgesi',
+  donem: 'Haziran · ders yılı sonu',
+  gun: '@ders_sonu-5',
+  body: () =>
+    uyeSayfalari(belge('SOSYAL ETKİNLİK KATILIM BELGESİ', 'Millî Eğitim Bakanlığı Sosyal Etkinlikler Yönetmeliğinin ilgili hükümlerince {egitim_yili} eğitim-öğretim yılında {kulup} Kulübü çalışmalarına katılımından dolayı bu belge verilmiştir.')),
+});
+
+const K4_BASARI = v4({
+  id: 'kulup-basari-belgesi',
+  kategori: 'kulup',
+  ad: 'Sosyal etkinlik başarı belgesi (EK-2)',
+  kisa: 'Başarı Belgesi',
+  donem: 'Haziran · sosyal etkinlikler kurulunun belirlediği öğrencilere',
+  gun: '@ders_sonu-5',
+  body: () =>
+    uyeSayfalari(belge('SOSYAL ETKİNLİK BAŞARI BELGESİ', 'Millî Eğitim Bakanlığı Sosyal Etkinlikler Yönetmeliğinin ilgili hükümlerince {egitim_yili} eğitim-öğretim yılında {kulup} Kulübü çalışmaları alanında gösterdiği başarıdan dolayı bu belge verilmiştir.')),
+});
+
+const K4_TESEKKUR = v4({
+  id: 'kulup-tesekkur-belgesi',
+  kategori: 'kulup',
+  ad: 'Sosyal etkinlik teşekkür belgesi (EK-3)',
+  kisa: 'Teşekkür Belgesi',
+  donem: 'Katkı sağlayan öğretmen, veli, kurum ve kuruluşlara',
+  gun: '@ders_sonu-5',
+  body: () =>
+    p('T.C.', { center: true, b: true, after: 0 }) +
+    p('MİLLÎ EĞİTİM BAKANLIĞI', { center: true, b: true, after: 0 }) +
+    p('{okul} MÜDÜRLÜĞÜ', { center: true, b: true, after: 480 }) +
+    p('SOSYAL ETKİNLİK TEŞEKKÜR BELGESİ', { center: true, b: true, size: 16, after: 480 }) +
+    infoTable([['Adı ve Soyadı / Kurum / Kuruluş', '……'], ['Okulun Adı', '{okul}'], ['Belge No', '……'], ['Tarihi', '{tarih}']]) +
+    p('') +
+    p('Millî Eğitim Bakanlığı Sosyal Etkinlikler Yönetmeliğinin ilgili hükümlerince {egitim_yili} eğitim-öğretim yılında {kulup} Kulübü çalışmalarına katılımı ve katkılarından dolayı bu belge verilmiştir.', { justify: true, after: 480 }) +
+    imza([{ ad: '{mudur}', unvan: 'Okul Müdürü' }]) +
+    p('(Mühür)', { center: true }),
+});
+
+// md. 16/1-a: danışman öğretmen kulübe katılan öğrenci listesini sosyal etkinlikler kuruluna verir.
+const K4_UYE_LISTESI = v4({
+  id: 'kulup-uye-listesi',
+  kategori: 'kulup',
+  ad: 'Kulübe katılan öğrenci listesi',
+  kisa: 'Öğrenci Listesi',
+  donem: 'Eylül · sosyal etkinlikler kuruluna verilir',
+  gun: '09-25',
+  body: () =>
+    head('{egitim_yili} EĞİTİM-ÖĞRETİM YILI {kulup} KULÜBÜNE KATILAN ÖĞRENCİ LİSTESİ') +
+    KULUP_INFO4() +
+    p('') +
+    table([['S.No', 'Adı Soyadı', 'Sınıfı', 'Okul No', 'İmza'], dongu('uyeler', ['{sira}', '{ad}', '{sinif}', '{no}', ''])], [800, 4400, 1500, 1300, 1600]) +
+    p('') +
+    p(`Kulübe katılan öğrencilerin listesi ${KULUP_DAYANAK} md. 16/1-a gereğince sosyal etkinlikler kuruluna sunulmuştur; öğrenciler e-Okul Sosyal Etkinlik Modülüne işlenmiştir.`, { justify: true, i: true }) +
+    p('') +
+    danismanImza() + p('') + imza([MUDUR_ONAY]),
+});
+
+// md. 9: toplum hizmeti — gönüllülük esası, sosyal etkinlikler kurulu kararı, danışman öğretmen gözetimi, e-Okul kaydı.
+const K4_TOPLUM_PLAN = v4({
+  id: 'kulup-toplum-hizmeti-plan',
+  kategori: 'kulup',
+  ad: 'Toplum hizmeti çalışma planı',
+  kisa: 'Toplum Hizmeti Planı',
+  donem: 'Çalışmadan önce · sosyal etkinlikler kuruluna sunulur',
+  gun: null,
+  body: () =>
+    head('{egitim_yili} EĞİTİM-ÖĞRETİM YILI {kulup} KULÜBÜ TOPLUM HİZMETİ ÇALIŞMA PLANI') +
+    infoTable([
+      ['Kulüp adı', '{kulup} Kulübü'],
+      ['Danışman öğretmen(ler)', '{kulup_danisman}'],
+      ['Önerilen çalışma', '{kulup_toplum}'],
+      ['Çalışmanın adı', '……'],
+      ['Amacı', '……'],
+      ['Yeri', '……'],
+      ['Tarihi / süresi (saat)', '……'],
+      ['İş birliği yapılacak kurum / kişi', '……'],
+    ]) +
+    p('') +
+    p(`Çalışma, ${KULUP_DAYANAK} md. 9 gereğince gönüllülük esasına göre, sosyal etkinlikler kurulunun kararı doğrultusunda danışman öğretmenin gözetim ve sorumluluğunda yapılacaktır. Okul dışında yapılacak çalışmalar için okul müdürünün onayı ve Veli İzin Belgesi (EK-5) alınır.`, { justify: true }) +
+    section('ÇALIŞMAYA KATILACAK GÖNÜLLÜ ÖĞRENCİLER') +
+    table([['S.No', 'Adı Soyadı', 'Sınıfı / No', 'Gönüllü (İmza)'], dongu('uyeler', ['{sira}', '{ad}', '{sinif} {no}', ''])], [800, 4800, 1900, 2100]) +
+    sign.kulup4(),
+});
+
+const K4_TOPLUM_RAPOR = v4({
+  id: 'kulup-toplum-hizmeti-rapor',
+  kategori: 'kulup',
+  ad: 'Toplum hizmeti çalışma raporu',
+  kisa: 'Toplum Hizmeti Raporu',
+  donem: 'Çalışmadan sonra · e-Okul’a işlenir',
+  gun: null,
+  body: () =>
+    head('{egitim_yili} EĞİTİM-ÖĞRETİM YILI {kulup} KULÜBÜ TOPLUM HİZMETİ ÇALIŞMA RAPORU') +
+    infoTable([['Kulüp adı', '{kulup} Kulübü'], ['Danışman öğretmen(ler)', '{kulup_danisman}'], ['Çalışmanın adı', '……'], ['Yeri', '……'], ['İş birliği yapılan kurum / kişi', '……']]) +
+    p('') +
+    section('YAPILAN ÇALIŞMALAR') +
+    table([['TARİH', 'YAPILAN ÇALIŞMA', 'SÜRE (SAAT)'], ['', '', ''], ['', '', ''], ['', '', ''], ['', '', '']], [1500, 6000, 2100]) +
+    p('') +
+    section('ÇALIŞMAYA KATILAN ÖĞRENCİLER') +
+    table([['S.No', 'Adı Soyadı', 'Sınıfı / No', 'Toplam süre (saat)'], dongu('uyeler', ['{sira}', '{ad}', '{sinif} {no}', ''])], [800, 4800, 1900, 2100]) +
+    p('') +
+    section('DEĞERLENDİRME') +
+    p('……', { justify: true }) +
+    p('Çalışmaya katılan öğrenciler ve aldıkları belgeler e-Okul Sosyal Etkinlik Modülüne işlenmiştir.', { i: true }) +
+    sign.kulup4(),
+});
+
+// md. 20: öğrenci kulübünün toplantı karar defteri / tutanakları — gündemi boş, her toplantıda kullanılır.
+const K4_TOPLANTI = v4({
+  id: 'kulup-toplanti-tutanagi',
+  kategori: 'kulup',
+  ad: 'Kulüp toplantı tutanağı (boş)',
+  kisa: 'Toplantı Tutanağı',
+  donem: 'Her kulüp toplantısında',
+  gun: null,
+  body: () =>
+    head('{egitim_yili} EĞİTİM-ÖĞRETİM YILI {kulup} KULÜBÜ TOPLANTI TUTANAĞI') +
+    infoTable([['Toplantı no', '……'], ['Toplantı tarihi', '{tarih}'], ['Toplantı saati', '{toplanti_saati}'], ['Toplantı yeri', '……'], ['Kulüp adı', '{kulup} Kulübü'], ['Danışman öğretmen(ler)', '{kulup_danisman}']]) +
+    p('') +
+    section('GÜNDEM') +
+    numbered(['Açılış ve yoklama', '……', '……', 'Dilek ve temenniler']) +
+    p('') +
+    section('GÖRÜŞMELER') +
+    p('……', { justify: true }) +
+    p('……', { justify: true }) +
+    section('ALINAN KARARLAR') +
+    numbered(['……', '……']) +
+    sign.kulupToplanti4(),
+});
+
+const KULUP4 = [K4_PLAN, K4_UYE_LISTESI, K4_ILK, K4_ORTA, K4_SONU, K4_TOPLANTI, K4_DONEM, K4_RAPOR, K4_TOPLUM_PLAN, K4_TOPLUM_RAPOR, K4_IZIN, K4_KATILIM, K4_BASARI, K4_TESEKKUR, ...K4_AYLIK];
 
 // ---------- Sınıf rehberlik planı ----------
 const REHBERLIK = {
@@ -851,14 +1238,16 @@ const BEP_OGRENCI = (extra = []) =>
     ['Sınıf rehber öğretmeni', '{danisman}'],
     ...extra,
   ]);
-// BEP geliştirme birimi imzaları (birim başkanı: müdür yardımcısı)
+// BEP geliştirme birimi imzaları — Özel Eğitim Hizmetleri Yönetmeliği md. 47/2: birim "okul müdürü veya görevlendireceği
+// bir müdür yardımcısının başkanlığında" rehberlik öğretmeni, sınıf öğretmeni, dersin öğretmenleri, veli ve öğrenciden
+// oluşur. Başkanın kim olacağını okul belirler → ad boş (eskiden müdür yardımcısı varsayılıyordu; 2026-12-03 düzeltildi).
 const bepBirim = () =>
   p('') +
   section('BEP GELİŞTİRME BİRİMİ') +
   table(
     [
       ['Görevi', 'Adı Soyadı', 'İmza'],
-      ['Birim başkanı (Müdür Yardımcısı)', '{mudur_yrd}', ''],
+      ['Birim başkanı (Okul müdürü / görevlendirdiği müdür yardımcısı)', '', ''],
       ['Rehber öğretmen', '{rehber_ogretmen}', ''],
       ['Sınıf rehber öğretmeni', '{danisman}', ''],
       ['{brans} öğretmeni', '{ogretmen}', ''],
@@ -1041,7 +1430,8 @@ const BEP_SINAV = {
     section('SINAV SONUCU VE DEĞERLENDİRME') +
     p('Puanı: …… · Açıklama: ……') +
     p('') +
-    table([['Ders Öğretmeni', 'Müdür Yardımcısı'], ['{ogretmen}\n{brans} Öğretmeni', '{mudur_yrd}']], [4800, 4800]),
+    // Onay okul müdürünün (eskiden müdür yardımcısı yazılıydı; yönetmelikte dayanağı yok — 2026-12-03)
+    imza([{ ad: '{ogretmen}', unvan: '{brans} Öğretmeni' }, MUDUR_ONAY]),
 };
 
 const BEP_DEGERLENDIRME = {
@@ -1114,18 +1504,22 @@ const doc = (body, landscape) => `<?xml version="1.0" encoding="UTF-8" standalon
   landscape ? '<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>' : '<w:pgSz w:w="11906" w:h="16838"/>'
 }<w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
 
-// Üretilen şablonlar: [{ meta: { id, kategori, ad, kisa?, grup?, donem, gun }, bytes: Buffer }]
+// Üretilen şablonlar: [{ meta: { id, kategori, ad, kisa?, grup?, donem, gun }, bytes: Buffer, surumler: [3, 4] }]
+// surumler: hangi yayına girer — v3 (evrak/v3 + liste3.json, yayındaki eski uygulamalar) / v4 (evrak/v4 + liste4.json).
+// Kulüp evrakları v3'te eski (genel) hâliyle donmuş, v4'te kulübe özel; diğer evraklar ikisinde de aynı.
 export async function uret() {
   const out = [];
-  for (const s of [TAKVIM_EVRAK, ZUMRE_BASI, ZUMRE_ORTA, ZUMRE_SONU, ILCE_ZUMRE_BASI, ILCE_ZUMRE_SONU, SOK_BASI, SOK_SONU, YILLIK_PLAN, VELI_1, VELI_2, REHBERLIK, ...KULUP, ...BEP]) {
+  const ORTAK = [TAKVIM_EVRAK, ZUMRE_BASI, ZUMRE_ORTA, ZUMRE_SONU, ILCE_ZUMRE_BASI, ILCE_ZUMRE_SONU, SOK_BASI, SOK_SONU, YILLIK_PLAN, VELI_1, VELI_2, REHBERLIK];
+  const liste = [...ORTAK.map((s) => [s, [3, 4]]), ...KULUP.map((s) => [s, [3]]), ...KULUP4.map((s) => [s, [4]]), ...BEP.map((s) => [s, [3, 4]])];
+  for (const [s, surumler] of liste) {
     const zip = new JSZip();
     zip.file('[Content_Types].xml', CT);
     zip.file('_rels/.rels', RELS);
     zip.file('word/_rels/document.xml.rels', DOC_RELS);
     zip.file('word/styles.xml', STYLES);
     zip.file('word/document.xml', doc(s.body(), !!s.yatay));
-    const { body, yatay, ...meta } = s;
-    out.push({ meta: { ...meta, gun: s.gun ?? null }, bytes: await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }) });
+    const { body, yatay, v, ...meta } = s;
+    out.push({ meta: { ...meta, gun: s.gun ?? null }, bytes: await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }), surumler });
   }
   return out;
 }

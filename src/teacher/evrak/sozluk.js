@@ -61,6 +61,27 @@ export const ETIKETLER = {
   kulup_danisman: { bilgi: 'Kulüp danışman öğretmeni', yer: 'kulup', ister: 'kulup' },
   uye_sayisi: { bilgi: 'Üye sayısı', yer: 'kulup', ister: 'kulup' },
   uyeler: { bilgi: 'Kulüp üyeleri', yer: 'kulup', ister: 'kulup', dongu: ['sira', 'no', 'ad', 'sinif'] },
+  // ---- v4 (2026-12-03): kulübe özel içerik (evrak/kulupler.js — MEB EK-4 kulüpleri; listede yoksa genel içerik) ----
+  // Yalnız evrak/v4 şablonlarında; v3 (yayındaki 1.0.x / 1.1.0) bunları bilmez. Bu etiketler hep dolu → 'otomatik'.
+  kulup_amac: { bilgi: 'Kulübün amacı', yer: 'otomatik', ister: 'kulup' },
+  kulup_toplum: { bilgi: 'Önerilen toplum hizmeti çalışması', yer: 'otomatik', ister: 'kulup' },
+  kulup_plan: { bilgi: 'Kulüp yıllık çalışmaları', yer: 'otomatik', ister: 'kulup', dongu: ['ay', 'tarih', 'etkinlik'] },
+  kulup_donem1: { bilgi: 'Birinci dönem çalışmaları', yer: 'otomatik', ister: 'kulup', dongu: ['tarih', 'etkinlik', 'katilan'] },
+  kulup_donem2: { bilgi: 'İkinci dönem çalışmaları', yer: 'otomatik', ister: 'kulup', dongu: ['tarih', 'etkinlik', 'katilan'] },
+  kulup_yil: { bilgi: 'Yıl boyunca yapılan çalışmalar', yer: 'otomatik', ister: 'kulup', dongu: ['tarih', 'etkinlik', 'katilan'] },
+  ...Object.fromEntries(
+    ['09', '10', '11', '12', '01', '02', '03', '04', '05', '06'].map((a) => [
+      `kulup_ay_${a}`,
+      { bilgi: 'Ayın kulüp çalışmaları', yer: 'otomatik', ister: 'kulup', dongu: ['tarih', 'etkinlik', 'katilan'] },
+    ])
+  ),
+  // Bir kulüpte birden çok danışman öğretmen olabilir (2026-12-03): imza tablosu her biri için bir satır.
+  // {kulup_danisman} v4'te hepsinin adını virgülle yazar (v3'te tek ad — eski uygulama ek danışmanı bilmez).
+  kulup_danismanlar: { bilgi: 'Kulüp danışman öğretmenleri', yer: 'kulup', ister: 'kulup', dongu: ['sira', 'ad'] },
+  // Üye başına bir sayfa (katılım / başarı belgesi, veli izin belgesi); üye yoksa tek boş sayfa.
+  uye_sayfalari: { bilgi: 'Kulüp üyeleri', yer: 'kulup', ister: 'kulup', dongu: ['sira', 'no', 'ad', 'sinif', 'sonraki'] },
+  // Sayfa döngüsünde ilk sayfadan sonrakilerin başına sayfa sonu: {#sonraki}<sayfa sonu>{/sonraki}
+  sonraki: { bilgi: 'Sayfa sonu', yer: 'otomatik', kosul: true },
 };
 
 export const SUZGECLER = ['buyuk'];

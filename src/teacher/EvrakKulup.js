@@ -1,4 +1,5 @@
-// Kulübüm: kulüp adı, danışman, üyeler (sınıf listelerinden işaretlenir ya da elle yazılır), başkan (üyede “Başkan yap”).
+// Kulübüm: kulüp adı (MEB EK-4 listesinden seçilir ya da yazılır), danışman, üyeler (sınıf listelerinden işaretlenir ya da
+// elle yazılır), öğrenci kulübü temsilcisi (üyede “Temsilci yap”; veri alanı eski adıyla `baskan`).
 // Kulüp evraklarının üye tabloları, başkanı ve üye sayısı buradan dolar. Kayıt Okul bilgileri ile aynı yerde (docs.js → kulup).
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal, View, Text, Pressable, ScrollView, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
@@ -6,6 +7,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { spacing, font, radius } from '../theme';
 import { useTheme } from '../context/ThemeContext';
 import { Field, SmallButton, confirmAction } from './ui';
+import ListedenSec from './ListedenSec';
+import { KULUPLER, kulupBul } from './evrak/kulupler';
+
+// MEB EK-4 kulüpleri (Sosyal Etkinlikler Yönetmeliği): listeden seçilen kulübün evrakları kulübe göre dolar; listede olmayan
+// kulüp elle yazılabilir (yönetmelik izin veriyor) — onun evrakları genel içerikle çıkar.
+const KULUP_SECENEKLERI = KULUPLER.map((k) => ({ ad: k.ad, alt: k.amac }));
 
 const anahtar = (u) => `${u.sinif || ''}|${u.no || ''}|${u.ad}`;
 // "123 Ali Veli" / "Ali Veli" satırları (ya da virgülle ayrılmış) → [{ no, ad }]
@@ -66,7 +73,7 @@ export default function EvrakKulup({ visible, kulup, classes, ogretmen, onClose,
           <Pressable
             onPress={() =>
               uyeler.length && !k.baskan
-                ? confirmAction({ title: 'Kulüp başkanı seçilmedi', message: 'Evraklarda başkanın yeri "……" kalır. Üyelerden birinde “Başkan yap”a dokunabilirsin.', ok: 'Başkansız kaydet', onOk: () => onSave({ ...k, uyeler }) })
+                ? confirmAction({ title: 'Öğrenci kulübü temsilcisi seçilmedi', message: 'Evraklarda temsilcinin yeri "……" kalır. Üyelerden birinde “Temsilci yap”a dokunabilirsin.', ok: 'Temsilcisiz kaydet', onOk: () => onSave({ ...k, uyeler }) })
                 : onSave({ ...k, uyeler })
             }
             hitSlop={10}
@@ -76,13 +83,35 @@ export default function EvrakKulup({ visible, kulup, classes, ogretmen, onClose,
           </Pressable>
         </View>
         <ScrollView ref={kaydir} contentContainerStyle={{ padding: spacing.md, paddingBottom: insets.bottom + spacing.xxl }} keyboardShouldPersistTaps="handled">
-          <Field label="Kulüp adı" value={k.ad} onChangeText={(v) => setK({ ...k, ad: v })} placeholder="ör. Satranç" />
+          <ListedenSec
+            label="Kulüp adı"
+            value={k.ad}
+            onChange={(v) => setK({ ...k, ad: v })}
+            onSec={(ad) => setK({ ...k, ad })}
+            secenekler={KULUP_SECENEKLERI}
+            placeholder="☰ Seç'e dokun ya da yaz"
+          />
+          <Text style={{ color: kulupBul(k.ad) ? colors.accent : colors.textMuted, fontSize: font.small, marginTop: -spacing.sm, marginBottom: spacing.md }}>
+            {kulupBul(k.ad)
+              ? '✓ MEB kulüp listesinde: evraklar bu kulübe göre hazırlanır.'
+              : (k.ad || '').trim()
+                ? 'Bu ad MEB kulüp listesinde yok: evraklar genel içerikle hazırlanır. Listeden seçersen kulübe özel olur.'
+                : 'MEB kulüp listesinden (Sosyal Etkinlikler Yönetmeliği EK-4) seç; listede olmayan kulübü de yazabilirsin.'}
+          </Text>
           <Field label="Danışman öğretmen (boşsa senin adın yazılır)" value={k.danisman} onChangeText={(v) => setK({ ...k, danisman: v })} />
+          {/* Bir kulüpte iki üç danışman öğretmen olabilir (2026-12-03): evraklarda adları birlikte yazılır, imza tablosunda her biri bir satır. */}
+          <Field
+            label="Diğer danışman öğretmenler (varsa · virgülle ayır)"
+            value={k.digerDanismanlar || ''}
+            onChangeText={(v) => setK({ ...k, digerDanismanlar: v })}
+            placeholder="ör. Ayşe Yılmaz, Mehmet Kaya"
+          />
 
           <View style={[st.baskanKutu, { borderColor: k.baskan ? colors.accent : colors.danger, backgroundColor: (k.baskan ? colors.accent : colors.danger) + '12' }]}>
-            <Text style={[st.baslik, { color: colors.textMuted, marginBottom: 2 }]}>KULÜP BAŞKANI</Text>
+            {/* Yönetmelikte (2017) kulüp başkanı yok: kulübü "öğrenci kulübü temsilcisi" (md. 17) danışmanla yürütür. Veri alanı `baskan` aynı kaldı. */}
+            <Text style={[st.baslik, { color: colors.textMuted, marginBottom: 2 }]}>ÖĞRENCİ KULÜBÜ TEMSİLCİSİ</Text>
             <Text style={{ color: colors.text, fontWeight: '900', fontSize: font.body }}>
-              {k.baskan ? `⭐ ${k.baskan}` : uyeler.length ? 'Seçilmedi — aşağıdaki üyelerden birinde “Başkan yap”a dokun' : 'Önce üye ekle, sonra birini başkan yap'}
+              {k.baskan ? `⭐ ${k.baskan}` : uyeler.length ? 'Seçilmedi — aşağıdaki üyelerden birinde “Temsilci yap”a dokun' : 'Önce üye ekle, sonra birini temsilci yap'}
             </Text>
           </View>
 
@@ -103,10 +132,10 @@ export default function EvrakKulup({ visible, kulup, classes, ogretmen, onClose,
                       onPress={() => setK({ ...k, baskan: baskan ? '' : u.ad })}
                       hitSlop={6}
                       accessibilityRole="button"
-                      accessibilityLabel={baskan ? `${u.ad} başkanlıktan al` : `${u.ad} başkan yap`}
+                      accessibilityLabel={baskan ? `${u.ad} temsilcilikten al` : `${u.ad} temsilci yap`}
                       style={[st.baskanDugme, { borderColor: colors.accent, backgroundColor: baskan ? colors.accent : 'transparent' }]}
                     >
-                      <Text style={{ color: baskan ? colors.onAccent : colors.accent, fontWeight: '900', fontSize: font.small }}>{baskan ? '⭐ Başkan' : 'Başkan yap'}</Text>
+                      <Text style={{ color: baskan ? colors.onAccent : colors.accent, fontWeight: '900', fontSize: font.small }}>{baskan ? '⭐ Temsilci' : 'Temsilci yap'}</Text>
                     </Pressable>
                     <Pressable onPress={() => degistir(u)} hitSlop={8} accessibilityLabel={`${u.ad} çıkar`}>
                       <Text style={{ color: colors.danger, fontWeight: '900' }}>✕</Text>

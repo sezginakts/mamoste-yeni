@@ -1,4 +1,4 @@
-// Evrak yayın hattı — TEK komut:  node tools/evrak/yayinla.mjs          (denetle + tahta-site/evrak/v3/ + liste3.json yaz)
+// Evrak yayın hattı — TEK komut:  node tools/evrak/yayinla.mjs          (denetle + tahta-site/evrak/v3/ + liste3.json, v4/ + liste4.json yaz)
 //                                 node tools/evrak/yayinla.mjs --kontrol (yalnız denetle, hiçbir şey yazma)
 // Şablon kaynakları:
 //   1) tools/evrak/sablon.mjs → uret()            (kodla üretilen tutanaklar, kulüp, yıllık plan)
@@ -23,8 +23,6 @@ import TAKVIM from '../../src/data/egitimTakvimi.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const KAYNAK = path.join(ROOT, 'evrak-kaynak');
 const YAYIN = path.join(ROOT, 'tahta-site/evrak');
-const KLASOR = 'v3';
-const LISTE = 'liste3.json';
 const KONTROL = process.argv.includes('--kontrol');
 // Ekrandaki başlıklar (docs.js → CATEGORIES ile aynı sıra): sok = ŞÖK ve yıllık plan; sinif = veli toplantısı, sınıf rehberlik dahil
 const KATEGORILER = ['takvim', 'zumre', 'sok', 'sinav', 'olcme', 'kulup', 'sinif', 'bep'];
@@ -41,7 +39,7 @@ const tamVeri = evrakVerisi({
   profil: { ad: 'Deneme Öğretmen', okul: 'Atatürk Ortaokulu', il: 'Ankara', ilce: 'Çankaya', mudur: 'Müdür Bey', mudurYrd: 'Yardımcı Hanım', rehber: 'Rehber Bey', zumre: 'Zümre Bir, Zümre İki', zumreBaskani: 'Zümre Bir' },
   sinif: { ad: '6-A', danisman: 'Danışman Hanım', ogrenciler, haftalikSaat: 3, plan: mebPlan, secili: ogrenciler[4] },
   duzey: { duzey: 6, weeks: mebPlan, kaynak: 'MEB 2026-2027 çerçeve yıllık planı' },
-  kulup: { ad: 'Satranç Kulübü', baskan: 'Ayşe Kaya 2', danisman: '', uyeler: ogrenciler.slice(0, 12).map((o) => ({ ...o, sinif: '6-A' })) },
+  kulup: { ad: 'Zekâ Oyunları Kulübü', baskan: 'Ayşe Kaya 2', danisman: '', digerDanismanlar: 'İkinci Danışman, Üçüncü Danışman', uyeler: ogrenciler.slice(0, 12).map((o) => ({ ...o, sinif: '6-A' })) },
 });
 const bosVeri = evrakVerisi({ tarih: TARIH, brans: 'İngilizce', profil: {} });
 
@@ -102,7 +100,10 @@ for (const [y, v] of Object.entries(TAKVIM)) {
 }
 
 // ---------- topla ----------
-const sablonlar = (await uret()).map((x) => ({ ...x, kaynak: 'sablon.mjs' }));
+// İKİ yayın (2026-12-03): v3 = evrak/v3 + liste3.json (yayındaki 1.0.x / 1.1.0; kulüp evrakları eski genel hâliyle DONMUŞ),
+// v4 = evrak/v4 + liste4.json (kulübe özel kulüp evrakları + yeni kulüp evrakları). Katalog (Word) şablonları ikisinde de.
+const uretilen = (await uret()).map((x) => ({ ...x, kaynak: 'sablon.mjs' }));
+const katalogSablonlari = [];
 const katalog = JSON.parse(fs.readFileSync(path.join(KAYNAK, 'katalog.json'), 'utf8')).evraklar;
 for (const e of katalog) {
   const dosya = path.join(KAYNAK, e.dosya);
@@ -112,77 +113,97 @@ for (const e of katalog) {
     continue;
   }
   const { dosya: _, ...meta } = e;
-  sablonlar.push({ meta: { ...meta, gun: e.gun ?? null }, bytes: fs.readFileSync(dosya), kaynak: e.dosya });
+  katalogSablonlari.push({ meta: { ...meta, gun: e.gun ?? null }, bytes: fs.readFileSync(dosya), kaynak: e.dosya, surumler: [3, 4] });
 }
-const idler = new Map();
-for (const s of sablonlar) {
-  if (idler.has(s.meta.id)) {
-    console.error(`✗ ${s.meta.id}: aynı kimlik iki kez (${idler.get(s.meta.id)} / ${s.kaynak})`);
-    process.exitCode = 1;
+const YAYINLAR = [
+  { surum: 3, klasor: 'v3', liste: 'liste3.json' },
+  { surum: 4, klasor: 'v4', liste: 'liste4.json' },
+].map((y) => ({ ...y, sablonlar: [...uretilen, ...katalogSablonlari].filter((x) => x.surumler.includes(y.surum)) }));
+
+for (const y of YAYINLAR) {
+  const idler = new Map();
+  for (const s of y.sablonlar) {
+    if (idler.has(s.meta.id)) {
+      console.error(`✗ ${y.klasor} ${s.meta.id}: aynı kimlik iki kez (${idler.get(s.meta.id)} / ${s.kaynak})`);
+      process.exitCode = 1;
+    }
+    idler.set(s.meta.id, s.kaynak);
   }
-  idler.set(s.meta.id, s.kaynak);
 }
 
 // ---------- denetle ----------
-const onceki = (() => {
-  try {
-    return Object.fromEntries(JSON.parse(fs.readFileSync(path.join(YAYIN, LISTE), 'utf8')).evraklar.map((e) => [e.id, e]));
-  } catch (e) {
-    return {};
-  }
-})();
 const bugun = new Date().toISOString().slice(0, 10);
-const satirlar = [];
-for (const s of sablonlar) {
-  const { etiketler, hatalar } = denetle(s);
-  if (hatalar.length) {
-    console.error(`✗ ${s.meta.id} (${s.kaynak})\n   - ${hatalar.join('\n   - ')}`);
-    process.exitCode = 1;
-    continue;
+const denetimler = new Map(); // aynı bytes iki yayında tek kez denetlensin
+for (const y of YAYINLAR) {
+  const onceki = (() => {
+    try {
+      return Object.fromEntries(JSON.parse(fs.readFileSync(path.join(YAYIN, y.liste), 'utf8')).evraklar.map((e) => [e.id, e]));
+    } catch (e) {
+      return {};
+    }
+  })();
+  y.satirlar = [];
+  for (const s of y.sablonlar) {
+    if (!denetimler.has(s.bytes)) denetimler.set(s.bytes, denetle(s));
+    const { etiketler, hatalar } = denetimler.get(s.bytes);
+    if (hatalar.length) {
+      if (y.surum === YAYINLAR[YAYINLAR.length - 1].surum || s.surumler.length === 1) console.error(`✗ ${y.klasor} ${s.meta.id} (${s.kaynak})\n   - ${hatalar.join('\n   - ')}`);
+      process.exitCode = 1;
+      continue;
+    }
+    const iz = ozet(s.bytes);
+    const eski = onceki[s.meta.id];
+    y.satirlar.push({
+      ...s.meta,
+      brans: s.meta.brans ?? null,
+      dosya: `${y.klasor}/${s.meta.id}.docx`,
+      tarih: eski && eski.iz === iz ? eski.tarih : bugun,
+      iz,
+      etiketler,
+      ister: isterler(etiketler),
+      surum: y.surum,
+    });
   }
-  const iz = ozet(s.bytes);
-  const eski = onceki[s.meta.id];
-  satirlar.push({
-    ...s.meta,
-    brans: s.meta.brans ?? null,
-    dosya: `${KLASOR}/${s.meta.id}.docx`,
-    tarih: eski && eski.iz === iz ? eski.tarih : bugun,
-    iz,
-    etiketler,
-    ister: isterler(etiketler),
-    surum: 3,
-  });
+  const sira = (r) => KATEGORILER.indexOf(r.kategori);
+  y.satirlar.sort((a, b) => sira(a) - sira(b));
+  y.ozet = KATEGORILER.map((k) => `${k} ${y.satirlar.filter((r) => r.kategori === k).length}`).join(' · ');
 }
-const sira = (r) => KATEGORILER.indexOf(r.kategori);
-satirlar.sort((a, b) => sira(a) - sira(b));
 
 if (process.exitCode) {
   console.error('\nDenetim geçmedi — hiçbir şey yazılmadı.');
   process.exit();
 }
-const ozetSatir = KATEGORILER.map((k) => `${k} ${satirlar.filter((r) => r.kategori === k).length}`).join(' · ');
 if (KONTROL) {
-  console.log(`✓ ${satirlar.length} şablon denetimden geçti (${ozetSatir}). --kontrol: yazılmadı.`);
+  for (const y of YAYINLAR) console.log(`✓ ${y.klasor}: ${y.satirlar.length} şablon denetimden geçti (${y.ozet}). --kontrol: yazılmadı.`);
   process.exit();
 }
 
 // ---------- yaz ----------
 // Yalnız içeriği değişen dosya yazılır (docx'in zip saatleri her üretimde değişir; boş git farkı olmasın); listede olmayan silinir.
-const hedef = path.join(YAYIN, KLASOR);
-fs.mkdirSync(hedef, { recursive: true });
-const yazilacak = new Set(sablonlar.map((s) => `${s.meta.id}.docx`));
-for (const f of fs.readdirSync(hedef)) if (!yazilacak.has(f)) fs.rmSync(path.join(hedef, f));
-let degisen = 0;
-for (const s of sablonlar) {
-  const dosya = path.join(hedef, `${s.meta.id}.docx`);
-  if (fs.existsSync(dosya) && ozet(fs.readFileSync(dosya)) === ozet(s.bytes)) continue;
-  fs.writeFileSync(dosya, s.bytes);
-  degisen++;
+for (const y of YAYINLAR) {
+  const hedef = path.join(YAYIN, y.klasor);
+  fs.mkdirSync(hedef, { recursive: true });
+  const yazilacak = new Set(y.sablonlar.map((s) => `${s.meta.id}.docx`));
+  for (const f of fs.readdirSync(hedef)) if (!yazilacak.has(f)) fs.rmSync(path.join(hedef, f));
+  let degisen = 0;
+  for (const s of y.sablonlar) {
+    const dosya = path.join(hedef, `${s.meta.id}.docx`);
+    if (fs.existsSync(dosya) && ozet(fs.readFileSync(dosya)) === ozet(s.bytes)) continue;
+    fs.writeFileSync(dosya, s.bytes);
+    degisen++;
+  }
+  // liste dosyası yalnız içerik değişince yazılır (guncelleme tarihi boşuna değişmesin)
+  const listeYolu = path.join(YAYIN, y.liste);
+  const yeniListe = { surum: y.surum, guncelleme: bugun, evraklar: y.satirlar };
+  let eskiListe = null;
+  try {
+    eskiListe = JSON.parse(fs.readFileSync(listeYolu, 'utf8'));
+  } catch (e) {}
+  if (!eskiListe || JSON.stringify(eskiListe.evraklar) !== JSON.stringify(y.satirlar)) fs.writeFileSync(listeYolu, JSON.stringify(yeniListe, null, 2) + '\n');
+  console.log(`✓ ${y.klasor}: ${y.satirlar.length} şablon (${y.ozet}) · değişen dosya: ${degisen}`);
 }
-console.log(`  Değişen şablon dosyası: ${degisen}`);
-fs.writeFileSync(path.join(YAYIN, LISTE), JSON.stringify({ surum: 3, guncelleme: bugun, evraklar: satirlar }, null, 2) + '\n');
 fs.writeFileSync(path.join(YAYIN, 'takvim.json'), JSON.stringify({ surum: 1, yillar: TAKVIM }, null, 2) + '\n');
 console.log(`  Eğitim takvimi: ${Object.values(TAKVIM).map((v) => v.ad).join(', ')} → tahta-site/evrak/takvim.json`);
-console.log(`✓ ${satirlar.length} şablon → tahta-site/evrak/${KLASOR}/ + ${LISTE} (${ozetSatir})`);
-console.log(`  Kullanılmayan etiketler: ${Object.keys(ETIKETLER).filter((e) => !satirlar.some((r) => r.etiketler.includes(e))).join(', ') || 'yok'}`);
+const kullanilan = new Set(YAYINLAR.flatMap((y) => y.satirlar.flatMap((r) => r.etiketler)));
+console.log(`  Kullanılmayan etiketler: ${Object.keys(ETIKETLER).filter((e) => !kullanilan.has(e)).join(', ') || 'yok'}`);
 console.log('  Yayın: cd tahta-site && git add -A && git commit -m "Evrak şablonları" && git push');

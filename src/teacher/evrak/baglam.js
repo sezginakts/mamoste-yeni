@@ -2,7 +2,8 @@
 // Kaynaklar: Okul bilgileri (profil, cihazda), seçilen sınıf (TeacherContext: öğrenci no + ad — ad sunucuya gitmez),
 // kulüp kaydı, yıllık plan (öğretmenin yüklediği ya da MEB çerçeve planı), ders programı, takvim.
 // Uygulamaya bağımlı değil: çağıran taraf (DocsScreen) bunları toplayıp verir.
-import { egitimYili, donemOf, trTarih, isoDay, yilVerisi, ilkYil, fromIso } from './takvim.js';
+import { egitimYili, donemOf, trTarih, isoDay, yilVerisi, ilkYil, fromIso, kuralTarihi } from './takvim.js';
+import { kulupBilgisi, kulupCalismalari, planHali } from './kulupler.js';
 
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const AY_BUYUK = AYLAR.map((a) => a.replace(/i/g, 'İ').replace(/ı/g, 'I').toUpperCase());
@@ -136,7 +137,7 @@ export function haftaBul(weeks, tarih) {
 //   profil: { ad, okul, il, ilce, mudur, mudurYrd, rehber, zumre: 'ad, ad', zumreBaskani },
 //   sinif?: { ad: '6-A', danisman, ogrenciler: [{ no, ad }], haftalikSaat, plan?: weeks, secili?: { no, ad } (BEP: tek öğrenci) },
 //   duzey?: { duzey: 6, weeks, kaynak },
-//   kulup?: { ad, baskan, danisman, uyeler: [{ no, ad, sinif }] },
+//   kulup?: { ad, baskan, danisman, digerDanismanlar?: 'ad, ad', uyeler: [{ no, ad, sinif }] },
 // }
 export function evrakVerisi(girdi) {
   const { tarih = new Date(), brans = '', toplantiSaati = '', profil = {}, sinif = null, duzey = null, kulup = null } = girdi;
@@ -157,6 +158,29 @@ export function evrakVerisi(girdi) {
 
   const sinifHaftasi = sinif && sinif.plan ? haftaBul(sinif.plan, tarih) : null;
 
+  // Bir kulüpte birden çok danışman öğretmen (2026-12-03): kulup.digerDanismanlar "Ad Soyad, Ad Soyad" (virgül / satır).
+  const kulupDanismanlari = kulup
+    ? [temiz(kulup.danisman) || ogretmen, ...adListesi(kulup.digerDanismanlar)].filter((ad, i, a) => ad && a.findIndex((x) => x.toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr')) === i)
+    : [];
+
+  // Kulübe özel çalışmalar (kulupler.js): tarih evrakın eğitim yılına göre (tatil / hafta sonu → önceki ders günü).
+  const kulupAd = kulup ? kulup.ad : '';
+  const katilan = kulup && kulup.uyeler && kulup.uyeler.length ? `${kulup.uyeler.length} üye` : '';
+  const calismalar = kulupCalismalari(kulupAd).map((c) => ({
+    ay: AY_BUYUK[+c.ay - 1],
+    ayNo: c.ay,
+    tarih: trTarih(kuralTarihi(c.kural, tarih, true)),
+    etkinlik: c.metin,
+    katilan,
+  }));
+  // Ay adı yalnız ay değişince (EK-7/b tablosu okunaklı olsun)
+  // Plan (EK-7/b) ve ikinci dönem takvimi "yapılacak": cümle gelecek zamana çevrilir; raporlar geçmiş zamanla kalır.
+  const kulupPlan = calismalar.map((c, i) => ({ ay: i && calismalar[i - 1].ayNo === c.ayNo ? '' : c.ay, tarih: c.tarih, etkinlik: planHali(c.etkinlik) }));
+  const ayinda = (aylar) => calismalar.filter((c) => aylar.includes(c.ayNo)).map(({ tarih: t, etkinlik, katilan: k }) => ({ tarih: t, etkinlik, katilan: k }));
+  const uyeSayfalari = kulup && kulup.uyeler && kulup.uyeler.length
+    ? kulup.uyeler.map((u, i) => ({ sira: String(i + 1), no: temiz(u.no), ad: temiz(u.ad), sinif: temiz(u.sinif), sonraki: i > 0 }))
+    : [{ sira: '1', no: '', ad: '', sinif: '', sonraki: false }];
+
   return {
     __ref: tarih, // {gun:…} kuralları bu tarihin eğitim yılına göre
     ogretmen,
@@ -168,9 +192,12 @@ export function evrakVerisi(girdi) {
     mudur_yrd: temiz(profil.mudurYrd),
     rehber_ogretmen: temiz(profil.rehber),
     zumre,
-    // Zümre başkanı girilmemişse müdür yardımcısı (öğretmenin kuralı); unvanı şablonda "Müdür Yardımcısı" olur.
-    zumre_baskani: temiz(profil.zumreBaskani) || temiz(profil.mudurYrd),
-    zumre_baskani_unvan: !temiz(profil.zumreBaskani) && temiz(profil.mudurYrd) ? 'Müdür Yardımcısı' : '',
+    // Zümre başkanı (MEB Eğitim Kurulları ve Zümreleri Yönergesi md. 12): zümre kendi aralarından seçer. Müdür yardımcısı
+    // YALNIZ alanda tek öğretmen varsa yazılır ("Alanında bir öğretmen olması durumunda zümre toplantısı, eğitim kurumu müdürü
+    // veya müdürün görevlendireceği müdür yardımcısı ile yapılır."); başka zümre öğretmeni varken başkan boşsa "……" kalır.
+    // (2026-12-03 düzeltildi — eskiden başkan boşsa hep müdür yardımcısı yazılıyordu.)
+    zumre_baskani: temiz(profil.zumreBaskani) || (zumreAdlari.length <= 1 ? temiz(profil.mudurYrd) : ''),
+    zumre_baskani_unvan: !temiz(profil.zumreBaskani) && zumreAdlari.length <= 1 && temiz(profil.mudurYrd) ? 'Müdür Yardımcısı' : '',
     tarih: trTarih(tarih),
     egitim_yili: egitimYili(tarih),
     donem: donemOf(tarih),
@@ -199,9 +226,21 @@ export function evrakVerisi(girdi) {
     // kulüp
     kulup: kulup ? kulupAdi(kulup.ad) : '',
     kulup_baskani: kulup ? temiz(kulup.baskan) : '',
-    kulup_danisman: kulup ? temiz(kulup.danisman) || ogretmen : '',
+    // Danışman öğretmen(ler): ilk ad "Danışman öğretmen" alanı (boşsa öğretmenin kendisi) + "Diğer danışman öğretmenler".
+    kulup_danisman: kulup ? kulupDanismanlari.join(', ') : '',
+    kulup_danismanlar: kulup && kulupDanismanlari.length ? kulupDanismanlari.map((ad, i) => ({ sira: String(i + 1), ad })) : [{ sira: '1', ad: '' }],
     uye_sayisi: kulup && kulup.uyeler && kulup.uyeler.length ? String(kulup.uyeler.length) : '',
     uyeler,
+    // v4: kulübe özel içerik
+    kulup_amac: kulupBilgisi(kulupAd).amac,
+    kulup_toplum: kulupBilgisi(kulupAd).toplum,
+    kulup_plan: kulupPlan,
+    kulup_donem1: ayinda(['09', '10', '11', '12', '01']),
+    kulup_donem2: ayinda(['02', '03', '04', '05', '06']).map((c) => ({ ...c, etkinlik: planHali(c.etkinlik), katilan: '' })),
+    kulup_yil: ayinda(['09', '10', '11', '12', '01', '02', '03', '04', '05', '06']),
+    ...Object.fromEntries(['09', '10', '11', '12', '01', '02', '03', '04', '05', '06'].map((a) => [`kulup_ay_${a}`, ayinda([a])])),
+    uye_sayfalari: uyeSayfalari,
+    sonraki: false,
   };
 }
 

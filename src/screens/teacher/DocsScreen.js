@@ -137,7 +137,7 @@ export default function DocsScreen({ navigation }) {
   const indir = async (doc, girdi) => {
     setBusy(doc.id);
     try {
-      if (doc.surum === 3) await downloadDocV3(doc, girdi);
+      if (doc.surum >= 3) await downloadDocV3(doc, girdi); // v3 ve v4 (liste4) aynı motor
       else await downloadDoc(doc, info || EMPTY_INFO, branch ? branch.name : '', { sinif: (info || EMPTY_INFO).sinif || '', tarih: dates.dateOf(doc) });
       docs.markSeen(doc);
     } catch (e) {
@@ -151,7 +151,7 @@ export default function DocsScreen({ navigation }) {
   const onizle = async (doc, girdi) => {
     setOnizBusy(true);
     try {
-      const r = doc.surum === 3 ? await docBytesV3(doc, girdi) : await docBytesOld(doc, info || EMPTY_INFO, branch ? branch.name : '', { sinif: (info || EMPTY_INFO).sinif || '', tarih: dates.dateOf(doc) });
+      const r = doc.surum >= 3 ? await docBytesV3(doc, girdi) : await docBytesOld(doc, info || EMPTY_INFO, branch ? branch.name : '', { sinif: (info || EMPTY_INFO).sinif || '', tarih: dates.dateOf(doc) });
       setOniz({ doc, ...r });
     } catch (e) {
       notify('Önizleme açılamadı', `Sebep: ${(e && e.message) || 'bilinmeyen hata'}`);
@@ -209,10 +209,10 @@ export default function DocsScreen({ navigation }) {
 
   // mod: 'indir' (doldur ve kaydet) | 'onizle' (doldur ve tam ekran göster).
   const indirBas = (doc, mod = 'indir') => {
-    if (doc.surum !== 3) return mod === 'onizle' ? onizle(doc, null) : indir(doc);
+    if (!(doc.surum >= 3)) return mod === 'onizle' ? onizle(doc, null) : indir(doc);
     const ister = doc.ister || [];
     if (ister.includes('kulup') && !(info.kulup && info.kulup.ad)) {
-      notify('Önce kulübünü kaydet', 'Kulüp evraklarına kulüp adı, başkanı ve üyeleri Kulübüm’den yazılır.');
+      notify('Önce kulübünü kaydet', 'Kulüp evraklarına kulübün adı, öğrenci kulübü temsilcisi ve üyeler Kulübüm’den yazılır.');
       setKulupAcik(true);
       return undefined;
     }
@@ -265,7 +265,7 @@ export default function DocsScreen({ navigation }) {
   const zumreSayisi = info ? adListesi((info.zumreler || {})[branchId]).length : 0;
   const summary = info ? [info.ad, info.okul, [info.ilce, info.il].filter(Boolean).join(' / '), info.mudur ? `Müdür: ${info.mudur}` : null, info.rehberSinif ? `${info.rehberSinif} sınıf rehber öğretmeni` : null].filter(Boolean).join(' · ') : '';
   const kulup = (info && info.kulup) || {};
-  const kulupOzet = kulup.ad ? [`${kulup.ad.replace(/\s+kul[uü]b[uü]$/i, '')} Kulübü`, `${(kulup.uyeler || []).length} üye`, kulup.baskan ? `Başkan: ${kulup.baskan}` : 'başkan seçilmedi'].join(' · ') : 'Henüz kaydedilmedi';
+  const kulupOzet = kulup.ad ? [`${kulup.ad.replace(/\s+kul[uü]b[uü]$/i, '')} Kulübü`, `${(kulup.uyeler || []).length} üye`, kulup.baskan ? `Temsilci: ${kulup.baskan}` : 'temsilci seçilmedi'].join(' · ') : 'Henüz kaydedilmedi';
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
