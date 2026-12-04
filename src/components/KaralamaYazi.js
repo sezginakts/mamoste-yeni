@@ -48,7 +48,7 @@ export function KaralamaCerceve({ color, radius = 18, tarama = 0.4, seritTarama 
               </Pattern>
             </Defs>
             {/* iç zemin: hafif tarama */}
-            <Path d={ic} fill={`url(#${id})`} />
+            {tarama ? <Path d={ic} fill={`url(#${id})`} /> : null}
             {/* çerçeve şeridi: dış ve iç kenar arası sık tarama */}
             <Path d={dis + ic} fillRule="evenodd" fill={`url(#${id + 's'})`} />
           </Svg>

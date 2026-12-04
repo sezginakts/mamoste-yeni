@@ -35,8 +35,8 @@ export default function BranchSelectScreen() {
   }, [JSON.stringify(branchNames)]);
   const secmeliler = picked.filter((id) => SECMELI_IDLERI.includes(id));
   const adKaydet = (id) => renameBranch(id, adlar[id] || '');
-  // Açık bölümler (varsayılan: ortaokul açık)
-  const [acik, setAcik] = useState({ ortaokul: true });
+  // Açık bölümler (varsayılan: hepsi kapalı)
+  const [acik, setAcik] = useState({});
   const bolumAc = (key) => setAcik((a) => ({ ...a, [key]: !a[key] }));
   // En çok 3 ders: seçiliyse çıkar, değilse ekle (3'ü geçemez).
   const toggle = (id) => {

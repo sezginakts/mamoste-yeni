@@ -264,7 +264,7 @@ export default function HomeTimetable({ buyuk = false, alan = null }) {
                   {l ? (
                     <View style={[...kutuStil, kalem && tema === 'satir' && st.hapKalem, olcu.sabitY && tema !== 'satir' && { flex: 1, paddingVertical: 1 }, (olcu.tekSatir || tekGun) && st.kutuSatir, tekGun && st.tekGunKutu]}>
                       {/* Yalnız KARANLIK temada: OKUL logosu gibi karakalem yazı + kalem çerçeve (2026-11-29 kullanıcı kararı) */}
-                      {kalem && tema === 'satir' ? <KaralamaCerceve color={renk} /> : null}
+                      {kalem && tema === 'satir' ? <KaralamaCerceve color={renk} tarama={0} /> : null}
                       <View style={st.adSatir}>
                         {tema === 'nokta' ? <View style={[st.nokta, { backgroundColor: renk }]} /> : null}
                         {kalem ? (

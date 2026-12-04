@@ -38,6 +38,7 @@ export default function TeacherClassScreen({ route, navigation }) {
   }, [route.params.ogrenci]);
   const [uyariOnce, setUyariOnce] = useState(false); // listede uyarısı olanlar üstte
   const [rename, setRename] = useState(null);
+  const [kaydir, setKaydir] = useState(true); // krokide öğrenci sürüklenirken ekran kaymasın
 
   // Değerlendirme (degerlendirme.js): yalnız olgular — ödev, öğrenme çıktısı, nedenli uyarılar (kategori/ölçek yok).
   const all = useMemo(
@@ -94,7 +95,7 @@ export default function TeacherClassScreen({ route, navigation }) {
         ))}
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: spacing.md, paddingBottom: spacing.xxl }} keyboardShouldPersistTaps="handled">
+      <ScrollView scrollEnabled={kaydir} contentContainerStyle={{ padding: spacing.md, paddingBottom: spacing.xxl }} keyboardShouldPersistTaps="handled">
         {tab === 'plan' ? (
           <>
             {/* Açılış: oturma planı (öğretmen gözüyle). Öğrenciye dokun → öğrenci penceresi. */}
@@ -105,7 +106,7 @@ export default function TeacherClassScreen({ route, navigation }) {
                 <Text style={{ color: col, fontWeight: '900' }}>Liste →</Text>
               </Pressable>
             ) : null}
-            <OturmaPlani classId={classId} renk={col} uyarili={uyarili} onOgrenci={(s) => setPencere(s.id)} />
+            <OturmaPlani classId={classId} renk={col} uyarili={uyarili} onOgrenci={(s) => setPencere(s.id)} onSurukle={setKaydir} />
           </>
         ) : tab === 'students' ? (
           <>

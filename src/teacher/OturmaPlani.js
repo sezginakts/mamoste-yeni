@@ -3,10 +3,14 @@
 // yerleşir, yeni eklenen ilk boş yere oturur (oturma.js → yerlesim). Hepsi yalnız cihazda.
 //   Normal      — öğrenciye dokun: öğrenci penceresi (PuanPenceresi: Puan ve not | Bilgi); boş sıraya dokun: öğrenci ekle.
 //   Düzenleme   — öğrenciye, sonra gideceği yere dokun (doluysa yer değiştirirler); sınıf düzeni ayarı.
+//   Sürükleme   — her iki modda: öğrenciyi basılı tut, başka sıraya sürükle, bırak (doluysa yer değiştirirler, boşsa
+//                 oraya oturur). RN dokunma sistemiyle (ek paket yok): uzun basınca koltukların ekrandaki yeri ölçülür,
+//                 kroki dokunuşu üstlenir (onMoveShouldSetResponderCapture), sınıf ekranının kaydırması kapatılır (onSurukle).
 // Sınıf kodu tahtanın üstünde: "TAHTA — K7MQ-4XPA". Koda dokun → kopyalanır; biraz ötedeki 🔄 → onaydan sonra yeni kod
 // (kullanıcı kararı 2026-11-23: ayrı kod kartı, açıklama, "Tahtada göster" yok).
-import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, Pressable, StyleSheet, Modal } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { View, Text, Pressable, StyleSheet, Modal, Platform } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { spacing, font, radius } from '../theme';
 import { useTheme } from '../context/ThemeContext';
 import { useTeacher } from './TeacherContext';
@@ -19,7 +23,7 @@ const KORIDOR = 14;
 const ARALIK = 4;
 
 // uyarili: öğrenci id kümesi → yerinde ⚠️ (dikkat; nedeni profilde).
-export default function OturmaPlani({ classId, renk, uyarili, onOgrenci }) {
+export default function OturmaPlani({ classId, renk, uyarili, onOgrenci, onSurukle }) {
   const { colors } = useTheme();
   const SINIF = useSinif(); // karanlıkta zemin/yazı temadan
   const t = useTeacher();
@@ -30,6 +34,75 @@ export default function OturmaPlani({ classId, renk, uyarili, onOgrenci }) {
   const [ekle, setEkle] = useState(null); // { koltuk, no, nk, hata } — boş sıraya öğrenci ekleme
   const [kopyalandi, setKopyalandi] = useState(null); // 'Kopyalandı ✓' | 'Kopyalanamadı' — 1,5 sn
   const [yenileniyor, setYenileniyor] = useState(false);
+  // Sürükleme: koltuk ref'leri, ölçülen dikdörtgenler, sürüklenen öğrenci.
+  const yerRef = useRef({}); // koltukId → View
+  const kutuRef = useRef(null); // krokinin içi (hayalet buna göre konur)
+  const olcu = useRef({ kutu: null, yerler: {} });
+  const surRef = useRef(null); // { sid, from, tasiniyor }
+  const [sur, setSur] = useState(null); // { sid, from, x, y, hedef }
+  const kaydirma = (acik) => onSurukle && onSurukle(acik);
+  const hedefBul = (x, y) => {
+    const ys = olcu.current.yerler;
+    return Object.keys(ys).find((k) => {
+      const r = ys[k];
+      return r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+    }) || null;
+  };
+  const surBasla = (koltuk, s, e) => {
+    const x = e.nativeEvent.pageX;
+    const y = e.nativeEvent.pageY;
+    surRef.current = { sid: s.id, from: koltuk, hedef: koltuk, tasiniyor: false };
+    olcu.current = { kutu: null, yerler: {} };
+    if (kutuRef.current) kutuRef.current.measureInWindow((kx, ky) => (olcu.current.kutu = { x: kx, y: ky }));
+    Object.entries(yerRef.current).forEach(([k, ref]) => {
+      if (ref) ref.measureInWindow((rx, ry, rw, rh) => (olcu.current.yerler[k] = { x: rx, y: ry, w: rw, h: rh }));
+    });
+    setSecili(null);
+    setSur({ sid: s.id, from: koltuk, x, y, hedef: koltuk });
+    kaydirma(false);
+    // Web (fare / tarayıcı): RN dokunma sistemi fare hareketini krokiye iletmiyor → pencereden dinle.
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      const tas = (ev) => {
+        const r = surRef.current;
+        if (!r) return;
+        if (!r.tasiniyor && Math.abs(ev.clientX - x) + Math.abs(ev.clientY - y) < 6) return;
+        r.tasiniyor = true;
+        ev.preventDefault();
+        hareket(ev.clientX, ev.clientY);
+      };
+      const birak = () => {
+        window.removeEventListener('pointermove', tas);
+        window.removeEventListener('pointerup', birak);
+        window.removeEventListener('pointercancel', iptal);
+        if (surRef.current && surRef.current.tasiniyor) bitirRef.current(true);
+      };
+      const iptal = () => {
+        window.removeEventListener('pointermove', tas);
+        window.removeEventListener('pointerup', birak);
+        window.removeEventListener('pointercancel', iptal);
+        bitirRef.current(false);
+      };
+      window.addEventListener('pointermove', tas, { passive: false });
+      window.addEventListener('pointerup', birak);
+      window.addEventListener('pointercancel', iptal);
+    }
+    if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+  };
+  const surBitir = (birak) => {
+    const r = surRef.current;
+    surRef.current = null;
+    if (birak && r && r.hedef && r.hedef !== r.from) t.setOturma(classId, { yer: tasi(plan.yer, r.sid, r.hedef) });
+    setSur(null);
+    kaydirma(true);
+  };
+  const bitirRef = useRef(surBitir);
+  bitirRef.current = surBitir;
+  const hareket = (x, y) => {
+    const r = surRef.current;
+    if (!r) return;
+    r.hedef = hedefBul(x, y);
+    setSur((s) => (s ? { ...s, x, y, hedef: r.hedef } : s));
+  };
   const kodKopyala = async () => {
     setKopyalandi((await kopyala(formatJoinCode(cls.code))) ? 'Kopyalandı ✓' : 'Kopyalanamadı');
     setTimeout(() => setKopyalandi(null), 1500);
@@ -115,16 +188,30 @@ export default function OturmaPlani({ classId, renk, uyarili, onOgrenci }) {
       <View style={st.ust}>
         <Text style={{ color: SINIF.soluk, fontSize: font.tiny, flex: 1 }}>
           {!duzenle
-            ? 'Öğrenciye dokun: puan, not, bilgi · Boş sıraya dokun: öğrenci ekle'
+            ? 'Öğrenciye dokun: puan, not, bilgi · Basılı tutup sürükle: yerini değiştir · Boş sıraya dokun: öğrenci ekle'
             : secili
             ? `${sec ? `${sec.no} ${ad(sec)}` : ''} seçili — gideceği yere dokun (doluysa yer değiştirirler).`
-            : 'Taşımak istediğin öğrenciye, sonra gideceği yere dokun.'}
+            : 'Öğrenciyi sürükle ya da önce öğrenciye, sonra gideceği yere dokun.'}
         </Text>
         <SmallButton title={duzenle ? '✓ Bitti' : '✏️ Yerleri düzenle'} filled={duzenle} color={SINIF.duvar} onPress={() => (setDuzenle(!duzenle), setSecili(null))} />
       </View>
 
       <View style={[st.oda, { backgroundColor: SINIF.zemin, borderColor: SINIF.duvar }]}>
-      <View onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+      <View
+        ref={kutuRef}
+        onLayout={(e) => setW(e.nativeEvent.layout.width)}
+        // Uzun basıştan sonra parmak kıpırdayınca dokunuşu kroki üstlenir (Pressable bırakır).
+        onMoveShouldSetResponderCapture={() => Platform.OS !== 'web' && !!surRef.current}
+        onResponderGrant={() => {
+          if (surRef.current) surRef.current.tasiniyor = true;
+          return true; // yerel kaydırma araya girmesin
+        }}
+        onResponderMove={(e) => hareket(e.nativeEvent.pageX, e.nativeEvent.pageY)}
+        onResponderRelease={() => surBitir(true)}
+        onResponderTerminate={() => surBitir(false)}
+        onResponderTerminationRequest={() => !surRef.current}
+        style={Platform.OS === 'web' ? { userSelect: 'none' } : null}
+      >
         {satirlar.map((r) => (
           <View key={r} style={[st.satir, { marginBottom: spacing.sm }]}>
             {sutunlar.map((c, ci) => (
@@ -133,19 +220,29 @@ export default function OturmaPlani({ classId, renk, uyarili, onOgrenci }) {
                   const id = `${r}-${c}-${k}`;
                   const s = koltuktaki[id];
                   const on = s && s.id === secili;
+                  const tasinan = sur && s && s.id === sur.sid; // sürüklenenin eski yeri soluk
+                  const hedef = sur && sur.hedef === id && sur.from !== id; // bırakılacak yer vurgulu
                   return (
                     <Pressable
                       key={k}
+                      ref={(r) => (yerRef.current[id] = r)}
                       onPress={() => dokun(id)}
+                      onLongPress={s ? (e) => surBasla(id, s, e) : undefined}
+                      delayLongPress={350}
+                      // Uzun bastı ama kıpırdatmadan bıraktı: sürükleme iptal.
+                      onPressOut={() => {
+                        if (surRef.current && !surRef.current.tasiniyor) surBitir(false);
+                      }}
                       style={[
                         st.yer,
                         {
                           width: yerW,
                           marginLeft: ki ? ARALIK : 0,
-                          borderColor: on ? colors.accent : s ? AHSAP.oturakKenar : AHSAP.kenar + '99',
-                          borderWidth: on ? 2.5 : 1,
-                          backgroundColor: on ? colors.accent + '33' : s ? AHSAP.oturak : AHSAP.bos,
-                          borderStyle: s ? 'solid' : 'dashed',
+                          borderColor: on || hedef ? colors.accent : s ? AHSAP.oturakKenar : AHSAP.kenar + '99',
+                          borderWidth: on || hedef ? 2.5 : 1,
+                          backgroundColor: on || hedef ? colors.accent + '33' : s ? AHSAP.oturak : AHSAP.bos,
+                          borderStyle: s || hedef ? 'solid' : 'dashed',
+                          opacity: tasinan ? 0.35 : 1,
                         },
                       ]}
                       accessibilityRole="button"
@@ -169,6 +266,31 @@ export default function OturmaPlani({ classId, renk, uyarili, onOgrenci }) {
             ))}
           </View>
         ))}
+
+        {/* Sürüklenen öğrenci parmağın altında */}
+        {sur && olcu.current.kutu && cls.students[sur.sid] ? (
+          <View
+            pointerEvents="none"
+            style={[
+              st.yer,
+              st.hayalet,
+              {
+                width: yerW,
+                left: sur.x - olcu.current.kutu.x - yerW / 2,
+                top: sur.y - olcu.current.kutu.y - 31,
+                borderColor: colors.accent,
+                backgroundColor: AHSAP.oturak,
+              },
+            ]}
+          >
+            <Text style={{ fontSize: cls.students[sur.sid].avatar ? 18 : 15, fontWeight: '900', color: AHSAP.yazi }}>
+              {cls.students[sur.sid].avatar || cls.students[sur.sid].no}
+            </Text>
+            <Text style={{ color: AHSAP.yazi, fontSize: 10, fontWeight: '700', textAlign: 'center' }} numberOfLines={2}>
+              {cls.students[sur.sid].avatar ? `${cls.students[sur.sid].no} ` : ''}{ad(cls.students[sur.sid])}
+            </Text>
+          </View>
+        ) : null}
 
         {/* Ön taraf: öğretmen masası sağda, altında tahta */}
         <View style={st.masaSatiri}>
@@ -273,6 +395,7 @@ const st = StyleSheet.create({
   masa: { flexDirection: 'row', borderWidth: 1.5, borderBottomWidth: 5, borderRadius: radius.md, padding: 3 }, // kalın alt kenar = sıranın önü
   yer: { height: 62, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 },
   isaretAlt: { position: 'absolute', bottom: 1, right: 3, fontSize: 11 },
+  hayalet: { position: 'absolute', borderWidth: 2.5, zIndex: 10, elevation: 8, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, transform: [{ scale: 1.08 }] },
   masaSatiri: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: spacing.xs },
   ogretmenMasasi: { width: '34%', height: 44, borderWidth: 1.5, borderBottomWidth: 5, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   oda: { borderWidth: 2, borderRadius: radius.lg, padding: spacing.sm, paddingBottom: spacing.md },
