@@ -70,7 +70,7 @@ export default function NoteComposer({ autoFocus, onSaved }) {
   };
 
   const Pill = ({ label, active, onPress }) => (
-    <Pressable onPress={onPress} style={[st.pill, { borderColor: active ? p.edge : colors.border, backgroundColor: active ? p.edge : colors.card }]}>
+    <Pressable onPress={onPress} style={[st.pill, { borderColor: active ? colors.dugme || p.edge : colors.border, backgroundColor: active ? colors.dugme || p.edge : colors.card }]}>
       <Text style={{ color: active ? '#fff' : colors.text, fontWeight: '800', fontSize: font.tiny }}>{label}</Text>
     </Pressable>
   );
@@ -129,7 +129,7 @@ export default function NoteComposer({ autoFocus, onSaved }) {
           <Text style={{ color: colors.textMuted, fontSize: font.tiny, flex: 1 }}>{timeOk ? 'Boş bırakırsan 08:30’da hatırlatır.' : 'Saati 13:30 gibi yaz.'}</Text>
         </View>
       ) : null}
-      <Pressable onPress={save} disabled={!text.trim() || !timeOk} style={[st.save, { backgroundColor: p.edge }, (!text.trim() || !timeOk) && { opacity: 0.35 }]}>
+      <Pressable onPress={save} disabled={!text.trim() || !timeOk} style={[st.save, { backgroundColor: colors.dugme || p.edge }, (!text.trim() || !timeOk) && { opacity: 0.35 }]}>
         <Text style={{ color: '#fff', fontWeight: '800' }}>{remind ? '📌 Yapıştır ve hatırlat' : '📌 Notu yapıştır'}</Text>
       </Pressable>
       {cal ? <PlanCalendar visible legend={false} selected={remind} onClose={() => setCal(false)} onPick={(k) => setRemind(k < today ? today : k)} /> : null}

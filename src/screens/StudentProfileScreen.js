@@ -14,6 +14,7 @@ import { dayKey } from '../utils/helpers';
 import { scheduleDaily, cancelReminder } from '../utils/notify';
 import PaylasKarti from '../components/PaylasKarti';
 import OgretmenAvatar from '../components/OgretmenAvatar';
+import OgrenciAvatar from '../components/OgrenciAvatar';
 
 const WEEK_DAYS = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 const REMINDER_TIMES = ['16:00', '17:00', '18:00', '19:00', '20:00', '21:00'];
@@ -141,7 +142,7 @@ export default function StudentProfileScreen({ navigation }) {
         {/* Kimlik */}
         <Card style={{ alignItems: 'center', paddingVertical: spacing.lg }}>
           <View style={[s.bigAv, { backgroundColor: tier.renk + '22', borderColor: tier.renk }]}>
-            <Text style={{ fontSize: 52 }}>{avatar || '🙂'}</Text>
+            <OgrenciAvatar value={avatar} size={92} />
           </View>
           <View style={[s.tierPill, { backgroundColor: tier.renk }]}>
             <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: font.tiny, letterSpacing: 0.5 }}>{tier.ad.toLocaleUpperCase('tr')}</Text>
@@ -212,7 +213,7 @@ export default function StudentProfileScreen({ navigation }) {
                   {r.board.map((x, i) => (
                     <View key={i} style={[s.lbRow, x.me && { backgroundColor: colors.primary + '1A', borderRadius: radius.sm }]}>
                       <Text style={{ width: 28, fontSize: 18, textAlign: 'center' }}>{x.rank === 1 ? '🥇' : x.rank === 2 ? '🥈' : x.rank === 3 ? '🥉' : x.rank}</Text>
-                      <Text style={{ fontSize: 20, width: 30, textAlign: 'center' }}>{x.avatar || '🙂'}</Text>
+                      <View style={{ width: 30, alignItems: 'center' }}><OgrenciAvatar value={x.avatar} size={26} /></View>
                       <Text style={{ color: colors.text, flex: 1, fontWeight: x.me ? '900' : '600' }} numberOfLines={1}>{x.me ? 'Sen' : x.nk || 'Takma adsız'}</Text>
                       <Text style={{ color: colors.text, fontWeight: '800' }}>⭐ {x.stars}</Text>
                     </View>
@@ -243,7 +244,7 @@ export default function StudentProfileScreen({ navigation }) {
                     accessibilityLabel={`Avatar ${a}`}
                     style={[s.avCell, { borderColor: avatar === a ? colors.primary : 'transparent', backgroundColor: avatar === a ? colors.primary + '22' : colors.cardSoft }]}
                   >
-                    <Text style={{ fontSize: 26 }}>{a}</Text>
+                    <OgrenciAvatar value={a} size={40} />
                   </Pressable>
                 ))}
               </View>
@@ -260,7 +261,7 @@ export default function StudentProfileScreen({ navigation }) {
                   accessibilityLabel={acik ? `Avatar ${x.e}` : `${x.min} yıldızda açılır`}
                   style={[s.avCell, { borderColor: avatar === x.e ? colors.primary : 'transparent', backgroundColor: avatar === x.e ? colors.primary + '22' : colors.cardSoft, opacity: acik ? 1 : 0.45 }]}
                 >
-                  <Text style={{ fontSize: 26 }}>{acik ? x.e : '🔒'}</Text>
+                  {acik ? <OgrenciAvatar value={x.e} size={40} /> : <Text style={{ fontSize: 22 }}>🔒</Text>}
                   {!acik ? <Text style={[s.lockMin, { color: colors.textMuted }]}>{x.min}⭐</Text> : null}
                 </Pressable>
               );

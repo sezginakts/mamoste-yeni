@@ -10,6 +10,7 @@ import { classColor } from '../screens/teacher/TimetableScreen';
 import { branchOf } from '../data/branches';
 import { altDersOf } from '../data/sinifDersleri';
 import { useProgramTemasi } from './programTemasi';
+import { anaTemaSinif, ANA_TEMA_PALET } from './anaSayfaTemasi';
 
 // Hex rengi koyulaştır (hap içindeki sınıf adı: açık zeminde sınıf renginin koyusu okunur).
 const koyu = (hex, k = 0.55) => {
@@ -40,17 +41,34 @@ const dersAdi = (l) => (altDersOf(l.alt) ? altDersOf(l.alt).name : branchOf(l.de
 export default function HomeTimetable({ buyuk = false, alan = null }) {
   const { colors, mode } = useTheme();
   const karanlik = mode === 'dark';
-  const kalem = karanlik; // karakalem sınıf kutusu yalnız karanlık temada
+  const kalem = karanlik && !colors.anaTema; // karakalem sınıf kutusu yalnız karanlık temada (ana sayfa temasında yok)
   const desk = useDesk();
   // Görünüm teması (Ders Programı ekranında seçilir): satir (varsayılan) · klasik.
   const tema = useProgramTemasi();
-  const satirT = tema === 'satir';
+  // Ana sayfa teması (colors.anaTema): kutular temanın sınıf renkleriyle DOLU ve temanın biçiminde, satır düzeni satir gibi.
+  const anaTema = colors.anaTema || null;
+  const satirT = tema === 'satir' || !!anaTema;
+  const AP = anaTema ? ANA_TEMA_PALET[anaTema] : null;
+  const satirTuru = (AP && AP.satirTuru) || 'zebra';
+  // Kübist "oluk": alçıya kazınmış oyuk çizgiler — her çizgi koyu + açık iki ince çizgiden (ışık üstten düşer).
+  // Satırlar arasında yatay, günler arasında dikey oluk; bugünün sütunu hafif hardal (zebra yok).
+  const oluk = satirTuru === 'oluk';
+  // Karakalem "mürekkep": satır ve gün araları ince mürekkep çizgisi, saat sütunu kalın çizgiyle ayrılır.
+  const murekkep = satirTuru === 'murekkep';
+  // Bölme çizgisi rengi: temanın `cizgiRenk`i (Suluboya mercan, Ebru turkuaz), yoksa mürekkep.
+  const MUREKKEP = (AP && AP.cizgiRenk) || 'rgba(30,35,33,0.38)';
+  const OLUK_KOYU = 'rgba(58,42,30,0.16)';
+  const OLUK_ACIK = 'rgba(255,255,255,0.95)';
   const [genis, setGenis] = useState(0); // ızgaranın ölçülen genişliği (yazı boyu buradan)
   // Gün başlığına dokununca yalnız o günün dersleri görünür (isteğe bağlı); aynı başlığa ya da "Bütün hafta"ya
   // dokununca hafta geri gelir. Durum hatırlanmaz: ana sayfaya dönünce hafta görünür.
   const [tekGun, setTekGun] = useState(null);
-  const gunler = tekGun ? [tekGun] : [1, 2, 3, 4, 5];
   const week = desk.weekLessons();
+  // Hiç dersi olmayan gün sütunu gösterilmez (kalan günler genişler; program boşsa beş gün durur) — 2026-12-05.
+  const dersliGunler = [1, 2, 3, 4, 5].filter((d) => week.some((l) => l.day === d));
+  const gunler = tekGun ? [tekGun] : dersliGunler.length ? dersliGunler : [1, 2, 3, 4, 5];
+  // Ana sayfa kartında (küçük) saat sütunu dar: yalnız başlangıç saati, ders numarası yok.
+  const darSaat = !buyuk && !alan;
   // Bütün dersler tek branştansa (ör. hep DKAB) kutudaki ders kısaltması gereksiz: klasik dışındaki temalarda yazılmaz.
   const tekDers = new Set(week.map((l) => (l.ders ? dersKisa(l) : ''))).size <= 1;
   const dersYaz = tema === 'klasik' || !tekDers;
@@ -97,12 +115,12 @@ export default function HomeTimetable({ buyuk = false, alan = null }) {
         headPad: 4,
       }
     : {
-        saatKolon: buyuk ? 94 : 56,
-        gunT: buyuk ? 15 : 10,
-        saatT: buyuk ? 13 : 9,
-        hucreY: buyuk ? 58 : 34,
-        boxT: buyuk ? 17 : 10,
-        boxTag: buyuk ? 12 : 8,
+        saatKolon: buyuk ? 94 : 38,
+        gunT: buyuk ? 15 : 12,
+        saatT: buyuk ? 13 : 10,
+        hucreY: buyuk ? 58 : 42,
+        boxT: buyuk ? 17 : 13,
+        boxTag: buyuk ? 12 : 10,
         headPad: buyuk ? 8 : 4,
       };
   // Tam ekranda satır kısaysa (telefon yatay: ~35 px) sınıf + ders alt alta SIĞMAZ ve kesiliyordu;
@@ -162,7 +180,7 @@ export default function HomeTimetable({ buyuk = false, alan = null }) {
       }
     }
     // Saat sütunu: numara (1.) + "08:10"
-    olcu.saatT = Math.min(olcu.saatT, Math.floor((olcu.saatKolon - 2 - 19) / (5 * 0.62)));
+    olcu.saatT = Math.min(olcu.saatT, Math.floor((olcu.saatKolon - 2 - (darSaat ? 0 : 19)) / (5 * 0.62)));
   }
   // Soldaki saat sütunu kısa satırda (telefon yatay) bitiş saati yazılmaz, yalnız başlangıç kalır.
   const saatSiga = (n) => !olcu.sabitY || olcu.hucreY >= n * olcu.saatT * 1.25 + 2;
@@ -178,7 +196,9 @@ export default function HomeTimetable({ buyuk = false, alan = null }) {
         {gunler.map((d) => {
           const isToday = d === bugun;
           // Klasik: bugün dolu renkli kutu; diğer temalar: yalnız yazı rengi.
-          const dolguBugun = isToday && tema === 'klasik';
+          const dolguBugun = isToday && (tema === 'klasik' || !!anaTema);
+          const bugunZemin = anaTema ? colors.primary : colors.accent;
+          const bugunYazi = anaTema ? colors.onPrimary : colors.onAccent;
           return (
             <Pressable
               key={d}
@@ -186,9 +206,9 @@ export default function HomeTimetable({ buyuk = false, alan = null }) {
               hitSlop={4}
               accessibilityRole="button"
               accessibilityLabel={tekGun ? 'Bütün haftayı göster' : `Yalnız ${GUN_UZUN[d - 1]} günü`}
-              style={[st.gun, { paddingVertical: olcu.headPad }, dolguBugun && { backgroundColor: colors.accent, borderRadius: radius.sm }]}
+              style={[st.gun, { paddingVertical: olcu.headPad }, dolguBugun && { backgroundColor: bugunZemin, borderRadius: radius.sm }]}
             >
-              <Text style={[st.gunT, { color: dolguBugun ? colors.onAccent : isToday ? colors.accent : colors.textMuted, fontSize: olcu.gunT }]} {...sigdir}>
+              <Text style={[st.gunT, { color: dolguBugun ? bugunYazi : isToday ? colors.accent : colors.textMuted, fontSize: olcu.gunT }]} {...sigdir}>
                 {tekGun ? `${GUN_UZUN[d - 1]}  ·  ‹ Bütün hafta` : GUN[d - 1]}
               </Text>
             </Pressable>
@@ -200,29 +220,35 @@ export default function HomeTimetable({ buyuk = false, alan = null }) {
       {Array.from({ length: sonDers }, (_, i) => {
         const period = i + 1;
         const s = saatler[i] || {};
-        const bitisVar = !!s.end && saatSiga(2);
+        const bitisVar = !darSaat && !!s.end && saatSiga(2);
         return (
           <React.Fragment key={period}>
           {ogle && period === ogle + 1 ? (
-            <View style={[st.ogle, { height: ogleY, borderTopColor: colors.border, backgroundColor: colors.border }]}>
+            <View style={[st.ogle, { height: ogleY, borderTopColor: colors.border, backgroundColor: anaTema ? colors.cardSoft : colors.border }]}>
               <Text style={[st.ogleT, { color: colors.textMuted, fontSize: ogleT, lineHeight: Math.round(ogleT * 1.25) }]} {...sigdir}>ÖĞLE ARASI</Text>
             </View>
           ) : null}
           <View
             style={[
               st.row,
-              satirT
+              murekkep
+                ? { borderBottomWidth: 1, borderBottomColor: MUREKKEP }
+                : oluk
+                ? { borderTopWidth: 1, borderTopColor: OLUK_ACIK, borderBottomWidth: 1, borderBottomColor: OLUK_KOYU }
+                : satirT
                 ? // Satır çizgili: çizgi yok, ders saatleri sırayla açık gri zeminde (zebra).
                   { borderRadius: 8, backgroundColor: i % 2 ? colors.cardSoft : 'transparent' }
                 : { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth },
             ]}
           >
-            <View style={[st.saatKolon, { width: olcu.saatKolon }, olcu.sabitY && { paddingVertical: 0, height: olcu.hucreY }]}>
+            <View style={[st.saatKolon, { width: olcu.saatKolon }, olcu.sabitY && { paddingVertical: 0, height: olcu.hucreY }, oluk && { borderRightWidth: 1, borderRightColor: OLUK_KOYU }, murekkep && { borderRightWidth: 1.8, borderRightColor: (AP && AP.cizgiKoyu) || colors.text }]}>
               {s.start ? (
                 // Saatin solunda kaçıncı ders olduğu (1. 2. 3.); başlık/açıklama yok.
                 <View style={st.saatSatir}>
-                  <Text style={[st.no, { color: colors.textMuted, fontSize: olcu.saatT }, satirY(olcu.saatT)]} {...sigdir}>{period}.</Text>
+                  {darSaat ? null : <Text style={[st.no, { color: colors.textMuted, fontSize: olcu.saatT }, satirY(olcu.saatT)]} {...sigdir}>{period}.</Text>}
                   <View style={{ flex: 1 }}>
+                    {/* Ana sayfa kartında kaçıncı ders olduğu saatin ÜSTÜNDE küçük (2026-12-05). */}
+                    {darSaat ? <Text style={{ color: colors.textFaint, fontSize: 8, fontWeight: '800', lineHeight: 9 }} {...sigdir}>{period}</Text> : null}
                     <Text style={[st.saatT, { color: colors.text, fontSize: olcu.saatT }, satirY(olcu.saatT)]} {...sigdir}>{s.start}</Text>
                     {bitisVar ? <Text style={[st.saatT, { color: colors.textFaint, fontSize: olcu.saatT }, satirY(olcu.saatT)]} {...sigdir}>{s.end}</Text> : null}
                   </View>
@@ -240,9 +266,11 @@ export default function HomeTimetable({ buyuk = false, alan = null }) {
               const besMi = !karanlik && !!(l && l.label && /^\s*5\s*[-/.\s]/.test(l.label));
               const isToday = d === bugun;
               const renk = besMi ? '#F5B301' : col;
+              const at = anaTema && l ? anaTemaSinif(anaTema, l.label) : null; // [zemin, yazı]
               // Temaya göre kutu: zemin, kenar, yazı renkleri ve biçim.
-              const kutuStil =
-                tema === 'satir'
+              const kutuStil = at
+                ? [st.hap, AP.kutu, { marginHorizontal: olcu.hapKenar, backgroundColor: at[0] }]
+                : tema === 'satir'
                   ? [st.hap, { marginHorizontal: olcu.hapKenar, backgroundColor: besMi ? '#FEF3C7' : col + '1F', borderColor: renk }]
                   : tema === 'dolu'
                     ? [st.kutu, { backgroundColor: renk, borderColor: renk }]
@@ -250,8 +278,9 @@ export default function HomeTimetable({ buyuk = false, alan = null }) {
                       ? [st.kutu, { backgroundColor: colors.card, borderColor: colors.border }]
                       : [st.kutu, { backgroundColor: besMi ? '#FEF3C7' : col + '1F', borderColor: besMi ? '#F5B301' : col + '66' }];
               const dolYazi = acikMi(renk) ? '#2C2200' : '#FFFFFF';
-              const adRenk = tema === 'satir' ? (besMi ? '#7A5200' : karanlik ? col : koyu(col)) : tema === 'dolu' ? dolYazi : colors.text;
-              const etiketRenk = tema === 'dolu' ? dolYazi : tema === 'nokta' ? colors.textMuted : besMi ? '#92610B' : col;
+              const yaziRenk = at ? at[1] : null;
+              const adRenk = at ? yaziRenk : tema === 'satir' ? (besMi ? '#7A5200' : karanlik ? col : koyu(col)) : tema === 'dolu' ? dolYazi : colors.text;
+              const etiketRenk = at ? yaziRenk : tema === 'dolu' ? dolYazi : tema === 'nokta' ? colors.textMuted : besMi ? '#92610B' : col;
               return (
                 <View
                   key={d}
@@ -259,10 +288,14 @@ export default function HomeTimetable({ buyuk = false, alan = null }) {
                     st.hucre,
                     olcu.sabitY ? { height: olcu.hucreY, overflow: 'hidden' } : { minHeight: olcu.hucreY },
                     isToday && tema === 'klasik' && { backgroundColor: colors.accent + '0D' },
+                    oluk && { borderLeftWidth: 1, borderLeftColor: OLUK_ACIK, borderRightWidth: 1, borderRightColor: OLUK_KOYU },
+                    oluk && isToday && { backgroundColor: colors.second + '1C' },
+                    murekkep && d !== gunler[gunler.length - 1] && { borderRightWidth: 1, borderRightColor: MUREKKEP },
+                    murekkep && isToday && { backgroundColor: colors.second + '33' },
                   ]}
                 >
                   {l ? (
-                    <View style={[...kutuStil, kalem && tema === 'satir' && st.hapKalem, olcu.sabitY && tema !== 'satir' && { flex: 1, paddingVertical: 1 }, (olcu.tekSatir || tekGun) && st.kutuSatir, tekGun && st.tekGunKutu]}>
+                    <View style={[...kutuStil, kalem && tema === 'satir' && st.hapKalem, olcu.sabitY && !satirT && { flex: 1, paddingVertical: 1 }, (olcu.tekSatir || tekGun) && st.kutuSatir, tekGun && st.tekGunKutu]}>
                       {/* Yalnız KARANLIK temada: OKUL logosu gibi karakalem yazı + kalem çerçeve (2026-11-29 kullanıcı kararı) */}
                       {kalem && tema === 'satir' ? <KaralamaCerceve color={renk} tarama={0} /> : null}
                       <View style={st.adSatir}>
@@ -322,6 +355,7 @@ const st = StyleSheet.create({
   adSatir: { flexDirection: 'row', alignItems: 'center', gap: 3, maxWidth: '100%' },
   nokta: { width: 6, height: 6, borderRadius: 3 },
   kutuT: { letterSpacing: 0.5 }, // yazı tipi KaralamaYazi'da (OKUL logosu gibi taralı, dolu)
+  // Gazete: kutu yok, mürekkep yazı + altında sınıf renginde kalın çizgi.
   hapKalem: { borderWidth: 0, backgroundColor: 'transparent' }, // çerçeve + zemin KaralamaCerceve çizer
   kutuTag: { letterSpacing: 0.3 },
   kutuDuz: { fontWeight: '900' }, // aydınlık tema: eski düz yazı

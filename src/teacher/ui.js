@@ -5,14 +5,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import QRCode from 'react-native-qrcode-svg';
 import { radius, spacing, font } from '../theme';
 import { useTheme } from '../context/ThemeContext';
+import { ANA_TEMA_PALET } from './anaSayfaTemasi';
+import { KartDama } from '../components/AnaSayfaDekor';
 
 // renk: { zemin, yazi, soluk, cizgi } — ekrana özel tema (ör. sınıf ekranı); verilmezse uygulamanın teması.
 export function Header({ title, subtitle, onBack, right, renk }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const r = renk || {};
+  // Arkada tema dokusu varken (colors.dokulu) başlık bandı düz zeminde — yazı dokunun üstünde kaybolmasın.
+  const hz = r.zemin || colors.bg;
   return (
-    <View style={[s.header, { paddingTop: insets.top + spacing.sm, backgroundColor: r.zemin || colors.bg, borderColor: r.cizgi || colors.border }]}>
+    <View style={[s.header, { paddingTop: insets.top + spacing.sm, backgroundColor: hz === 'transparent' && colors.bgDolu ? colors.bgDolu : hz, borderColor: r.cizgi || colors.border }]}>
       {onBack ? (
         <Pressable onPress={onBack} hitSlop={12} accessibilityLabel="Geri" style={s.back}>
           <Text style={{ fontSize: 22, color: r.yazi || colors.text }}>←</Text>
@@ -29,10 +33,29 @@ export function Header({ title, subtitle, onBack, right, renk }) {
 
 export function Card({ children, style, onPress }) {
   const { colors, shadow } = useTheme();
-  const base = [s.card, shadow, { backgroundColor: colors.card, borderColor: colors.border }];
-  if (!onPress) return <View style={[...base, style]}>{children}</View>;
+  // Öğretmen teması (Kübist…): kartın biçimi temadan (kesik köşe, kenarsız) — ana sayfadaki kartlarla aynı.
+  const P = colors.anaTema ? ANA_TEMA_PALET[colors.anaTema] : null;
+  const temaKart = P ? P.kart : null;
+  const base = [s.card, shadow, { backgroundColor: colors.card, borderColor: colors.border }, temaKart];
+  // Temanın kart şeridi (palet `kartDama`, Ekose): ana sayfadaki gibi her kartın üstünde; içerik şeridin altından başlar.
+  let dama = null;
+  let damaYer = null;
+  if (P && P.kartDama) {
+    const f = StyleSheet.flatten([s.card, temaKart, style]) || {};
+    const ust = f.paddingTop != null ? f.paddingTop : f.paddingVertical != null ? f.paddingVertical : f.padding != null ? f.padding : 0;
+    dama = <KartDama tema={colors.anaTema} yaricap={f.borderRadius != null ? f.borderRadius : radius.md} />;
+    damaYer = { paddingTop: ust + 10 };
+  }
+  if (!onPress)
+    return (
+      <View style={[...base, style, damaYer]}>
+        {dama}
+        {children}
+      </View>
+    );
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [...base, pressed && { opacity: 0.85 }, style]}>
+    <Pressable onPress={onPress} style={({ pressed }) => [...base, pressed && { opacity: 0.85 }, style, damaYer]}>
+      {dama}
       {children}
     </Pressable>
   );
@@ -82,7 +105,8 @@ export function SmallButton({ title, onPress, color, filled, style, disabled }) 
   const c = color || colors.accent;
   // Sınıf temasında (koyuYazi) vurgu renkli düğme: yazı siyah, dolu düğme sıra sarısı zeminde (kırmızı gibi özel renk aynen kalır).
   const tema = colors.koyuYazi && c === colors.accent;
-  const zemin = filled ? (tema ? colors.dolgu : c) : 'transparent';
+  // Arkada tema dokusu varken (colors.dokulu) çerçeveli düğmenin içi kart renginde: doku düğmenin içinden görünmesin.
+  const zemin = filled ? (tema ? colors.dolgu : c) : colors.dokulu ? colors.card : 'transparent';
   const yazi = tema ? colors.text : filled ? '#fff' : c;
   return (
     <Pressable

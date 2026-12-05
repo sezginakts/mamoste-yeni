@@ -10,7 +10,7 @@ import { studentPatternStats, weakSuggestion, homeworkStatus, accColor, classPat
 import { ogrenciOzeti } from '../../teacher/degerlendirme';
 import OturmaPlani from '../../teacher/OturmaPlani';
 import { AHSAP, useSinif } from '../../teacher/sinifTema';
-import PuanPenceresi from '../../teacher/PuanPenceresi';
+import PuanPenceresi, { puanSayaci } from '../../teacher/PuanPenceresi';
 import { Header, Card, SectionTitle, Field, SmallButton, Chip, Empty, formatDate, confirmAction, HW_DELETE_MSG, sinifAdiBicim, SINIF_ALANI } from '../../teacher/ui';
 import { hwSummary } from '../../utils/homework';
 import { dayKey } from '../../utils/helpers';
@@ -87,10 +87,10 @@ export default function TeacherClassScreen({ route, navigation }) {
     <View style={{ flex: 1, backgroundColor: SINIF.zemin }}>
       {/* Sınıf ekranı nostaljik temada (teacher/sinifTema.js); başlıkta düğme yok (Tahta düğmesi kaldırıldı, kullanıcı kararı) */}
       <Header title={cls.name} subtitle={`${all.length} öğrenci`} onBack={() => navigation.goBack()} renk={{ zemin: SINIF.zemin, yazi: SINIF.yazi, soluk: SINIF.soluk, cizgi: SINIF.zemin }} />
-      <View style={[st.tabs, { borderColor: SINIF.duvar + '55' }]}>
+      <View style={[st.tabs, { borderColor: SINIF.duvar + '55' }, colors.bgDolu ? { backgroundColor: colors.bgDolu } : null]}>
         {[['plan', '🪑 Sınıf'], ['students', `👥 Öğrenciler (${all.length})`], ['homework', `📝 Ödevler (${cls.homeworks.length})`]].map(([k, l]) => (
-          <Pressable key={k} onPress={() => setTab(k)} style={[st.tab, tab === k && { borderBottomColor: AHSAP.tabla, backgroundColor: SINIF.duvar + '12' }]}>
-            <Text style={{ color: tab === k ? SINIF.yazi : SINIF.soluk, fontWeight: '800' }}>{l}</Text>
+          <Pressable key={k} onPress={() => setTab(k)} style={[st.tab, tab === k && { borderBottomColor: SINIF.sekme || AHSAP.tabla, backgroundColor: colors.dugme || SINIF.duvar + '12' }]}>
+            <Text style={{ color: tab === k ? (colors.dugme ? '#F7F1E3' : SINIF.yazi) : SINIF.soluk, fontWeight: '800' }}>{l}</Text>
           </Pressable>
         ))}
       </View>
@@ -101,9 +101,9 @@ export default function TeacherClassScreen({ route, navigation }) {
             {/* Açılış: oturma planı (öğretmen gözüyle). Öğrenciye dokun → öğrenci penceresi. */}
             {/* Boş sınıf: kroki yine görünür, sıralara dokunarak öğrenci eklenir; toplu liste için tek satır. */}
             {all.length === 0 ? (
-              <Pressable onPress={openImport} style={[st.bilgiSatiri, { borderColor: col, backgroundColor: col + '14' }]} accessibilityRole="button">
+              <Pressable onPress={openImport} style={[st.bilgiSatiri, { borderColor: col, backgroundColor: colors.dokulu ? colors.card : col + '14' }]} accessibilityRole="button">
                 <Text style={{ color: colors.text, fontWeight: '800', flex: 1 }}>📄 Sıralara dokunarak ekle ya da listeyi dosyadan al</Text>
-                <Text style={{ color: col, fontWeight: '900' }}>Liste →</Text>
+                <Text style={{ color: colors.dokulu ? colors.accentDeep : col, fontWeight: '900' }}>Liste →</Text>
               </Pressable>
             ) : null}
             <OturmaPlani classId={classId} renk={col} uyarili={uyarili} onOgrenci={(s) => setPencere(s.id)} onSurukle={setKaydir} />
@@ -136,6 +136,7 @@ export default function TeacherClassScreen({ route, navigation }) {
                     <View style={st.gridRow}>
                       <Text style={[st.nameCol, st.headCell, { color: colors.textMuted }]}>Öğrenci</Text>
                       <Text style={[st.numCol, st.headCell, { color: colors.textMuted }]}>Ödev</Text>
+                      <Text style={[st.puanCol, st.headCell, { color: colors.textMuted }]}>+ / −</Text>
                       {ciktiVar ? <Text style={[st.numCol, st.headCell, { color: colors.textMuted }]}>Çıktı</Text> : null}
                       {(drills ? cols : []).map((p) => (
                         <Text key={p.id} style={[st.cell, st.headCell, { color: p.color }]} numberOfLines={2}>
@@ -158,6 +159,17 @@ export default function TeacherClassScreen({ route, navigation }) {
                         <Text style={[st.numCol, { color: oz.odev.geciken.length ? UYARI : colors.text, fontWeight: '800' }]}>
                           {oz.odev.beklenen ? `${oz.odev.yapilan}/${oz.odev.beklenen}` : '—'}
                         </Text>
+                        {/* Artı / eksi sayacı (öğrenci penceresindekiyle aynı: Sıfırla'dan sonrası) — 2026-12-05 kullanıcı isteği */}
+                        {(() => {
+                          const p = puanSayaci(s);
+                          return (
+                            <Text style={[st.puanCol, { fontWeight: '800' }]}>
+                              <Text style={{ color: p.arti ? colors.success : colors.textFaint }}>+{p.arti}</Text>
+                              <Text style={{ color: colors.textFaint }}> / </Text>
+                              <Text style={{ color: p.eksi ? colors.danger : colors.textFaint }}>−{Math.abs(p.eksi)}</Text>
+                            </Text>
+                          );
+                        })()}
                         {ciktiVar ? (
                           <Text style={[st.numCol, { color: colors.text, fontWeight: '800' }]}>
                             {oz.cikti.toplam ? `${oz.cikti.kazanmis}/${oz.cikti.toplam}` : '—'}
@@ -175,7 +187,7 @@ export default function TeacherClassScreen({ route, navigation }) {
                   </View>
                 </ScrollView>
                 <Text style={{ color: colors.textFaint, fontSize: font.tiny, marginTop: spacing.sm }}>
-                  Ödev: teslim edilen / son günü geçen{ciktiVar ? ' · Çıktı: testlerde kazanılan / soru gelen öğrenme çıktısı' : ''}. Öğrenciye dokun: puan, not, ayarlar.
+                  Ödev: teslim edilen / son günü geçen · + / −: artı ve eksi (sıfırladıktan sonrası){ciktiVar ? ' · Çıktı: testlerde kazanılan / soru gelen öğrenme çıktısı' : ''}. Öğrenciye dokun: puan, not, ayarlar.
                 </Text>
               </>
             ) : null}
@@ -292,6 +304,7 @@ const st = StyleSheet.create({
   headCell: { fontSize: 10, fontWeight: '800', textAlign: 'center' },
   nameCol: { width: 200, paddingRight: 6, textAlign: 'left' },
   numCol: { width: 56, textAlign: 'center', fontSize: font.small },
+  puanCol: { width: 72, textAlign: 'center', fontSize: font.small },
   cell: { width: CELL + 18 },
   dot: { width: CELL, height: CELL, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   dotT: { color: '#fff', fontSize: 11, fontWeight: '900' },

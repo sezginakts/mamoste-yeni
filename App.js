@@ -6,17 +6,20 @@ import { View, ActivityIndicator, StyleSheet, KeyboardAvoidingView, Platform } f
 import { useFonts } from 'expo-font';
 import { FONT_YUKLEME } from './src/theme/fontAilesi';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import KlavyeKaydir from './src/components/KlavyeKaydir';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer, DefaultTheme, DarkTheme, createNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { ProgressProvider, useProgress } from './src/context/ProgressContext';
-import { ThemeProvider, useTheme, sinifTemali } from './src/context/ThemeContext';
+import { ThemeProvider, useTheme, sinifTemali, AnaSayfaTemasi, useEtkinTema } from './src/context/ThemeContext';
+import { useAnaSayfaTemasi, SANAT_YOK, VARSAYILAN_ANA_TEMA } from './src/teacher/anaSayfaTemasi';
 import { warmUpVoices } from './src/utils/tts';
 import { dikeyKilitle } from './src/utils/orientation';
 
 import ErrorBoundary from './src/components/ErrorBoundary';
+import TemaZemini from './src/components/TemaZemini';
 import HomeScreen from './src/screens/HomeScreen';
 import StudyScreen from './src/screens/StudyScreen';
 import ResultScreen from './src/screens/ResultScreen';
@@ -110,6 +113,27 @@ const Premiumlu = {
 };
 
 const Stack = createNativeStackNavigator();
+// Öğretmenin seçtiği tema (Ayarlar → Tema; varsayılan Kübist) BÜTÜN öğretmen ekranlarına uygulanır (2026-12-04,
+// kullanıcı isteği). Öğrencide uygulama teması (aydınlık / karanlık + renk) aynen kalır.
+// Öğrencide yalnız Kübist (VARSAYILAN) ya da düz Mercan / Turkuaz (Ayarlar → Tema; 2026-12-05 kullanıcı isteği).
+function OgretmenTemasi({ children }) {
+  const { role } = useRole();
+  const etkin = useEtkinTema();
+  const sanat = useAnaSayfaTemasi();
+  const tema = role === 'teacher' ? etkin : sanat !== SANAT_YOK ? VARSAYILAN_ANA_TEMA : null;
+  if (!tema) return children;
+  return (
+    <AnaSayfaTemasi tema={tema} uygulama>
+      {children}
+    </AnaSayfaTemasi>
+  );
+}
+
+// Her ekranın arkasında temanın zemini (components/TemaZemini): Ekose gibi `hepsine` temada doku bütün ekranlarda.
+// Ana sayfa dokuyu kendi çizer (içerikle kayar), oyun oynatıcı tam ekran WebView — ikisi sarılmaz.
+const SARILMAZ = { Home: true, ActivityPlay: true };
+const ekranZemini = ({ children, route }) => (SARILMAZ[route.name] ? children : <TemaZemini>{children}</TemaZemini>);
+
 const navRef = createNavigationContainerRef();
 
 function RootNavigator() {
@@ -240,7 +264,7 @@ function RootNavigator() {
       }}
     >
       <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
-      <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+      <Stack.Navigator screenLayout={ekranZemini} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
         <Stack.Screen name="Home" component={isTeacher ? TeacherHomeScreen : HomeScreen} />
         <Stack.Screen name="Learn" component={LearnScreen} />
         <Stack.Screen name="Study" component={StudyScreen} />
@@ -332,12 +356,14 @@ export default function App() {
                       <DeskProvider>
                           {/* Klavye açılınca tüm ekran (oyunlar dahil) klavyenin üstüne sığsın.
                               Android tam ekran (edge-to-edge) düzende pencere kendiliğinden küçülmüyor; iOS'ta hiç küçülmez. */}
+                          <OgretmenTemasi>
                           <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
-                            <RootNavigator />
+                            <KlavyeKaydir><RootNavigator /></KlavyeKaydir>
                           </KeyboardAvoidingView>
                           <ConfirmHost />
                           <BellOverlay />
                           <ReviewScheduler />
+                          </OgretmenTemasi>
                       </DeskProvider>
                     </PlanProvider>
                   </TeacherProvider>

@@ -4,33 +4,40 @@ import StatusBarCover from '../components/StatusBarCover';
 import Collapsible from '../components/Collapsible';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, spacing, font } from '../theme';
-import { useTheme, useThemedStyles, ACCENTS, KARANLIK_TONLAR } from '../context/ThemeContext';
+import { useTheme, useThemedStyles, ACCENTS } from '../context/ThemeContext';
 import { useRole } from '../context/RoleContext';
 import { useAuth } from '../context/AuthContext';
 import { useTeacher } from '../teacher/TeacherContext';
 import { useDesk } from '../teacher/DeskContext';
 import { useProgress } from '../context/ProgressContext';
 import { confirmAction, notify } from '../teacher/ui';
+import { KartDama } from '../components/AnaSayfaDekor';
 import { GIZLILIK_URL, DESTEK_URL, sayfaAc } from '../utils/links';
 import { ringBell } from '../components/BellOverlay';
 import { bellsRolling, MAX_BELLS, ZIL_SESLERI, zilSesi, playBell } from '../utils/bell';
 import { usePremium, premiumTest } from '../premium/premium';
-
-const THEMES = [
-  { key: 'light', label: 'Aydınlık', emoji: '☀️' },
-  { key: 'dark', label: 'Karanlık', emoji: '🌙' },
-];
+import { ANA_SAYFA_TEMALARI, ANA_TEMA_PALET, useAnaSayfaTemasi, anaSayfaTemasiSec, SANAT_YOK, VARSAYILAN_ANA_TEMA } from '../teacher/anaSayfaTemasi';
 
 export default function SettingsScreen({ navigation }) {
   const insets = useSafeAreaInsets();
-  const { colors, mode, setThemeMode, accent, setAccent, darkTone, setDarkTone } = useTheme();
+  const { colors, shadow, mode, setThemeMode, accent, setAccent } = useTheme();
+  // Arkada tema dokusu varken (Ekose): bölümler temanın kartı (gölge, kenarsız, üstte dama şeridi), seçili düğme
+  // ana sayfa bandının yeşili (colors.dugme), iç satırlar kart tonu — kahverengi zemin kart içine düşmesin.
+  const AT = colors.dokulu && colors.anaTema ? ANA_TEMA_PALET[colors.anaTema] : null;
+  const bolumEk = AT ? [shadow, AT.kart, AT.kartDama && { paddingTop: spacing.md + 10 }] : null;
+  const bolumUst = AT && AT.kartDama ? <KartDama tema={colors.anaTema} yaricap={AT.kart && AT.kart.borderRadius != null ? AT.kart.borderRadius : radius.lg} /> : null;
+  const aktif = colors.dugme ? { borderColor: colors.dugme, backgroundColor: colors.dugme } : { borderColor: colors.accent, backgroundColor: colors.accent + (mode === 'dark' ? '33' : '1A') };
+  const aktifYazi = { color: colors.dugme ? '#F7F1E3' : colors.accent };
   // Premium (öğretmen): zil sesi ve tema rengi seçimi kilitliyken 🔒 → Premium ekranı. 6 ay dolmadan 7 gün öncesine kadar görünmez.
   const premium = usePremium();
   const kilit = premium.kilitli;
   const premiumaGit = () => navigation.navigate('Premium');
   const styles = useThemedStyles(makeStyles);
   // Rol kalıcıdır (yalnız yönetici sıfırlar); branş her öğretmen için değiştirilebilir, her branşın verisi ayrıdır.
+  const anaTema = useAnaSayfaTemasi(); // öğretmen ana sayfası teması
   const { role, branch, branchId, myBranchObjects, switchBranch, makePrimary, resetRole, resetBranch, fixedRole } = useRole();
+  // Sanat teması (Kübist, Ekose…) açık mı: öğretmende açıkken aydınlık/karanlık ve uygulama rengi etkisiz.
+  const sanatAcik = anaTema !== SANAT_YOK; // öğrencide de Kübist (2026-12-05)
   const auth = useAuth();
   const t = useTeacher();
   const desk = useDesk();
@@ -89,7 +96,7 @@ export default function SettingsScreen({ navigation }) {
   return (
     <View style={styles.screen}>
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: spacing.lg, paddingTop: insets.top + spacing.md, paddingBottom: spacing.xxl }}>
-      <View style={styles.header}>
+      <View style={[styles.header, colors.dokulu && { backgroundColor: colors.bgDolu, marginHorizontal: -spacing.lg, marginTop: -(insets.top + spacing.md), paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border }]}>
         <Pressable onPress={() => navigation.goBack()} hitSlop={12}>
           <Text style={styles.back}>‹ Geri</Text>
         </Pressable>
@@ -108,7 +115,7 @@ export default function SettingsScreen({ navigation }) {
 
       {/* Bütün başlıklar açılır-kapanır (2026-11-27, kullanıcı isteği; Collapsible: varsayılan kapalı, hatırlanmaz). */}
       {/* Kullanım modu */}
-      <Collapsible title="Kullanım Modu" defaultOpen style={styles.bolum} titleStyle={styles.bolumBaslik}>
+      <Collapsible title="Kullanım Modu" defaultOpen style={[styles.bolum, bolumEk]} ust={bolumUst} titleStyle={styles.bolumBaslik}>
       <View style={[styles.toggleRow, styles.kucukSatir]}>
         <Text style={[styles.toggleLabel, styles.kucukYazi, { flex: 1 }]}>{role === 'teacher' ? '👩‍🏫 Öğretmen' : '🎒 Öğrenci'}</Text>
       </View>
@@ -161,64 +168,40 @@ export default function SettingsScreen({ navigation }) {
       ) : null}
       </Collapsible>
 
-      {/* Tema: aydınlık/karanlık + altında karanlıkta "Karanlık ton", aydınlıkta "Uygulama rengi" (tek başlık, 2026-11-27) */}
-      <Collapsible title="Tema" defaultOpen style={styles.bolum} titleStyle={styles.bolumBaslik}>
-      <View style={styles.goalRow}>
-        {THEMES.map((t) => {
-          const active = mode === t.key;
-          return (
-            <Pressable key={t.key} onPress={() => setThemeMode(t.key)} style={[styles.themeChip, styles.temaChip, active && { borderColor: colors.accent, backgroundColor: colors.accent + (mode === 'dark' ? '33' : '1A') }]}>
-              <Text style={styles.themeEmoji}>{t.emoji}</Text>
-              <Text style={[styles.themeLabel, { fontSize: 13.5 }, active && { color: colors.accent }]}>{t.label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      {/* Uygulama rengi — karanlıkta onun yerine karanlık ton (karanlık tema mercan/turkuaz kullanmaz, 2026-11-27) */}
-      {mode === 'dark' ? (
-        <>
-          <Text style={styles.altBaslik}>Karanlık ton</Text>
-          <View style={styles.accentRow}>
-            {Object.entries(KARANLIK_TONLAR).map(([key, k]) => {
-              const active = darkTone === key;
-              const kilitliTon = kilit && !active;
-              return (
-                <Pressable key={key} onPress={() => (kilitliTon ? premiumaGit() : setDarkTone(key))} style={styles.accentItem} accessibilityRole="radio" accessibilityState={{ selected: active }} accessibilityLabel={k.label}>
-                  <View style={[styles.accentDot, { backgroundColor: k.ornek, borderColor: active ? colors.text : k.vurgu + '88' }]}>
-                    <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: k.vurgu }} />
-                  </View>
-                  <Text style={[styles.accentLabel, active && { color: colors.text, fontWeight: '800' }]} numberOfLines={1}>{kilitliTon ? '🔒 ' : ''}{k.label}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </>
-      ) : null}
-      {mode !== 'dark' ? <Text style={styles.altBaslik}>Uygulama rengi</Text> : null}
-      {mode !== 'dark' ? (
+      {/* Tema: TEK liste, alt başlık yok, Kübist (varsayılan) en başta (2026-12-05, kullanıcı kararı). Mercan / Turkuaz = uygulama rengi (öğretmende
+          aydınlık sanat konsepti Suluboya / Ebru), dokununca sanat teması kapanır; ardından sanat temaları (yalnız öğretmen). */}
+      <Collapsible title="Tema" defaultOpen style={[styles.bolum, bolumEk]} ust={bolumUst} titleStyle={styles.bolumBaslik}>
       <View style={styles.accentRow}>
-        {Object.entries(ACCENTS).map(([key, a]) => {
-          const active = accent === key;
-          const kilitliRenk = kilit && !active;
-          const c = mode === 'dark' ? a.dark : a.light;
-          return (
-            <Pressable key={key} onPress={() => (kilitliRenk ? premiumaGit() : setAccent(key))} style={styles.accentItem} accessibilityRole="radio" accessibilityState={{ selected: active }} accessibilityLabel={a.label}>
-              <View style={[styles.accentDot, { backgroundColor: c, borderColor: active ? colors.text : 'transparent' }]}>
-                {active ? <Text style={{ color: '#fff', fontWeight: '900' }}>✓</Text> : null}
-              </View>
-              <Text style={[styles.accentLabel, active && { color: colors.text, fontWeight: '800' }]} numberOfLines={1}>{kilitliRenk ? '🔒 ' : ''}{a.label}</Text>
-            </Pressable>
-          );
-        })}
+        {[
+          ...ANA_SAYFA_TEMALARI.filter((t) => t.id === VARSAYILAN_ANA_TEMA).map((t) => ({ id: t.id, ad: t.ad, ornek: ANA_TEMA_PALET[t.id].ornek, active: role === 'teacher' ? anaTema === t.id : sanatAcik, kilitli: false, sec: () => anaSayfaTemasiSec(t.id) })),
+          ...Object.entries(ACCENTS).map(([key, a]) => ({
+            id: 'renk-' + key,
+            ad: a.label,
+            ornek: role === 'teacher' ? ANA_TEMA_PALET[key === 'ocean' ? 'ebru' : 'suluboya'].ornek : [a.light, a.light, a.light, a.light],
+            active: !sanatAcik && accent === key,
+            kilitli: kilit && accent !== key,
+            sec: () => { setThemeMode('light'); setAccent(key); anaSayfaTemasiSec(SANAT_YOK); },
+          })),
+          ...(role === 'teacher'
+            ? ANA_SAYFA_TEMALARI.filter((t) => t.id !== VARSAYILAN_ANA_TEMA).map((t) => ({ id: t.id, ad: t.ad, ornek: ANA_TEMA_PALET[t.id].ornek, active: anaTema === t.id, kilitli: false, sec: () => anaSayfaTemasiSec(t.id) }))
+            : []),
+        ].map((t) => (
+          <Pressable key={t.id} onPress={() => (t.kilitli ? premiumaGit() : t.sec())} style={[styles.accentItem, { width: 70 }]} accessibilityRole="radio" accessibilityState={{ selected: t.active }} accessibilityLabel={`Tema: ${t.ad}`}>
+            <View style={[styles.accentDot, { width: 40, height: 40, borderRadius: 10, flexDirection: 'row', flexWrap: 'wrap', overflow: 'hidden', borderColor: t.active ? colors.text : colors.border }]}>
+              {t.ornek.map((c, i) => (
+                <View key={i} style={{ width: '50%', height: '50%', backgroundColor: c }} />
+              ))}
+            </View>
+            <Text style={[styles.accentLabel, t.active && { color: colors.text, fontWeight: '800' }]} numberOfLines={1}>{t.kilitli ? '🔒 ' : ''}{t.ad}</Text>
+          </Pressable>
+        ))}
       </View>
-      ) : null}
       </Collapsible>
 
       {/* Ders zili: ders saatlerinde bildirim + uygulama açıksa zil animasyonu */}
       {role === 'teacher' ? (
         <>
-          <Collapsible title="Ders Zili" style={styles.bolum} titleStyle={styles.bolumBaslik}>
+          <Collapsible title="Ders Zili" style={[styles.bolum, bolumEk]} ust={bolumUst} titleStyle={styles.bolumBaslik}>
           <View style={styles.goalRow}>
             {[
               ['off', 'Kapalı'],
@@ -227,8 +210,8 @@ export default function SettingsScreen({ navigation }) {
             ].map(([k, l]) => {
               const active = desk.bell.mode === k;
               return (
-                <Pressable key={k} onPress={() => desk.setBell({ mode: k })} style={[styles.themeChip, styles.temaChip, active && { borderColor: colors.accent, backgroundColor: colors.accent + (mode === 'dark' ? '33' : '1A') }]}>
-                  <Text style={[styles.themeLabel, { fontSize: 13 }, active && { color: colors.accent }]}>{l}</Text>
+                <Pressable key={k} onPress={() => desk.setBell({ mode: k })} style={[styles.themeChip, styles.temaChip, active && aktif]}>
+                  <Text style={[styles.themeLabel, { fontSize: 13 }, active && aktifYazi]}>{l}</Text>
                 </Pressable>
               );
             })}
@@ -270,9 +253,9 @@ export default function SettingsScreen({ navigation }) {
                   accessibilityRole="radio"
                   accessibilityState={{ selected: active }}
                   accessibilityLabel={`Zil sesi: ${z.ad}`}
-                  style={[styles.themeChip, styles.sesChip, styles.temaChip, active && { borderColor: colors.accent, backgroundColor: colors.accent + (mode === 'dark' ? '33' : '1A') }]}
+                  style={[styles.themeChip, styles.sesChip, styles.temaChip, active && aktif]}
                 >
-                  <Text style={[styles.themeLabel, { fontSize: 13 }, active && { color: colors.accent }]}>{kilitliSes ? '🔒 ' : active ? '🔔 ' : '♪ '}{z.ad}</Text>
+                  <Text style={[styles.themeLabel, { fontSize: 13 }, active && aktifYazi]}>{kilitliSes ? '🔒 ' : active ? '🔔 ' : '♪ '}{z.ad}</Text>
                 </Pressable>
               );
             })}
@@ -287,7 +270,7 @@ export default function SettingsScreen({ navigation }) {
 
       {/* En alt: Yedek → Çıkış yap → Hesabımı sil (sırasıyla) */}
       {role === 'teacher' ? (
-        <Collapsible title="Veriler" style={styles.bolum} titleStyle={styles.bolumBaslik}>
+        <Collapsible title="Veriler" style={[styles.bolum, bolumEk]} ust={bolumUst} titleStyle={styles.bolumBaslik}>
           <Pressable onPress={() => navigation.navigate('TeacherBackup')} style={styles.toggleRow}>
             <Text style={[styles.toggleLabel, { flex: 1 }]}>💾 Yedek</Text>
             <Text style={[styles.back, { fontSize: 13 }]}>›</Text>
@@ -314,7 +297,7 @@ export default function SettingsScreen({ navigation }) {
           ) : null}
         </Collapsible>
       ) : ogrenciBagli ? (
-        <Collapsible title="Veriler" style={styles.bolum} titleStyle={styles.bolumBaslik}>
+        <Collapsible title="Veriler" style={[styles.bolum, bolumEk]} ust={bolumUst} titleStyle={styles.bolumBaslik}>
           <Pressable onPress={verileriSil} disabled={siliniyor} style={styles.toggleRow} accessibilityRole="button">
             <Text style={[styles.toggleLabel, { flex: 1, color: colors.danger }]}>{siliniyor ? 'Veriler siliniyor…' : '🗑 Verilerimi sil'}</Text>
           </Pressable>
@@ -322,7 +305,7 @@ export default function SettingsScreen({ navigation }) {
       ) : null}
 
       {/* Hakkında: gizlilik politikası ve destek her iki uygulamada da buradan açılır (App Store 5.1.1(i)). */}
-      <Collapsible title="Hakkında" style={styles.bolum} titleStyle={styles.bolumBaslik}>
+      <Collapsible title="Hakkında" style={[styles.bolum, bolumEk]} ust={bolumUst} titleStyle={styles.bolumBaslik}>
       <Pressable onPress={() => sayfaAc(GIZLILIK_URL)} style={styles.toggleRow} accessibilityRole="link" accessibilityLabel="Gizlilik politikası">
         <Text style={[styles.toggleLabel, { flex: 1 }]}>🔒 Gizlilik politikası</Text>
         <Text style={[styles.back, { fontSize: 13 }]}>›</Text>
@@ -376,7 +359,7 @@ export default function SettingsScreen({ navigation }) {
       ) : null}
       <Text style={styles.author}>Sezgin AKTAŞ</Text>
     </ScrollView>
-    <StatusBarCover color={colors.bg} />
+    <StatusBarCover color={colors.bgDolu || colors.bg} />
     </View>
   );
 }
@@ -384,13 +367,13 @@ export default function SettingsScreen({ navigation }) {
 const makeStyles = (colors, shadow) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.lg },
-  themeChip: { flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.bg, borderRadius: radius.md, paddingVertical: spacing.md, borderWidth: 2, borderColor: colors.border },
+  themeChip: { flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.dokulu ? colors.cardSoft : colors.bg, borderRadius: radius.md, paddingVertical: spacing.md, borderWidth: 2, borderColor: colors.border },
   themeEmoji: { fontSize: 16 },
   temaChip: { paddingVertical: 9, borderWidth: 1.5, gap: 6 },
   kucukSatir: { paddingVertical: 9 },
   kucukYazi: { fontSize: 13.5 },
   kucukBrans: { paddingVertical: 7 },
-  accentRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, backgroundColor: colors.bg, borderRadius: radius.md, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.border },
+  accentRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, backgroundColor: colors.dokulu ? colors.cardSoft : colors.bg, borderRadius: radius.md, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.border },
   accentItem: { width: 60, alignItems: 'center' },
   accentDot: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   accentLabel: { color: colors.textMuted, fontSize: font.tiny, marginTop: 4 },
@@ -409,7 +392,7 @@ const makeStyles = (colors, shadow) => StyleSheet.create({
   goalChip: { flex: 1, backgroundColor: colors.card, borderRadius: radius.md, paddingVertical: spacing.md, alignItems: 'center', borderWidth: 2, borderColor: colors.border },
   goalNum: { color: colors.text, fontSize: font.h2, fontWeight: '900' },
   goalLabel: { color: colors.textMuted, fontSize: font.tiny },
-  toggleRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg, borderRadius: radius.md, padding: spacing.md, borderWidth: 1, borderColor: colors.border },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.dokulu ? colors.cardSoft : colors.bg, borderRadius: radius.md, padding: spacing.md, borderWidth: 1, borderColor: colors.border },
   toggleLabel: { color: colors.text, fontSize: 14.5, fontWeight: '700' },
   branchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderWidth: 1.5, borderRadius: radius.sm, paddingHorizontal: spacing.md, paddingVertical: 10, marginTop: 6 },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },

@@ -156,7 +156,7 @@ export default function BranchSelectScreen() {
           </View>
         ) : null}
       </ScrollView>
-      <View style={[st.footer, { backgroundColor: colors.bg, paddingBottom: insets.bottom + spacing.md }]}>
+      <View style={[st.footer, { backgroundColor: colors.bgDolu || colors.bg, paddingBottom: insets.bottom + spacing.md }]}>
         <Button
           title={picked.length ? `${picked.length} dersle devam et` : 'Ders seç'}
           disabled={!picked.length}

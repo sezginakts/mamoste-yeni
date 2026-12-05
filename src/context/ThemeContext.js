@@ -2,8 +2,9 @@
 // Tercih AsyncStorage'da saklanır; tüm ekranlar useTheme() ile aktif paleti alır.
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { PALETTES, makeShadow, setAccentNow, setKaranlikNow } from '../theme';
+import { PALETTES, makeShadow, setAccentNow, setKaranlikNow, setTemaSinifNow } from '../theme';
 import { usePremium } from '../premium/premium';
+import { ANA_TEMA_PALET, temaDuzeyRenkleri, useAnaSayfaTemasi, etkinTema } from '../teacher/anaSayfaTemasi';
 
 const KEY = '@ingapp/theme/v1';
 const ACCENT_KEY = '@ingapp/accent/v1';
@@ -57,12 +58,15 @@ export function ThemeProvider({ children }) {
   const [loaded, setLoaded] = useState(false);
   // Tema rengi / karanlık ton seçimi Premium'da (premium.js): kilitliyken varsayılan renkler kullanılır, seçim silinmez.
   const { kilitli } = usePremium();
+  // Sanat teması değişince (ya da kapanınca) bu palet yeniden kurulsun: sınıf / vurgu renkleri temadan kalmasın.
+  const sanat = useAnaSayfaTemasi();
 
   useEffect(() => {
     (async () => {
       try {
         const [saved, acc, tn] = await Promise.all([AsyncStorage.getItem(KEY), AsyncStorage.getItem(ACCENT_KEY), AsyncStorage.getItem(TON_KEY)]);
-        if (saved === 'light' || saved === 'dark') setMode(saved);
+        // Karanlık mod KALDIRILDI (2026-12-05, kullanıcı kararı): kayıtlı 'dark' yok sayılır, uygulama hep aydınlık.
+        // (Gotik gibi koyu sanat teması kendi modunu AnaSayfaTemasi'nda verir.)
         if (acc && ACCENTS[acc]) setAccentState(acc);
         if (tn && KARANLIK_TONLAR[tn]) setTonState(tn);
       } catch (e) {}
@@ -82,12 +86,12 @@ export function ThemeProvider({ children }) {
     AsyncStorage.setItem(TON_KEY, t).catch(() => {});
   };
 
-  const setThemeMode = (m) => {
-    setMode(m);
-    AsyncStorage.setItem(KEY, m).catch(() => {});
+  const setThemeMode = () => {
+    setMode('light');
+    AsyncStorage.setItem(KEY, 'light').catch(() => {});
   };
 
-  const toggleTheme = () => setThemeMode(mode === 'light' ? 'dark' : 'light');
+  const toggleTheme = () => setThemeMode('light');
   const temaKilitli = kilitli;
 
   const value = useMemo(() => {
@@ -99,6 +103,7 @@ export function ThemeProvider({ children }) {
     const b = ACCENTS[a.second];
     // Sınıf renkleri (theme.js → gradeColor, classColorFor) karanlıkta yumuşak tonlara döner; ilk çizimden önce kurulmalı.
     setKaranlikNow(dark, dark ? (KARANLIK_TONLAR[ton] || KARANLIK_TONLAR[DEFAULT_TON]).sinif : null);
+    setTemaSinifNow(null); // öğretmen teması (AnaSayfaTemasi) yeniden kurar
     if (dark) {
       // KARANLIK TEMA (2026-11-27, kullanıcı isteği): mercan / turkuaz YOK — seçilen tema rengi ne olursa olsun koyu
       // lacivert zemine uygun tek takım: koyu lacivert üst bant, lavanta vurgu, açık mavi ikinci renk; doğru/yanlış
@@ -141,8 +146,8 @@ export function ThemeProvider({ children }) {
       onAccent: a.darkInk ? a.ink : '#FFFFFF',
     };
     setAccentNow(a.light, b.light);
-    return { mode, colors, shadow: makeShadow(colors), setThemeMode, toggleTheme, accent, setAccent, darkTone: ton, setDarkTone, temaKilitli, loaded };
-  }, [mode, secilenRenk, secilenTon, loaded, kilitli]);
+    return { mode, secilenMod: mode, colors, shadow: makeShadow(colors), setThemeMode, toggleTheme, accent, setAccent, darkTone: ton, setDarkTone, temaKilitli, loaded };
+  }, [mode, secilenRenk, secilenTon, loaded, kilitli, sanat]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
@@ -172,6 +177,10 @@ export function SinifTemasi({ children }) {
   const ust = useTheme();
   const value = useMemo(() => {
     if (ust.mode === 'dark') return ust;
+    // Zemini bütün uygulamaya yayılan öğretmen teması (palet `hepsine`, Ekose): sınıf ekranları da o temada
+    // (2026-12-04 kullanıcı isteği: "tüm uygulamaya yay sınıf dahil").
+    const AT = ust.colors.anaTema && ANA_TEMA_PALET[ust.colors.anaTema];
+    if (AT && AT.hepsine) return ust;
     const colors = {
       ...ust.colors,
       bg: SINIF_RENK.zemin,
@@ -188,11 +197,25 @@ export function SinifTemasi({ children }) {
       primary: SINIF_RENK.vurgu,
       primaryDark: SINIF_RENK.vurguKoyu,
       accentDeep: SINIF_RENK.vurgu,
+      anaTema: undefined, // öğretmen temasının kart biçimi sınıf ekranlarına geçmesin
     };
     return { ...ust, colors, shadow: makeShadow(colors) };
   }, [ust]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
+// Ekranın zemini saydam (components/TemaZemini): arkadaki tema dokusu görünsün diye colors.bg = 'transparent';
+// düz zemin gereken yerler (alt düğme şeridi, pencere, giriş kutusu, durum çubuğu örtüsü) colors.bgDolu || colors.bg kullanır;
+// colors.dokulu = arkada doku var: çerçeveli (içi boş) düğmeler kart renginde dolu, başlık bandı düz (teacher/ui.js).
+// acik false iken palet aynen geçer (ağaç yapısı değişmesin — tema değişince ekran yeniden kurulmasın).
+export function ZeminSaydam({ acik, children }) {
+  const ust = useTheme();
+  const value = useMemo(
+    () => (acik ? { ...ust, colors: { ...ust.colors, bg: 'transparent', bgDolu: ust.colors.bg, dokulu: true, dugme: (ANA_TEMA_PALET[ust.colors.anaTema] || {}).dugme } } : ust),
+    [ust, acik]
+  );
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+
 // Ekranı sınıf temasıyla sarar (App.js'te sınıf ekranları kaydedilirken).
 export const sinifTemali = (Ekran) => {
   const Sarili = (props) => (
@@ -203,3 +226,36 @@ export const sinifTemali = (Ekran) => {
   Sarili.displayName = `SinifTemali(${Ekran.displayName || Ekran.name || 'Ekran'})`;
   return Sarili;
 };
+
+// Öğretmen teması (teacher/anaSayfaTemasi.js: Kübist / Örgü / Gazete / Maske): paleti, gölgeyi ve kart biçimini
+// örter (aydınlık / karanlıktan bağımsız; tema kendi zeminini taşır). 2026-12-04'ten beri (kullanıcı: "bu temayı
+// uygulamadaki bütün pencerelere uygula") öğretmenin BÜTÜN ekranlarında: App.js → OgretmenTemasi (uygulama=true).
+// Ana sayfa yine kendisi de sarar (aynı tema, zararsız). Sınıf temalı ekranlar (SinifTemasi) kendi renklerinde kalır —
+// paleti `hepsine` olan tema (Ekose) hariç: o temanın zemini ve kart şeridi sınıf dahil her ekranda (components/TemaZemini).
+// colors.anaTema = tema kimliği (HomeTimetable, ana sayfa dekoru ve ui.Card buna bakar).
+// Öğretmenin etkin teması: Sanat seçiliyse o; değilse aydınlıkta uygulama rengine göre Suluboya / Ebru; karanlıkta yok.
+export function useEtkinTema() {
+  const sanat = useAnaSayfaTemasi();
+  const { secilenMod, mode, accent } = useTheme();
+  return etkinTema(sanat, secilenMod || mode, accent);
+}
+
+export function AnaSayfaTemasi({ tema, uygulama = false, children }) {
+  const ust = useTheme();
+  const value = useMemo(() => {
+    const P = ANA_TEMA_PALET[tema];
+    if (!P) return ust;
+    if (uygulama) {
+      // Uygulama geneli: sınıf renkleri (gradeColor…) ve kart çifti renkleri de temaya uysun (karanlık ton kapalı).
+      setKaranlikNow(P.mod === 'dark', null);
+      setAccentNow(P.renk.accent, P.renk.second);
+      setTemaSinifNow(temaDuzeyRenkleri(tema)); // sınıf kutuları her ekranda temanın sınıf renkleri
+    }
+    const mod = P.mod || 'light';
+    // Başarı / hata zeminleri: tema vermediyse temanın aydınlık / koyu oluşuna göre.
+    const zemin = mod === 'dark' ? { successSoft: '#1F3A33', dangerSoft: '#3D1A18' } : { successSoft: '#D5F2EE', dangerSoft: '#FBE1DD' };
+    const colors = { ...ust.colors, ...zemin, ...P.renk, anaTema: tema };
+    return { ...ust, mode: mod, colors, shadow: P.golge };
+  }, [ust, tema, uygulama]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}

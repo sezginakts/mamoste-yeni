@@ -30,7 +30,8 @@ export default function EvrakKulup({ visible, kulup, classes, ogretmen, onClose,
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [k, setK] = useState(kulup);
-  const [acik, setAcik] = useState(null); // açık sınıf (üye seçimi)
+  const [acik, setAcik] = useState(null); // seçili sınıf (üye seçimi)
+  const [menu, setMenu] = useState(false); // sınıf seçme menüsü açık mı
   const [elle, setElle] = useState('');
   const kaydir = useRef(null);
   // Klavye açılınca yazılan kutu klavyenin altında kalmasın: KeyboardAvoidingView (iki platformda da 'padding';
@@ -41,6 +42,7 @@ export default function EvrakKulup({ visible, kulup, classes, ogretmen, onClose,
     if (!visible) return;
     setK(kulup);
     setAcik(null);
+    setMenu(false);
     setElle('');
   }, [visible, kulup]);
 
@@ -61,10 +63,19 @@ export default function EvrakKulup({ visible, kulup, classes, ogretmen, onClose,
       .filter((s) => (s.nk || '').trim())
       .sort((a, b) => (+a.no || 1e9) - (+b.no || 1e9))
       .map((s) => ({ no: String(s.no || ''), ad: s.nk.trim(), sinif: c.name }));
+  const secSinif = classes.find((c) => c.id === acik) || null;
+  const secListe = secSinif ? ogrencileri(secSinif) : [];
+  const hepsiniDegistir = () => {
+    const hepsi = secListe.every(varMi);
+    if (hepsi) {
+      const cik = new Set(secListe.map(anahtar));
+      setK({ ...k, uyeler: uyeler.filter((x) => !cik.has(anahtar(x))), baskan: secListe.some((u) => u.ad === k.baskan) ? '' : k.baskan });
+    } else setK({ ...k, uyeler: [...uyeler, ...secListe.filter((u) => !varMi(u))] });
+  };
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top }}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} style={{ flex: 1, backgroundColor: colors.bgDolu || colors.bg, paddingTop: insets.top }}>
         <View style={[st.ust, { borderColor: colors.border }]}>
           <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button">
             <Text style={{ color: colors.textMuted, fontWeight: '800' }}>Vazgeç</Text>
@@ -149,32 +160,57 @@ export default function EvrakKulup({ visible, kulup, classes, ogretmen, onClose,
           )}
 
           <Text style={[st.baslik, { color: colors.textMuted }]}>SINIFLARIMDAN SEÇ</Text>
+          {/* Sınıf menüden seçilir (2026-12-05 kullanıcı isteği): "Sınıf seç ▾" → sınıf listesi; seçilen sınıfın öğrencileri işaretlenir. */}
           {classes.length ? (
-            classes.map((c) => {
-              const list = ogrencileri(c);
-              const secili = list.filter(varMi).length;
-              return (
-                <View key={c.id} style={[st.sinif, { backgroundColor: colors.card, borderColor: colors.border }]}>
-                  <Pressable onPress={() => setAcik(acik === c.id ? null : c.id)} style={st.sinifBas} accessibilityRole="button">
-                    <Text style={{ color: colors.text, fontWeight: '900', flex: 1 }}>{c.name}</Text>
-                    <Text style={{ color: colors.textMuted, fontSize: font.small }}>
-                      {list.length ? `${secili}/${list.length} seçili` : 'adı yazılı öğrenci yok'} {acik === c.id ? '▴' : '▾'}
-                    </Text>
-                  </Pressable>
-                  {acik === c.id
-                    ? list.map((u) => (
+            <>
+              <Pressable
+                onPress={() => setMenu(!menu)}
+                style={[st.secici, { backgroundColor: colors.card, borderColor: menu ? colors.accent : colors.border }]}
+                accessibilityRole="button"
+                accessibilityLabel="Sınıf seç"
+              >
+                <Text style={{ color: secSinif ? colors.text : colors.textMuted, fontWeight: '900', flex: 1 }}>{secSinif ? secSinif.name : 'Sınıf seç'}</Text>
+                <Text style={{ color: colors.textMuted, fontWeight: '900' }}>{menu ? '▴' : '▾'}</Text>
+              </Pressable>
+              {menu ? (
+                <View style={[st.menu, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                  {classes.map((c) => {
+                    const list = ogrencileri(c);
+                    const secili = list.filter(varMi).length;
+                    const bu = acik === c.id;
+                    return (
+                      <Pressable key={c.id} onPress={() => (setAcik(c.id), setMenu(false))} style={[st.menuSatir, bu && { backgroundColor: colors.accent + '1A' }]} accessibilityRole="menuitem">
+                        <Text style={{ color: colors.text, fontWeight: '800', flex: 1 }}>{c.name}</Text>
+                        <Text style={{ color: colors.textMuted, fontSize: font.small }}>{list.length ? (secili ? `${secili}/${list.length} seçili` : `${list.length} öğrenci`) : 'adı yazılı öğrenci yok'}</Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              ) : null}
+              {secSinif ? (
+                <View style={[st.sinif, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                  {secListe.length ? (
+                    <>
+                      <Pressable onPress={hepsiniDegistir} style={[st.ogr, { borderBottomWidth: 1, borderColor: colors.border }]} accessibilityRole="button">
+                        <Text style={{ color: colors.accent, fontWeight: '900', flex: 1 }}>{secListe.every(varMi) ? 'Hiçbirini seçme' : 'Hepsini seç'}</Text>
+                        <Text style={{ color: colors.textMuted, fontSize: font.small }}>{secListe.filter(varMi).length}/{secListe.length} seçili</Text>
+                      </Pressable>
+                      {secListe.map((u) => (
                         <Pressable key={anahtar(u)} onPress={() => degistir(u)} style={st.ogr} accessibilityRole="checkbox" accessibilityState={{ checked: varMi(u) }}>
                           <Text style={{ fontSize: 16 }}>{varMi(u) ? '☑' : '☐'}</Text>
                           <Text style={{ color: colors.text, flex: 1 }}>{u.ad}</Text>
                           <Text style={{ color: colors.textMuted, fontSize: font.small }}>{u.no}</Text>
                         </Pressable>
-                      ))
-                    : null}
+                      ))}
+                    </>
+                  ) : (
+                    <Text style={{ color: colors.textMuted, padding: spacing.md }}>Bu sınıfta adı yazılı öğrenci yok.</Text>
+                  )}
                 </View>
-              );
-            })
+              ) : null}
+            </>
           ) : (
-            <Text style={{ color: colors.textMuted, marginBottom: spacing.sm }}>Bu derste sınıf yok.</Text>
+            <Text style={{ color: colors.textMuted, marginBottom: spacing.sm }}>Henüz sınıf yok.</Text>
           )}
 
           <Text style={[st.baslik, { color: colors.textMuted, marginTop: spacing.md }]}>ELLE EKLE</Text>
@@ -193,6 +229,8 @@ const st = StyleSheet.create({
   baskanKutu: { borderWidth: 1.5, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md },
   baskanDugme: { borderWidth: 1.5, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6 },
   sinif: { borderWidth: 1, borderRadius: radius.md, marginBottom: spacing.sm, overflow: 'hidden' },
-  sinifBas: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md },
+  secici: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: 12, marginBottom: spacing.sm },
+  menu: { borderWidth: 1, borderRadius: radius.md, marginBottom: spacing.sm, overflow: 'hidden' },
+  menuSatir: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: 11 },
   ogr: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: 8 },
 });

@@ -19,7 +19,8 @@ function useFocusSafe() {
 }
 
 // renk: başlık renkli ve kalın çizilir (ana sayfadaki KISAYOLLAR / SINIFLARIM). Solunda şerit YOK (kullanıcı isteği).
-export default function Collapsible({ title, right, defaultOpen = false, acilSin = 0, okSolda = false, children, style, titleStyle, header, renk }) {
+// ust: kutunun İLK çocuğu olarak çizilen süs (ör. temanın dama şeridi — Ayarlar).
+export default function Collapsible({ title, right, defaultOpen = false, acilSin = 0, okSolda = false, children, style, titleStyle, header, renk, ust }) {
   const { colors } = useTheme();
   const odak = useFocusSafe();
   const [open, setOpen] = useState(!!defaultOpen);
@@ -84,6 +85,7 @@ export default function Collapsible({ title, right, defaultOpen = false, acilSin
   if (Platform.OS !== 'web') {
     return (
       <View style={style}>
+        {ust}
         {baslik}
         {open ? <View style={{ paddingTop: spacing.sm }}>{children}</View> : null}
       </View>
@@ -96,6 +98,7 @@ export default function Collapsible({ title, right, defaultOpen = false, acilSin
 
   return (
     <View style={style}>
+      {ust}
       {baslik}
       <Animated.View style={[boxStyle, { overflow: 'hidden' }]} pointerEvents={open ? 'auto' : 'none'}>
         <View onLayout={(e) => setContentH(Math.round(e.nativeEvent.layout.height))} style={{ paddingTop: spacing.sm }}>

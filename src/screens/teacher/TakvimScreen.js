@@ -182,7 +182,7 @@ export default function TakvimScreen({ navigation }) {
               </View>
 
               {seciliBuAyda ? (
-                <View style={[st.detay, { backgroundColor: colors.bg, borderColor: colors.border }]}>
+                <View style={[st.detay, { backgroundColor: colors.bgDolu || colors.bg, borderColor: colors.border }]}>
                   <Text style={{ color: colors.text, fontWeight: '900' }}>
                     {secD.getDate()} {AYLAR[secD.getMonth()]} {GUN_UZUN[secD.getDay()]}
                   </Text>

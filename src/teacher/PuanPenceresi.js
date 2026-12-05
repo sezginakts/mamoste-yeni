@@ -6,7 +6,7 @@
 // yok, not yine kaydedilir). Öğrencinin açık notları altta, ✓ ile kapanır. Perdeye ya da ✕'e dokununca kapanır.
 // İki sekme (kullanıcı kararı: öğrenci sayfası krokiden, karışıklık olmadan): "Puan ve not" (açılış) ve "Bilgi"
 // (ödev / çıktı özeti, uyarılar, puan kayıtları ✕ ile silinir — 4 ölçütlü gözlem YOK, kullanıcı kararı, ÖĞRENCİ AYARLARI: katılım durumu,
-// numara/ad düzeltme, telefon bağlama kodu, öğrenciyi silme). Ayrı öğrenci sayfası YOK (2026-11-23, kullanıcı kararı);
+// telefon bağlama kodu (numara/ad düzeltme başlıkta, ada dokununca), öğrenciyi silme). Ayrı öğrenci sayfası YOK (2026-11-23, kullanıcı kararı);
 // görev ödevine geri bildirim ödev ekranında (GorevTeslim).
 import React, { useState } from 'react';
 import { View, Text, Pressable, StyleSheet, Modal, TextInput, ScrollView } from 'react-native';
@@ -18,9 +18,20 @@ import { PlanCalendar } from './planUi';
 import { addDays, pointTag, pointsThisWeek, POINT_EMOJI } from './analytics';
 import { ogrenciOzeti } from './degerlendirme';
 import { dayKey } from '../utils/helpers';
+import OgrenciAvatar from '../components/OgrenciAvatar';
 
 export const ARTI_ETIKET = 'Artı';
 export const EKSI_ETIKET = 'Eksi';
+
+// Öğrencinin artı / eksi SAYACI (pencerede düğmelerin altında, Öğrenciler tablosunda "+ / −" sütunu): toplam, öğretmen
+// "Sıfırla" dediyse o andan sonrası (s.puanSayac). Kayıtlar silinmez.
+export function puanSayaci(s) {
+  const toplam = (etiket) => (s ? (s.points || []).filter((p) => p && p.tag === etiket).reduce((a, p) => a + p.d, 0) : 0);
+  const taban = (s && s.puanSayac) || {};
+  const artiTop = toplam(ARTI_ETIKET);
+  const eksiTop = toplam(EKSI_ETIKET);
+  return { arti: Math.max(0, artiTop - (taban.arti || 0)), eksi: Math.min(0, eksiTop - (taban.eksi || 0)), artiTop, eksiTop };
+}
 const SAATLER = ['08:30', '12:30', '15:30', '19:00'];
 const saatGecerli = (s) => /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
 // Yazarken iki noktayı kendisi koyar: "0830" → "08:30" (geçersizse kutu kırmızı olur).
@@ -42,6 +53,15 @@ export default function PuanPenceresi({ classId, studentId, onClose }) {
   const [kaydedildi, setKaydedildi] = useState(false);
   const [sekme, setSekme] = useState('puan'); // 'puan' | 'bilgi'
   const [sifirOnay, setSifirOnay] = useState(false);
+  // Numara / ad düzeltme pencerenin BAŞLIĞINDA: ada dokununca açılır (2026-12-05, kullanıcı isteği; eskiden Bilgi sekmesindeydi).
+  const [duzen, setDuzen] = useState(null); // { no, nk, hata }
+  const duzenKaydet = () => {
+    const no = duzen.no.trim();
+    if (!/^[0-9]{1,6}$/.test(no)) return setDuzen({ ...duzen, hata: 'Okul numarası yalnız rakam olmalı (en çok 6 hane).' });
+    if (Object.values(cls.students).some((x) => x.id !== s.id && String(x.no) === no)) return setDuzen({ ...duzen, hata: `${no} numaralı öğrenci zaten listede.` });
+    t.updateStudent(classId, s.id, { no, nk: duzen.nk.trim() });
+    setDuzen(null);
+  };
 
   const kapat = () => {
     setSifirOnay(false);
@@ -51,6 +71,7 @@ export default function PuanPenceresi({ classId, studentId, onClose }) {
     setHata(null);
     setKaydedildi(false);
     setSekme('puan');
+    setDuzen(null);
     onClose();
   };
 
@@ -58,12 +79,7 @@ export default function PuanPenceresi({ classId, studentId, onClose }) {
   // Sayaç: artı ve eksi ayrı ayrı TOPLAM; gün geçince sıfırlanmaz, yalnız öğretmen "Sıfırla" deyince
   // (kullanıcı kararı, 2026-11-28). Sıfırlama kayıtları SİLMEZ (yıldızlar, haftalık özet, sunucu aynen kalır):
   // o anki toplam `s.puanSayac = {arti, eksi}` olarak saklanır, sayaç toplamdan bu başlangıcı çıkarır. Yalnız cihazda.
-  const toplam = (etiket) => (s ? (s.points || []).filter((p) => p && p.tag === etiket).reduce((a, p) => a + p.d, 0) : 0);
-  const taban = (s && s.puanSayac) || {};
-  const artiTop = toplam(ARTI_ETIKET);
-  const eksiTop = toplam(EKSI_ETIKET);
-  const arti = Math.max(0, artiTop - (taban.arti || 0));
-  const eksi = Math.min(0, eksiTop - (taban.eksi || 0));
+  const { arti, eksi, artiTop, eksiTop } = puanSayaci(s);
   // Onay pencere İÇİNDE (confirmAction'ın penceresi bu Modal'ın arkasında kalıyor).
   const sifirla = () => {
     t.updateStudent(classId, s.id, { puanSayac: { arti: artiTop, eksi: eksiTop, at: Date.now() } });
@@ -96,13 +112,39 @@ export default function PuanPenceresi({ classId, studentId, onClose }) {
           {s ? (
             <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: spacing.md }}>
               <View style={st.baslik}>
-                <Text style={{ color: colors.text, fontWeight: '900', fontSize: font.h3, flex: 1 }} numberOfLines={1}>
-                  {s.avatar ? `${s.avatar} ` : ''}{s.no} {s.nk || s.nick || ''}
-                </Text>
+                {duzen ? (
+                  <Text style={{ color: colors.text, fontWeight: '900', fontSize: font.h3, flex: 1 }}>Numara ve ad</Text>
+                ) : (
+                  <Pressable
+                    onPress={() => setDuzen({ no: String(s.no), nk: s.nk || '', hata: null })}
+                    style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 }}
+                    accessibilityLabel="Numarayı ve adı düzenle"
+                  >
+                    {s.avatar ? <OgrenciAvatar value={s.avatar} size={26} /> : null}
+                    <Text style={{ color: colors.text, fontWeight: '900', fontSize: font.h3, flexShrink: 1 }} numberOfLines={1}>
+                      {s.no} {s.nk || s.nick || ''}
+                    </Text>
+                    <Text style={{ color: colors.textMuted, fontSize: font.small }}>{s.nk ? '✏️' : '✏️ Ad ekle'}</Text>
+                  </Pressable>
+                )}
                 <Pressable onPress={kapat} hitSlop={10} accessibilityLabel="Kapat">
                   <Text style={{ color: colors.textMuted, fontSize: 20 }}>✕</Text>
                 </Pressable>
               </View>
+
+              {duzen ? (
+                <View style={{ marginBottom: spacing.md }}>
+                  <Text style={{ color: colors.textMuted, fontSize: font.tiny, marginBottom: 2 }}>Okul numarası</Text>
+                  <TextInput value={duzen.no} onChangeText={(v) => setDuzen({ ...duzen, no: v.replace(/\D/g, '').slice(0, 6), hata: null })} keyboardType="number-pad" style={[st.input, { minHeight: 0, color: colors.text, borderColor: colors.border, backgroundColor: colors.bgDolu || colors.bg }]} />
+                  <Text style={{ color: colors.textMuted, fontSize: font.tiny, marginTop: spacing.sm, marginBottom: 2 }}>Adı soyadı (yalnız bu telefonda)</Text>
+                  <TextInput value={duzen.nk} autoFocus onChangeText={(v) => setDuzen({ ...duzen, nk: v.slice(0, 40), hata: null })} onSubmitEditing={duzenKaydet} returnKeyType="done" placeholder="ör. Ali Demir" placeholderTextColor={colors.textFaint} style={[st.input, { minHeight: 0, color: colors.text, borderColor: colors.border, backgroundColor: colors.bgDolu || colors.bg }]} />
+                  {duzen.hata ? <Text style={{ color: colors.danger, marginTop: 4 }}>{duzen.hata}</Text> : null}
+                  <View style={[st.cipler, { justifyContent: 'flex-end', marginTop: spacing.sm }]}>
+                    <SmallButton title="Vazgeç" onPress={() => setDuzen(null)} />
+                    <SmallButton title="Kaydet" filled onPress={duzenKaydet} />
+                  </View>
+                </View>
+              ) : null}
 
               <View style={[st.sekmeler, { borderColor: colors.border }]}>
                 {[['puan', '＋ − Puan ve not'], ['bilgi', 'ℹ️ Bilgi']].map(([k, l]) => (
@@ -158,7 +200,7 @@ export default function PuanPenceresi({ classId, studentId, onClose }) {
                 placeholder="ör. Kitabını getirmedi — Cuma tekrar sor"
                 placeholderTextColor={colors.textFaint}
                 multiline
-                style={[st.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.bg }]}
+                style={[st.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.bgDolu || colors.bg }]}
               />
               <Text style={[st.grup, { color: colors.textMuted }]}>HATIRLAT</Text>
               <View style={st.cipler}>
@@ -174,7 +216,7 @@ export default function PuanPenceresi({ classId, studentId, onClose }) {
                     onChangeText={(v) => (setSaat(saatDuzelt(v)), setHata(null))}
                     keyboardType="number-pad"
                     maxLength={5}
-                    style={[st.saat, { color: colors.text, borderColor: saatGecerli(saat) ? colors.border : colors.danger, backgroundColor: colors.bg }]}
+                    style={[st.saat, { color: colors.text, borderColor: saatGecerli(saat) ? colors.border : colors.danger, backgroundColor: colors.bgDolu || colors.bg }]}
                   />
                   {SAATLER.map((x) => (
                     <Chip key={x} small label={x} active={saat === x} onPress={() => (setSaat(x), setHata(null))} />
@@ -223,16 +265,8 @@ export default function PuanPenceresi({ classId, studentId, onClose }) {
 // "Bilgi" sekmesi: öğrenci sayfasının özü, sade. Ayrıntılar (düzenle, görev, teslimler, katılım kodu) tam sayfada.
 function Bilgi({ cls, s, t, classId, onSilindi }) {
   const { colors } = useTheme();
-  const [duzen, setDuzen] = useState(null); // { no, nk, hata }
   const [silOnay, setSilOnay] = useState(false);
   const [kod, setKod] = useState(null); // { kod } | { hata } | 'yukleniyor'
-  const duzenKaydet = () => {
-    const no = duzen.no.trim();
-    if (!/^[0-9]{1,6}$/.test(no)) return setDuzen({ ...duzen, hata: 'Okul numarası yalnız rakam olmalı (en çok 6 hane).' });
-    if (Object.values(cls.students).some((x) => x.id !== s.id && String(x.no) === no)) return setDuzen({ ...duzen, hata: `${no} numaralı öğrenci zaten listede.` });
-    t.updateStudent(classId, s.id, { no, nk: duzen.nk.trim() });
-    setDuzen(null);
-  };
   const kodUret = async () => {
     setKod('yukleniyor');
     try {
@@ -290,19 +324,7 @@ function Bilgi({ cls, s, t, classId, onSilindi }) {
         {t.cloudOn ? (s.joined ? `📱 Uygulamadan katıldı${s.nick ? ` · takma adı “${s.nick}”` : ''}` : `◌ Henüz katılmadı — “Okul Öğrenci”de sınıf kodu ve ${s.no} numarasıyla katılır.`) : '📴 Sunucuya bağlı değilsin.'}
       </Text>
 
-      {duzen ? (
-        <View style={{ marginTop: spacing.sm }}>
-          <Text style={{ color: colors.textMuted, fontSize: font.tiny, marginBottom: 2 }}>Okul numarası</Text>
-          <TextInput value={duzen.no} onChangeText={(v) => setDuzen({ ...duzen, no: v.replace(/\D/g, '').slice(0, 6), hata: null })} keyboardType="number-pad" style={[st.input, { minHeight: 0, color: colors.text, borderColor: colors.border, backgroundColor: colors.bg }]} />
-          <Text style={{ color: colors.textMuted, fontSize: font.tiny, marginTop: spacing.sm, marginBottom: 2 }}>Adı (yalnız bu telefonda)</Text>
-          <TextInput value={duzen.nk} onChangeText={(v) => setDuzen({ ...duzen, nk: v.slice(0, 40), hata: null })} style={[st.input, { minHeight: 0, color: colors.text, borderColor: colors.border, backgroundColor: colors.bg }]} />
-          {duzen.hata ? <Text style={{ color: colors.danger, marginTop: 4 }}>{duzen.hata}</Text> : null}
-          <View style={[st.cipler, { justifyContent: 'flex-end', marginTop: spacing.sm }]}>
-            <SmallButton title="Vazgeç" onPress={() => setDuzen(null)} />
-            <SmallButton title="Kaydet" filled onPress={duzenKaydet} />
-          </View>
-        </View>
-      ) : silOnay ? (
+      {silOnay ? (
         <View style={[st.silKutu, { borderColor: colors.danger }]}>
           <Text style={{ color: colors.text, fontWeight: '800' }}>{s.no} {s.nk || ''} sınıftan çıkarılsın mı?</Text>
           <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 2 }}>Bütün kayıtları silinir, telefonundaki bu ders de kalkar. Geri alınamaz.</Text>
@@ -313,7 +335,6 @@ function Bilgi({ cls, s, t, classId, onSilindi }) {
         </View>
       ) : (
         <View style={[st.cipler, { marginTop: spacing.sm }]}>
-          <SmallButton title="✏️ Numara / ad" onPress={() => setDuzen({ no: String(s.no), nk: s.nk || '', hata: null })} />
           {t.cloudOn && s.joined ? <SmallButton title="🔗 Telefon değişti" onPress={kodUret} /> : null}
           <SmallButton title="Sınıftan çıkar" color={colors.danger} onPress={() => setSilOnay(true)} />
         </View>

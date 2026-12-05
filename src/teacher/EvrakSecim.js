@@ -72,7 +72,7 @@ export default function EvrakSecim({ doc, mod = 'indir', classes, plans, info, o
   return (
     <Modal visible={!!doc} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={st.backdrop} onPress={onClose} accessibilityLabel="Kapat">
-        <Pressable style={[st.sheet, { backgroundColor: colors.bg, paddingBottom: insets.bottom + spacing.md }]} onPress={() => {}}>
+        <Pressable style={[st.sheet, { backgroundColor: colors.bgDolu || colors.bg, paddingBottom: insets.bottom + spacing.md }]} onPress={() => {}}>
           <View style={[st.grabber, { backgroundColor: colors.border }]} />
           <Text style={{ color: colors.text, fontWeight: '900', fontSize: font.h3 }}>{doc ? doc.kisa || doc.ad : ''}</Text>
           <ScrollView style={{ maxHeight: 460 }} contentContainerStyle={{ gap: spacing.sm, paddingVertical: spacing.sm }} keyboardShouldPersistTaps="handled">

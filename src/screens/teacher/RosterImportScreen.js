@@ -216,7 +216,7 @@ export default function RosterImportScreen({ route, navigation }) {
           );
         })}
       </ScrollView>
-      <View style={[st.footer, { backgroundColor: colors.bg, borderColor: colors.border, paddingBottom: spacing.md + insets.bottom }]}>
+      <View style={[st.footer, { backgroundColor: colors.bgDolu || colors.bg, borderColor: colors.border, paddingBottom: spacing.md + insets.bottom }]}>
         <SmallButton title="Geri" color={colors.textMuted} onPress={() => setRows(null)} />
         <SmallButton title={addable ? `${addable} öğrenciyi ekle` : 'Eklenecek öğrenci yok'} filled disabled={!addable} onPress={save} style={{ flex: 1 }} />
       </View>

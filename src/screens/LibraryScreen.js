@@ -181,5 +181,5 @@ const makeStyles = (colors, shadow) => StyleSheet.create({
   emptyTitle: { color: colors.text, fontSize: font.h3, fontWeight: '800', marginTop: spacing.md },
   emptyText: { color: colors.textMuted, fontSize: font.body, textAlign: 'center', marginTop: spacing.sm, lineHeight: 22 },
 
-  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: spacing.lg, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.border },
+  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: spacing.lg, backgroundColor: colors.bgDolu || colors.bg, borderTopWidth: 1, borderTopColor: colors.border },
 });

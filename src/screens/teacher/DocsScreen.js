@@ -91,6 +91,15 @@ export default function DocsScreen({ navigation }) {
     }
     return list;
   }, [dersSiniflari, allClasses, rehberSinifAdi]);
+  // Kulüp üyeleri her dersin sınıfından olabilir: kulüpte BÜTÜN sınıflar (aynı ad iki derste varsa öğrencisi çok olan), ada göre sıralı.
+  const kulupSiniflari = useMemo(() => {
+    const ada = {};
+    (allClasses || []).forEach((c) => {
+      const ad = c.name.trim();
+      if (!ada[ad] || Object.keys(c.students || {}).length > Object.keys(ada[ad].students || {}).length) ada[ad] = c;
+    });
+    return Object.values(ada).sort((a, b) => a.name.localeCompare(b.name, 'tr', { numeric: true }));
+  }, [allClasses]);
   const sinifAdlari = useMemo(() => [...new Set((allClasses || []).map((c) => c.name.trim()))].sort((a, b) => a.localeCompare(b, 'tr', { numeric: true })), [allClasses]);
 
   // Bilgiler: kayıtlıysa o; yoksa öğretmen profilindeki ad ve okul.
@@ -390,7 +399,7 @@ export default function DocsScreen({ navigation }) {
           <ActivityIndicator color={colors.accent} style={{ marginTop: spacing.lg }} />
         ) : (
           groups.map((g, gi) => {
-            const tint = gi % 2 ? colors.second : colors.accent;
+            const tint = gi % 2 ? colors.dugme || colors.second : colors.accent;
             return (
               <Collapsible key={g.id} title={`${g.icon} ${g.name.toLocaleUpperCase('tr')}`} style={{ marginTop: spacing.sm }}>
                 <View style={{ gap: spacing.sm }}>
@@ -522,7 +531,7 @@ export default function DocsScreen({ navigation }) {
         <EvrakKulup
           visible={kulupAcik}
           kulup={info.kulup}
-          classes={classes}
+          classes={kulupSiniflari}
           ogretmen={info.ad}
           onClose={() => setKulupAcik(false)}
           onSave={(k) => {

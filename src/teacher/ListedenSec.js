@@ -60,7 +60,7 @@ export default function ListedenSec({ label, value, onChange, onSec, secenekler 
       </View>
       {!listeVar && bosNot ? <Text style={{ color: colors.textFaint, fontSize: font.tiny, marginTop: -spacing.sm, marginBottom: spacing.sm }}>{bosNot}</Text> : null}
       <Modal visible={acik} animationType="slide" onRequestClose={() => setAcik(false)}>
-        <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top }}>
+        <View style={{ flex: 1, backgroundColor: colors.bgDolu || colors.bg, paddingTop: insets.top }}>
           <View style={[st.ust, { borderColor: colors.border }]}>
             <Text style={{ color: colors.text, fontWeight: '900', fontSize: font.h3, flex: 1 }}>{label} seç</Text>
             <Pressable onPress={() => setAcik(false)} hitSlop={10} accessibilityRole="button">

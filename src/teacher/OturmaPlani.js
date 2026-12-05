@@ -16,9 +16,42 @@ import { useTheme } from '../context/ThemeContext';
 import { useTeacher } from './TeacherContext';
 import { Card, SmallButton, Field, confirmAction, notify, kopyala, formatJoinCode } from './ui';
 import { yerlesim, tasi, numaraSirasiyla } from './oturma';
-import { AHSAP, useSinif } from './sinifTema';
+import { AHSAP as AHSAP_TEMEL, useSinif } from './sinifTema';
+import OgrenciAvatar from '../components/OgrenciAvatar';
+import { KartDama } from '../components/AnaSayfaDekor';
 
 const ad = (s) => s.nk || s.nick || '';
+// Sırada yazan ad: adın tamamı + soyadın baş harfi ("Ali Can Demir" → "Ali Can D."); tek kelimeyse olduğu gibi (2026-12-05).
+const siraAdi = (s) => {
+  const k = ad(s).trim().split(/\s+/).filter(Boolean);
+  if (k.length < 2) return k.join('');
+  return k.slice(0, -1).join(' ') + ' ' + k[k.length - 1].charAt(0).toLocaleUpperCase('tr') + '.';
+};
+// Sıranın üstündeki yazı: numara küçük ve soluk üstte, ad büyük (kullanıcı: numara büyük olmuş, ad büyük olsun).
+function SiraYazisi({ s, AHSAP }) {
+  const adi = siraAdi(s);
+  // Adı yoksa numara bir kez, büyük yazılır.
+  if (!adi) {
+    return (
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+        {s.avatar ? <OgrenciAvatar value={s.avatar} size={14} /> : null}
+        <Text style={{ color: AHSAP.yazi, fontSize: 13, fontWeight: '800', textAlign: 'center' }} numberOfLines={1}>{s.no}</Text>
+      </View>
+    );
+  }
+  return (
+    <>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+        {s.avatar ? <OgrenciAvatar value={s.avatar} size={11} /> : null}
+        <Text style={{ fontSize: 9, fontWeight: '700', color: AHSAP.yazi, opacity: 0.6 }}>{s.no}</Text>
+      </View>
+      {/* Dar sırada her kelime bir satıra düşebilir: 3 satıra izin ver ("Ayşe / Nur / Y.") */}
+      <Text style={{ color: AHSAP.yazi, fontSize: 12.5, fontWeight: '800', textAlign: 'center', lineHeight: 14 }} numberOfLines={3}>
+        {adi}
+      </Text>
+    </>
+  );
+}
 const KORIDOR = 14;
 const ARALIK = 4;
 
@@ -26,6 +59,7 @@ const ARALIK = 4;
 export default function OturmaPlani({ classId, renk, uyarili, onOgrenci, onSurukle }) {
   const { colors } = useTheme();
   const SINIF = useSinif(); // karanlıkta zemin/yazı temadan
+  const AHSAP = SINIF.ahsap || AHSAP_TEMEL; // sıra renkleri temadan (Ekose) ya da nostaljik sarı formika
   const t = useTeacher();
   const cls = t.getClass(classId);
   const [duzenle, setDuzenle] = useState(false);
@@ -196,7 +230,8 @@ export default function OturmaPlani({ classId, renk, uyarili, onOgrenci, onSuruk
         <SmallButton title={duzenle ? '✓ Bitti' : '✏️ Yerleri düzenle'} filled={duzenle} color={SINIF.duvar} onPress={() => (setDuzenle(!duzenle), setSecili(null))} />
       </View>
 
-      <View style={[st.oda, { backgroundColor: SINIF.zemin, borderColor: SINIF.duvar }]}>
+      <View style={[st.oda, { backgroundColor: SINIF.oda || SINIF.zemin, borderColor: SINIF.duvar }, SINIF.dama && { paddingTop: spacing.sm + 10 }]}>
+        {SINIF.dama ? <KartDama tema={SINIF.dama} yaricap={radius.lg - 2} /> : null}
       <View
         ref={kutuRef}
         onLayout={(e) => setW(e.nativeEvent.layout.width)}
@@ -250,10 +285,7 @@ export default function OturmaPlani({ classId, renk, uyarili, onOgrenci, onSuruk
                     >
                       {s ? (
                         <>
-                          <Text style={{ fontSize: s.avatar ? 18 : 15, fontWeight: '900', color: AHSAP.yazi }}>{s.avatar || s.no}</Text>
-                          <Text style={{ color: AHSAP.yazi, fontSize: 10, fontWeight: '700', textAlign: 'center' }} numberOfLines={2}>
-                            {s.avatar ? `${s.no} ` : ''}{ad(s)}
-                          </Text>
+                          <SiraYazisi s={s} AHSAP={AHSAP} />
                           {!duzenle && uyarili && uyarili.has(s.id) ? <Text style={st.isaretAlt}>⚠️</Text> : null}
                         </>
                       ) : (
@@ -283,19 +315,15 @@ export default function OturmaPlani({ classId, renk, uyarili, onOgrenci, onSuruk
               },
             ]}
           >
-            <Text style={{ fontSize: cls.students[sur.sid].avatar ? 18 : 15, fontWeight: '900', color: AHSAP.yazi }}>
-              {cls.students[sur.sid].avatar || cls.students[sur.sid].no}
-            </Text>
-            <Text style={{ color: AHSAP.yazi, fontSize: 10, fontWeight: '700', textAlign: 'center' }} numberOfLines={2}>
-              {cls.students[sur.sid].avatar ? `${cls.students[sur.sid].no} ` : ''}{ad(cls.students[sur.sid])}
-            </Text>
+            <SiraYazisi s={cls.students[sur.sid]} AHSAP={AHSAP} />
           </View>
         ) : null}
 
         {/* Ön taraf: öğretmen masası sağda, altında tahta */}
         <View style={st.masaSatiri}>
-          <View style={[st.ogretmenMasasi, { borderColor: AHSAP.kenar, borderBottomColor: AHSAP.demir, backgroundColor: AHSAP.tabla }]}>
-            <Text style={{ color: AHSAP.yazi, fontWeight: '800', fontSize: font.tiny }}>🧑‍🏫 Öğretmen masası</Text>
+          <View style={[st.ogretmenMasasi, { borderColor: AHSAP.kenar, borderBottomColor: AHSAP.demir, backgroundColor: AHSAP.tabla }, SINIF.dama && { overflow: 'hidden' }]}>
+            {SINIF.dama ? <KartDama tema={SINIF.dama} yaricap={0} /> : null}
+            <Text style={{ color: AHSAP.yazi, fontWeight: '800', fontSize: font.tiny, marginTop: SINIF.dama ? 8 : 0 }}>🧑‍🏫 Öğretmen masası</Text>
           </View>
         </View>
         <View style={[st.tahta, { backgroundColor: SINIF.tahta, borderColor: SINIF.tahtaCerceve }]}>

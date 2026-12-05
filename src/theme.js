@@ -87,7 +87,13 @@ export const setKaranlikNow = (v, harita) => {
 };
 export const karanlikMi = () => karanlikNow;
 const tonla = (c) => (karanlikNow && (tonHaritasi[c] || KARANLIK_TON[c])) || c;
-export const gradeColor = (grade) => tonla(GRADE_COLORS[+grade] || BRAND_CYCLE[(+grade || 0) % BRAND_CYCLE.length]);
+// Öğretmen teması (teacher/anaSayfaTemasi.js → sinif) seçiliyken sınıf renkleri temanın dört sınıf rengi
+// (2026-12-05, kullanıcı: "sınıf kutularının renklerini temalara uygun yap, bütün temalarda"). { düzey: renk } ya da null.
+let temaDuzey = null;
+export const setTemaSinifNow = (harita) => {
+  temaDuzey = harita || null;
+};
+export const gradeColor = (grade) => (temaDuzey && temaDuzey[+grade]) || tonla(GRADE_COLORS[+grade] || BRAND_CYCLE[(+grade || 0) % BRAND_CYCLE.length]);
 
 // Sınıf kutusu (ana sayfa) ve genel kullanım: düzey rengi. Fuşya burada YOK.
 // Anahtar: sınıf adı — boşluk ve tire yok sayılır ("5-C", "5 C", "5C" aynı).

@@ -16,13 +16,16 @@ import { classColor } from './TimetableScreen';
 import { branchOf } from '../../data/branches';
 import { sinifiBeklet, bekleyenSinifiAl } from '../../teacher/bekleyenSinif';
 import { dayKey } from '../../utils/helpers';
-import { useTheme } from '../../context/ThemeContext';
+import { useTheme, AnaSayfaTemasi, useEtkinTema } from '../../context/ThemeContext';
+import { useAnaSayfaTemasi, anaTemaSinif, ANA_TEMA_PALET } from '../../teacher/anaSayfaTemasi';
+import Svg, { Path } from 'react-native-svg';
+import AnaSayfaDekor, { Lekeler, KartLekesi, ZeminDokusu, KartDama, KartBant, KarakalemGolge, ZeminKesikleri } from '../../components/AnaSayfaDekor';
 import { useTeacher } from '../../teacher/TeacherContext';
 import { useRole } from '../../context/RoleContext';
 import StatusBarCover from '../../components/StatusBarCover';
 import Collapsible from '../../components/Collapsible';
 import LineIcon from '../../components/LineIcon';
-import { attentionItems, studentTotals } from '../../teacher/analytics';
+import { studentTotals } from '../../teacher/analytics';
 import { Card, SectionTitle, Field, SmallButton, formatJoinCode, sinifAdiBicim, SINIF_ALANI } from '../../teacher/ui';
 import { useTeacherProfile } from '../../teacher/profile';
 import HomeTimetable from '../../teacher/HomeTimetable';
@@ -85,18 +88,43 @@ const programdakiDers = (desk, now) => {
 // Son kendiliğinden seçilen ders (ekrandan çıkıp dönünce aynı derste elle seçim bozulmasın).
 let sonOtoDers = null;
 
-export default function TeacherHomeScreen({ navigation }) {
+// Ana sayfa teması (Ayarlar → Tema → Ana sayfa): Kübist / Örgü / Gazete / Maske. Bu ekranın paletini, üst bant
+// resmini, kart biçimini ve ders programını değiştirir (teacher/anaSayfaTemasi.js).
+export default function TeacherHomeScreen(props) {
+  const tema = useEtkinTema();
+  return (
+    <AnaSayfaTemasi tema={tema}>
+      <AnaSayfa {...props} />
+    </AnaSayfaTemasi>
+  );
+}
+
+// Temaya göre kart biçimi (anaSayfaTemasi → kart); ust: ders kartı, üstünde temanın şeridi (kartUst).
+const temaOf = (colors) => ANA_TEMA_PALET[colors.anaTema] || null;
+export const kartEki = (colors, ust = false) => {
+  const P = temaOf(colors);
+  if (!P) return null;
+  return [P.kart, ust && P.kartUst && { borderTopWidth: 6, borderTopColor: colors[P.kartUst] }];
+};
+// Sınıf rengi: temada temanın sınıf rengi, yoksa uygulamanınki.
+const sinifRengi = (colors, label) => {
+  const t = anaTemaSinif(colors.anaTema, label);
+  return t ? t[0] : classColor(label);
+};
+const sinifYazi = (colors, label) => {
+  const t = anaTemaSinif(colors.anaTema, label);
+  return t ? t[1] : inkOn(classColor(label));
+};
+
+function AnaSayfa({ navigation }) {
   const { colors, shadow, mode } = useTheme();
+  const anaTema = colors.anaTema || null;
   const insets = useSafeAreaInsets();
   const t = useTeacher();
   // Premium: son 7 gün bant, süre bitince bant + kısayollarda 🔒 (6 ay dolmadan 7 gün öncesine kadar HİÇ görünmez).
   const premium = usePremium();
   const pk = premium.kilitli;
   const { branch, branchId, myBranches, switchBranch } = useRole();
-  // SINIFLARIM: listedeki bütün derslerin sınıfları (listeden çıkarılmış dersin sınıfı görünmez, silinmez).
-  const dersListem = myBranches && myBranches.length ? myBranches : [branchId];
-  const sinifListem = (t.allClasses || []).filter((c) => dersListem.includes(c.branch || branchId));
-  const cokDersli = new Set(sinifListem.map((c) => c.branch || branchId)).size > 1;
   // Başka dersin sınıfına dokunulmuştu: ders yüklenip ana sayfa yeniden açılınca o sınıfı aç (bkz. teacher/bekleyenSinif).
   useEffect(() => {
     const id = bekleyenSinifiAl();
@@ -105,18 +133,7 @@ export default function TeacherHomeScreen({ navigation }) {
   }, []);
   const { profile } = useTeacherProfile();
   const ekranda = useIsFocused();
-  const [newName, setNewName] = useState('');
-  const [adding, setAdding] = useState(false);
-  const [sinifAcilSin, setSinifAcilSin] = useState(0); // SINIFLARIM bölümünü dışarıdan açma sinyali
   const scRef = useRef(null); // ana sayfa kaydırma
-  const sinifY = useRef(0); // SINIFLARIM bölümünün dikey konumu
-  // Kısayoldaki "Sınıf": sınıflar bölümünü açar ve oraya kaydırır.
-  const sinifaGit = () => {
-    setSinifAcilSin((n) => n + 1);
-    setTimeout(() => {
-      if (scRef.current) scRef.current.scrollTo({ y: Math.max(0, sinifY.current - 16), animated: true });
-    }, 120);
-  };
   const [weekPlanId, setWeekPlanId] = useState(null); // program yokken üst kartta gösterilen düzey
   const [tamEkran, setTamEkran] = useState(false); // ders programı tam ekran (yatay) modu
   const [tamAlan, setTamAlan] = useState(null); // tam ekranda ızgaraya kalan alan (sığdırmak için)
@@ -184,7 +201,6 @@ export default function TeacherHomeScreen({ navigation }) {
     const id = setInterval(() => setSaatTik((n) => n + 1), 30000);
     return () => clearInterval(id);
   }, []);
-  const attention = useMemo(() => attentionItems(t.classes), [t.classes]);
   const { plans, planForGrade } = usePlans();
   usePlanSurumu(); // plan inince / inemeyince kart yeniden çizilsin
   const mebDurum = planDurumu(branchId); // 'var' | 'iniyor' | 'hata' | 'yok'
@@ -287,24 +303,21 @@ export default function TeacherHomeScreen({ navigation }) {
       : null;
   const openLesson = (l) => navigation.navigate('YearPlan', planForGrade(l.grade, l.alt) ? { lessonKey: `${l.day}-${l.period}` } : {});
 
-  const create = () => {
-    if (!newName.trim()) return;
-    const id = t.addClass(newName);
-    setNewName('');
-    setAdding(false);
-    navigation.navigate('TeacherClass', { classId: id, justCreated: true });
-  };
-
   const heroBg = colors.accentDeep;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
     <ScrollView ref={scRef} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: spacing.xxl }}>
+      {anaTema ? <ZeminDokusu tema={anaTema} /> : null}
+      {anaTema ? <Lekeler tema={anaTema} /> : null}
+      {anaTema ? <ZeminKesikleri tema={anaTema} /> : null}
       {/* ---- Karşılama bandı ---- */}
-      <View style={[st.hero, { backgroundColor: heroBg, paddingTop: insets.top + spacing.sm }]}>
+      <View style={[st.hero, { backgroundColor: heroBg, paddingTop: insets.top + spacing.sm }, anaTema && temaOf(colors).bant]}>
         {/* Dekor ayrı katmanda: taşan daireler bant içinde odaklanınca bandı yana kaydırmasın (web). */}
         {/* Karanlıkta daire YOK: bant düz ve mat (2026-11-27, kullanıcı isteği — daireler parlak gösteriyordu). */}
-        {mode !== 'dark' ? (
+        {anaTema ? (
+          <AnaSayfaDekor tema={anaTema} />
+        ) : mode !== 'dark' ? (
           <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>
             <View style={[st.blob, { width: 220, height: 220, top: -80, right: -60 }]} />
             <View style={[st.blob, { width: 140, height: 140, bottom: -50, left: -40 }]} />
@@ -322,7 +335,7 @@ export default function TeacherHomeScreen({ navigation }) {
           {/* Profil + ayarlar: koyu yarı saydam tek hap içinde beyaz çizgi simgeler.
               Ders adı bu ikonların hemen ALTINDA sabit durur. */}
           <View style={{ alignItems: 'flex-end' }}>
-            <View style={st.tools}>
+            <View style={[st.tools, anaTema && st.toolsKoyu]}>
               {/* Profil: öğretmenin kendi avatarı (Profil → AVATAR'dan emoji/ikon seçilir).
                   Eski çizgi "kullanıcı" ikonu istendiğinde: <LineIcon name="user" /> */}
               <Pressable onPress={() => navigation.navigate('Profile')} style={({ pressed }) => [st.tool, pressed && st.toolOn]} accessibilityLabel="Profilim" hitSlop={4}>
@@ -336,9 +349,20 @@ export default function TeacherHomeScreen({ navigation }) {
             </View>
             {branch ? (
               // Uzun ders adı (Din Kültürü ve Ahlak Bilgisi) kesilmez, alt satıra geçer (en çok 3 satır).
-              <Text style={[st.branchUnderIcons, { color: colors.onAccent }]} numberOfLines={3}>
+              <Text style={[st.branchUnderIcons, { color: (ANA_TEMA_PALET[anaTema] || {}).dersAdiRenk || colors.onAccent }, anaTema && colors.onAccent === '#FFFFFF' && !(ANA_TEMA_PALET[anaTema] || {}).dersAdiRenk && st.golgeliYazi]} numberOfLines={3}>
                 {branch.name}
               </Text>
+            ) : null}
+            {branch && (ANA_TEMA_PALET[anaTema] || {}).dersAdiCizgi ? (
+              // Karakalem: ders adının altında, yazıdan aralıklı iki kalem konturu (kalemle birkaç kez geçilmiş gibi)
+              <Svg width={130} height={20} style={{ marginTop: 10 }} pointerEvents="none">
+                {[0, 1, 2].map((i) => (
+                  <Path key={'a' + i} d="M4 6 C34 1 74 3 126 9" transform={`translate(${i * 1.2} ${i * 1.4})`} stroke="#1E2321" strokeWidth={i ? 0.8 : 1.6} fill="none" opacity={i ? 0.5 : 0.85} strokeLinecap="round" />
+                ))}
+                {[0, 1].map((i) => (
+                  <Path key={'b' + i} d="M18 15 C46 11 82 13 128 18" transform={`translate(${i * 1.5} ${i * 1.2})`} stroke="#1E2321" strokeWidth={i ? 0.8 : 1.4} fill="none" opacity={i ? 0.5 : 0.8} strokeLinecap="round" />
+                ))}
+              </Svg>
             ) : null}
           </View>
         </View>
@@ -350,14 +374,20 @@ export default function TeacherHomeScreen({ navigation }) {
         </Pressable>
       </View>
 
-      <View style={{ paddingHorizontal: spacing.md, marginTop: -spacing.sm }}>
+      {/* Ana sayfa pencereleri kenara 4 px kalacak kadar geniş — ders programıyla aynı (2026-12-05). */}
+      <View style={{ paddingHorizontal: 4, marginTop: -spacing.sm }}>
         {/* ---- Şimdi / sıradaki dersin kazanımı (ekranın asıl işi) ---- */}
         {focus ? (
           (() => {
             const { w, skills, review, p, slot } = planOf(focus, focusDay);
-            const c = classColor(focus.label);
+            const c = sinifRengi(colors, focus.label);
+            const cYazi = sinifYazi(colors, focus.label);
             return (
-              <Pressable onPress={() => openLesson(focus)} style={({ pressed }) => [st.focus, shadow, { backgroundColor: colors.card, borderColor: colors.border }, pressed && { opacity: 0.94 }]}>
+              <Pressable onPress={() => openLesson(focus)} style={({ pressed }) => [st.focus, shadow, { backgroundColor: colors.card, borderColor: colors.border }, kartEki(colors, true), pressed && { opacity: 0.94 }]}>
+                {anaTema ? <KarakalemGolge tema={anaTema} tohum={1} /> : null}
+                {anaTema ? <KartDama tema={anaTema} /> : null}
+                {anaTema ? <KartLekesi tema={anaTema} sira={0} /> : null}
+                {anaTema ? <KartBant tema={anaTema} sira={0} /> : null}
                 {tatilNotu ? <TatilSeridi text={tatilNotu} colors={colors} /> : null}
                 {/* Ders satırı ile sınıf rozeti aynı hizada (üstte fazladan satır yok). Tarih YAZILMAZ (2026-11-27, kullanıcı
                     isteği: kalabalık yapıyordu); ana sayfanın üstünde bugünün tarihi zaten var. */}
@@ -366,8 +396,8 @@ export default function TeacherHomeScreen({ navigation }) {
                     {focus.period}. ders{altDersOf(focus.alt) ? ` · ${altDersOf(focus.alt).name}` : ''}
                     {focus.start ? <Text style={{ color: colors.textMuted }}>{`  ${focus.start}–${focus.end}`}</Text> : null}
                   </Text>
-                  <View style={[st.classBadge, { backgroundColor: c, marginTop: 0 }]}>
-                    <Text style={[st.classBadgeT, { color: inkOn(c) }]}>{focus.label}</Text>
+                  <View style={[st.classBadge, { backgroundColor: c, marginTop: 0 }, anaTema && temaOf(colors).rozet]}>
+                    <Text style={[st.classBadgeT, { color: cYazi }]}>{focus.label}</Text>
                   </View>
                 </View>
 
@@ -452,7 +482,7 @@ export default function TeacherHomeScreen({ navigation }) {
                       style={({ pressed }) => [st.puanBtn, { backgroundColor: c, opacity: pressed ? 0.85 : 1 }]}
                       accessibilityLabel={`${sinif.name} sınıfını aç`}
                     >
-                      <Text style={[{ color: inkOn(c), fontWeight: '900', fontSize: font.small }]}>🪑 Sınıfa git · {sinif.name}</Text>
+                      <Text style={[{ color: cYazi, fontWeight: '900', fontSize: font.small }]}>🪑 Sınıfa git · {sinif.name}</Text>
                     </Pressable>
                   );
                 })()}
@@ -462,8 +492,9 @@ export default function TeacherHomeScreen({ navigation }) {
         ) : (
           <Pressable
             onPress={() => navigation.navigate(desk.hasTimetable ? 'YearPlan' : 'Timetable')}
-            style={[st.focus, shadow, { backgroundColor: colors.card, borderColor: colors.border, padding: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.md }]}
+            style={[st.focus, shadow, { backgroundColor: colors.card, borderColor: colors.border, padding: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.md }, kartEki(colors, true)]}
           >
+            {anaTema ? <KarakalemGolge tema={anaTema} tohum={1} /> : null}
             <Text style={{ fontSize: 34 }}>{!desk.hasTimetable ? '🗓️' : bugunTatil ? '🏖️' : dayOver ? '🌇' : '☕'}</Text>
             <View style={{ flex: 1 }}>
               <Text style={[{ color: colors.text, fontWeight: '900', fontSize: font.body }]}>
@@ -499,7 +530,11 @@ export default function TeacherHomeScreen({ navigation }) {
         ) : null}
 
         {/* ---- Haftalık ders programı: girilmemişse de 4 satırlık boş ızgara durur; çift dokun → tam ekran ---- */}
-        <View style={[st.ttCard, shadow, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <View style={[st.ttCard, shadow, { backgroundColor: colors.card, borderColor: colors.border }, kartEki(colors)]}>
+          {anaTema ? <KarakalemGolge tema={anaTema} tohum={2} /> : null}
+          {anaTema ? <KartDama tema={anaTema} /> : null}
+          {anaTema ? <KartLekesi tema={anaTema} sira={1} /> : null}
+          {anaTema ? <KartBant tema={anaTema} sira={1} /> : null}
           <View style={st.ttHead}>
             <Text style={[st.ttTitle, { color: colors.textMuted }]}>🗓️ HAFTALIK DERS PROGRAMI</Text>
             <View style={{ flex: 1 }} />
@@ -542,7 +577,7 @@ export default function TeacherHomeScreen({ navigation }) {
 
         {/* ---- Kısayollar ---- */}
         {/* defaultOpen: ana sayfa açıldığında kısayollar görünür başlar; kullanıcı isterse kapatır. */}
-        <Collapsible title="KISAYOLLAR" renk={colors.accent} defaultOpen style={{ marginTop: spacing.lg }}>
+        <Collapsible title="KISAYOLLAR" renk={colors.accent} defaultOpen style={{ marginTop: spacing.lg }} titleStyle={{ marginLeft: 8 }}>
         <View style={st.grid}>
           <Tile i={0} icon="📁" tint={colors.second} title="Evraklar" kilit={pk} onPress={() => navigation.navigate('Docs')} />
           <Tile i={1} icon="🏫" tint={colors.second} title="Sınıf" kilit={pk} onPress={() => navigation.navigate('Classes')} />
@@ -560,128 +595,6 @@ export default function TeacherHomeScreen({ navigation }) {
           <Tile i={5} icon="⚙️" tint={colors.second} title="Ayarlar" onPress={() => navigation.navigate('Settings')} />
         </View>
         </Collapsible>
-
-        {/* ---- Sınıflarım ---- */}
-        <View onLayout={(e) => (sinifY.current = e.nativeEvent.layout.y)}>
-        <Collapsible
-          title="SINIFLARIM"
-          renk={colors.second}
-          okSolda
-          style={{ marginTop: spacing.lg }}
-          acilSin={sinifAcilSin}
-          right={
-            <SmallButton
-              title={adding ? 'Vazgeç' : '＋ Sınıf'}
-              onPress={() => {
-                if (adding) {
-                  setAdding(false);
-                  return;
-                }
-                setAdding(true);
-                setSinifAcilSin((n) => n + 1); // bölüm kapalıysa açılsın: form görünür olsun
-              }}
-            />
-          }
-        >
-        {adding ? (
-          <Card>
-            <Field label="Sınıf adı" value={newName} onChangeText={(v) => setNewName(sinifAdiBicim(v))} {...SINIF_ALANI} placeholder="ör. 7-B" autoFocus onSubmitEditing={create} />
-            <SmallButton title="Oluştur" filled onPress={create} disabled={!newName.trim()} />
-          </Card>
-        ) : null}
-        {sinifListem.length ? (
-          <View style={st.classGrid}>
-            {/* Listedeki BÜTÜN derslerin sınıfları (2026-11-27: ders programından başka derse eklenen sınıf görünmüyordu),
-                küçük sınıftan büyüğe, iki sütun. Başka dersin sınıfında ders kısaltması; dokununca önce o ders öne gelir.
-                Kutu kısa (2026-11-27, kullanıcı isteği: çok sınıfta liste uzuyordu): ad + kod bir satırda, sayılar tek satırda. */}
-            {[...sinifListem].sort((a, b) => classOrder(a.name, b.name)).map((c) => {
-              const sts = Object.values(c.students);
-              const active = sts.filter((s) => studentTotals(s).last > Date.now() - 7 * 864e5).length;
-              const col = classColor(c.name);
-              const kartRenk = { backgroundColor: col };
-              const yazi = inkOn(col);
-              const ders = c.branch || branchId;
-              const baskaDers = cokDersli && ders !== branchId;
-              const ac = () => {
-                if (ders !== branchId && myBranches.includes(ders)) {
-                  sinifiBeklet(c.id); // ders değişince yığın sıfırlanır; sınıf ana sayfa yeniden açılınca açılır
-                  switchBranch(ders);
-                  return;
-                }
-                navigation.navigate('TeacherClass', { classId: c.id });
-              };
-              return (
-                <Pressable key={c.id} onPress={ac} style={({ pressed }) => [st.classCard, shadow, kartRenk, pressed && { opacity: 0.9 }]}>
-                  <View style={[st.blob, { width: 60, height: 60, top: -22, right: -18 }]} />
-                  <View style={st.classUst}>
-                    <Text style={[st.className, { color: yazi }]} numberOfLines={1}>{c.name}</Text>
-                    {baskaDers ? <Text style={[st.classDers, { color: yazi, borderColor: yazi + '55' }]}>{branchOf(ders).short}</Text> : null}
-                    <View style={{ flex: 1 }} />
-                    {c.code ? (
-                      <View style={[st.classCode, { backgroundColor: yazi + '1A' }]}>
-                        <Text style={{ color: yazi, fontWeight: '900', fontSize: 10, letterSpacing: 1 }}>{formatJoinCode(c.code)}</Text>
-                      </View>
-                    ) : null}
-                  </View>
-                  <Text style={[st.classMeta, { color: yazi, opacity: 0.9 }]} numberOfLines={1}>
-                    {sts.length} öğrenci · {c.homeworks.length} ödev · {active} aktif
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        ) : !adding ? (
-          <Pressable onPress={() => setAdding(true)} style={[st.emptyClass, { borderColor: colors.border }]} accessibilityRole="button" accessibilityLabel="Sınıf ekle">
-            <Text style={{ fontSize: 28 }}>🏫</Text>
-            <Text style={{ color: colors.text, fontWeight: '800', marginTop: 4 }}>＋ Sınıf ekle</Text>
-            <Text style={{ color: colors.textMuted, fontSize: font.small, textAlign: 'center', marginTop: 2 }}>
-              Sınıf adını yaz (ör. 7-B). Ya da ders programında şube seçtiğinde sınıf kendiliğinden eklenir.
-            </Text>
-          </Pressable>
-        ) : null}
-        {sinifListem.length && !adding ? (
-          <Pressable onPress={() => setAdding(true)} style={{ alignSelf: 'flex-start', marginTop: spacing.sm }} accessibilityRole="button" accessibilityLabel="Yeni sınıf ekle">
-            <Text style={{ color: colors.accent, fontWeight: '800', fontSize: font.small }}>＋ Yeni sınıf ekle</Text>
-          </Pressable>
-        ) : null}
-        </Collapsible>
-        </View>
-
-        {/* ---- Dikkat ---- */}
-        {attention.length ? (
-          <>
-            <Collapsible title="DİKKAT" style={{ marginTop: spacing.lg }}>
-            <View style={[st.flow, { backgroundColor: colors.card, borderColor: colors.border, paddingVertical: 4 }]}>
-              {attention.slice(0, 6).map((a, i) => (
-                <Pressable
-                  key={i}
-                  onPress={() =>
-                    a.st
-                      ? navigation.navigate('TeacherClass', { classId: a.cls.id, ogrenci: a.st.id })
-                      : navigation.navigate('TeacherClass', { classId: a.cls.id, tab: a.kind === 'late' ? 'homework' : 'students' })
-                  }
-                  style={st.attRow}
-                >
-                  <View style={[st.attDot, { backgroundColor: a.kind === 'remind' ? colors.accent : a.kind === 'late' ? colors.warning : colors.textFaint }]} />
-                  <Text style={[{ color: colors.text, fontSize: font.small, flex: 1 }]}>{a.label}</Text>
-                </Pressable>
-              ))}
-            </View>
-            </Collapsible>
-          </>
-        ) : null}
-
-        {/* ---- İngilizce çalış (sadece kalıp çalışması olan branş) ---- */}
-        {branch?.drills ? (
-        <Pressable onPress={() => navigation.navigate('Learn')} style={[st.learn, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <Text style={{ fontSize: 26 }}>🧩</Text>
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.text, fontWeight: '800' }}>Kalıpları dene</Text>
-            <Text style={{ color: colors.textMuted, fontSize: font.small }}>Öğrencilerin çalışacağı cümleleri önce sen gör.</Text>
-          </View>
-          <Text style={{ color: colors.textFaint, fontSize: 22 }}>›</Text>
-        </Pressable>
-        ) : null}
       </View>
     </ScrollView>
     <StatusBarCover color={heroBg} />
@@ -743,7 +656,8 @@ function classOrder(a, b) {
 function Tile({ icon, tint, title, sub, onPress, badge, kilit, i = 0 }) {
   const { colors, shadow } = useTheme();
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [st.tile, shadow, { backgroundColor: colors.card, borderColor: colors.border }, pressed && { transform: [{ scale: 0.97 }] }]}>
+    <Pressable onPress={onPress} style={({ pressed }) => [st.tile, shadow, { backgroundColor: colors.card, borderColor: colors.border }, kartEki(colors), pressed && { transform: [{ scale: 0.97 }] }]}>
+      {colors.anaTema ? <KarakalemGolge tema={colors.anaTema} boy={12} tohum={10 + i} /> : null}
       <View style={[st.tileIcon, { backgroundColor: tint + '22' }]}>
         <Text style={{ fontSize: 22 }}>{icon}</Text>
       </View>
@@ -763,8 +677,9 @@ const st = StyleSheet.create({
   premiumBant: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderWidth: 1.5, borderRadius: radius.lg, padding: spacing.md, marginTop: spacing.lg },
   kilit: { position: 'absolute', top: 6, left: 8, fontSize: 12 },
   // Haftalık ders programı kartı (ana sayfa, salt okunur): günler üstte, saatler solda
-  ttCard: { borderWidth: 1, borderRadius: radius.lg, padding: spacing.md, marginTop: spacing.lg },
-  ttHead: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.sm },
+  // Program kartı kenardan kenara (sayfa boşluğunu taşar), iç yan boşluğu dar: ızgara olabildiğince geniş (2026-12-05).
+  ttCard: { borderWidth: 1, borderRadius: radius.lg, paddingVertical: spacing.md, paddingHorizontal: 6, marginTop: spacing.lg },
+  ttHead: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.sm, paddingHorizontal: 6 },
   ttTitle: { fontSize: font.tiny, fontWeight: '900', letterSpacing: 1 },
   ttGridRow: { flexDirection: 'row', alignItems: 'stretch' },
   ttSaat: { width: 44, fontSize: 9, fontWeight: '900', letterSpacing: 0.5, paddingVertical: 4 },
@@ -777,6 +692,7 @@ const st = StyleSheet.create({
   ttBoxT: { fontSize: 10, fontWeight: '900' },
   ttBoxSaat: { fontSize: 8, fontWeight: '700', marginBottom: 1 },
   ttBoxTag: { fontSize: 8, fontWeight: '900', letterSpacing: 0.3 },
+  golgeliYazi: { textShadowColor: 'rgba(0,0,0,0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
   hero: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md, overflow: 'hidden', borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   blob: { position: 'absolute', borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.10)' },
   heroTop: { flexDirection: 'row', alignItems: 'center' },
@@ -788,6 +704,8 @@ const st = StyleSheet.create({
   branchUnderIcons: { color: '#FFFFFF', fontSize: 12.5, fontWeight: '800', letterSpacing: 0.3, marginTop: 5, maxWidth: 190, textAlign: 'right', opacity: 0.95, lineHeight: 16 },
   tools: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(15,23,42,0.22)', borderRadius: radius.pill, padding: 3 },
   tool: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  // Gazete başlığı
+  toolsKoyu: { backgroundColor: 'rgba(0,0,0,0.42)' }, // temalı bantta resmin üstünde de okunsun
   toolOn: { backgroundColor: 'rgba(255,255,255,0.18)' },
   toolLine: { width: 1, height: 20, backgroundColor: 'rgba(255,255,255,0.35)' },
   stats: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg },

@@ -180,7 +180,7 @@ export default function HomeworkCreateScreen({ route, navigation }) {
           ))}
         </Card>
       </ScrollView>
-      <View style={[st.footer, { backgroundColor: colors.bg, borderColor: colors.border }]}>
+      <View style={[st.footer, { backgroundColor: colors.bgDolu || colors.bg, borderColor: colors.border }]}>
         <SmallButton title="Oluştur ve gönder →" filled onPress={create} disabled={!canCreate} style={{ paddingVertical: 14 }} />
       </View>
     </View>

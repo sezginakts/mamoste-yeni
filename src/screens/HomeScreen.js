@@ -16,6 +16,7 @@ import { branchOf } from '../data/branches';
 import { openHomework, hwProgress } from '../utils/openHomework';
 import { starSummary } from '../utils/stars';
 import { starTier } from '../data/avatars';
+import OgrenciAvatar from '../components/OgrenciAvatar';
 
 export default function HomeScreen({ navigation }) {
   const insets = useSafeAreaInsets();
@@ -79,7 +80,7 @@ export default function HomeScreen({ navigation }) {
             accessibilityLabel="Profilim"
             hitSlop={6}
           >
-            <Text style={styles.badgeText}>{state.student.avatar || '🙂'}</Text>
+            <OgrenciAvatar value={state.student.avatar} size={30} />
           </Pressable>
         </View>
       </View>

@@ -1,7 +1,7 @@
 // Öğrenci kulüpleri — saf JS (uygulama + tools/evrak). 2026-12-03.
 //
 // LİSTE: MEB Eğitim Kurumları Sosyal Etkinlikler Yönetmeliği (RG 8.6.2017/30090) EK-4 "Öğrenci Kulüpleri Çizelgesi",
-// 18.1.2023/32077 değişikliğiyle (36 kulüp; ortaokul ve lise için tek liste). Yönetmelik: okullar bu listenin dışında da
+// 18.1.2023/32077 değişikliğiyle (36 kulüp; ortaokul ve lise için tek liste) + listede ayrı adı olmayan Satranç Kulübü. Yönetmelik: okullar bu listenin dışında da
 // kulüp kurabilir, konusu yakın kulüpler birleştirilebilir → öğretmen listeden seçer YA DA elle yazar.
 // Kaynak: mevzuat.gov.tr/MevzuatMetin/yonetmelik/7.5.23639-Ek.doc (EK-4), EK-8 Belirli Gün ve Haftalar Çizelgesi.
 //
@@ -300,6 +300,18 @@ export const KULUPLER = [
     ['02-24', 'Okul kantininin sağlıklı ürünler açısından incelemesi yapıldı.'],
     ['04-08', 'Dünya Sağlık Haftası’nda sağlıklı yaşam konulu etkinlik düzenlendi.'],
     ['05-14', 'Sağlıklı ve ekonomik ara öğün örnekleri hazırlanarak tanıtıldı.'],
+  ]),
+  // Satranç Kulübü: EK-4 çizelgesinde ayrı ad olarak yok (satranç orada Zekâ Oyunları Kulübü içinde); yönetmelik okulun
+  // listede olmayan kulüp de kurabilmesine izin verdiği için ayrıca eklendi (2026-12-05, kullanıcı isteği).
+  K('Satranç Kulübü', 'Öğrencilerin satranç yoluyla analitik ve stratejik düşünme, dikkat, sabır, karar verme ve kurallara uyma becerilerini geliştirmek; centilmenlik ve sportmenlik anlayışı kazandırmak.', 'Okulda ve çevredeki ilkokullarda küçük öğrencilere temel satranç öğretimi; okulda satranç köşesi kurulması ve takımların bakımı.', [
+    ['10-16', 'Satranç tahtası, taşların hareketleri ve temel kurallar tanıtıldı; üyelerin seviyeleri belirlenerek çalışma grupları oluşturuldu.'],
+    ['11-13', 'Rok, geçerken alma, piyon terfisi gibi özel hamleler ile şah-mat kavramları çalışıldı.'],
+    ['12-11', 'Temel açılış ilkeleri (merkez kontrolü, taş gelişimi, şah güvenliği) üzerine uygulama yapıldı.'],
+    ['01-08', 'Kulüp içi satranç turnuvası düzenlendi; maç kayıtları (notasyon) tutularak değerlendirildi.'],
+    ['02-26', 'Taktik motifler (çatal, şiş, açarak saldırı) üzerine bulmaca çalışması yapıldı.'],
+    ['03-26', 'Oyun sonu (son oyun) teknikleri çalışıldı; temel matlar uygulamalı gösterildi.'],
+    ['04-16', 'Okul satranç turnuvası düzenlendi; okullar arası / ilçe turnuvasına katılacak öğrenciler belirlendi.'],
+    ['05-14', 'Okulda satranç köşesi kuruldu; küçük sınıflara satranç tanıtım etkinliği yapıldı.'],
   ]),
   K('Şehir ve Medeniyet Kulübü', 'Öğrencilerin yaşadıkları şehrin tarihini, kültürünü ve medeniyet birikimini tanımalarını; şehirlilik bilinci kazanmalarını sağlamak.', 'Şehrin tarihî ve kültürel değerlerini tanıtan rehber / harita hazırlanması ve paylaşılması.', [
     ['10-23', 'Yaşanılan şehrin tarihi ve kültürel mirası üzerine araştırma yapıldı.'],

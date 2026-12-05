@@ -85,7 +85,7 @@ export default function TaskScreen({ route, navigation }) {
                 placeholderTextColor={colors.textFaint}
                 multiline
                 maxLength={1000}
-                style={[st.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.bg }]}
+                style={[st.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.bgDolu || colors.bg }]}
               />
               <SmallButton title="✓ Tamamladım" filled onPress={() => completeTask(hw.id, note)} style={{ marginTop: spacing.md }} />
             </Card>
