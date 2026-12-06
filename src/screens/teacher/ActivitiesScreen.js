@@ -8,6 +8,8 @@ import { useTheme } from '../../context/ThemeContext';
 import { useRole } from '../../context/RoleContext';
 import { activitiesFor, ACTIVITY_TYPES } from '../../data/activities';
 import { Header, Card } from '../../teacher/ui';
+import { ANA_TEMA_PALET } from '../../teacher/anaSayfaTemasi';
+import { KarakalemGolge, KartDama, KartBant } from '../../components/AnaSayfaDekor';
 
 const gradeRange = (gs) => {
   const u = [...new Set(gs.filter(Boolean))].sort((a, b) => a - b);
@@ -18,6 +20,7 @@ const gradeRange = (gs) => {
 
 export default function ActivitiesScreen({ navigation, route }) {
   const { colors, shadow } = useTheme();
+  const P = colors.anaTema ? ANA_TEMA_PALET[colors.anaTema] : null;
   const { branchId, branch } = useRole();
   const { width } = useWindowDimensions();
   const list = activitiesFor(branchId);
@@ -38,8 +41,12 @@ export default function ActivitiesScreen({ navigation, route }) {
             {games.map((g, i) => {
               const c = i % 2 ? colors.dugme || colors.second : colors.accent;
               return (
-                <View key={g.type} style={[st.card, shadow, { width: `${100 / cols}%` }]}>
-                  <View style={[st.inner, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                <View key={g.type} style={[st.card, { width: `${100 / cols}%` }]}>
+                  {/* Öğretmen temasının kart süsleri (gölge, şerit, kâğıt bant) — ui.Card ile aynı; iç kutu köşeleri kırptığı için dışta */}
+                  <View style={[{ flex: 1 }, shadow, P && P.kart && { borderRadius: P.kart.borderRadius }]}>
+                  {P ? <KarakalemGolge tema={colors.anaTema} boy={12} tohum={i + 3} /> : null}
+                  <View style={[st.inner, { backgroundColor: colors.card, borderColor: colors.border }, P && P.kart]}>
+                    {P ? <KartDama tema={colors.anaTema} /> : null}
                     <View style={[st.art, { backgroundColor: c + '1F' }]}>
                       <Text style={{ fontSize: 52 }}>{g.t.icon}</Text>
                     </View>
@@ -61,6 +68,8 @@ export default function ActivitiesScreen({ navigation, route }) {
                         </Pressable>
                       </View>
                     </View>
+                  </View>
+                  {P ? <KartBant tema={colors.anaTema} sira={i} /> : null}
                   </View>
                 </View>
               );

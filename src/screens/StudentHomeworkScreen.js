@@ -1,4 +1,6 @@
 // Öğrenci: tüm derslerden gelen ödevler tek listede (route.params.branch verilirse sadece o ders).
+// ÖDEV AJANDASI (2026-12-06): bitmemiş ödevler son güne göre gruplu (gecikenler, bugün, yarın, bu hafta, daha sonra,
+// son günü yok — utils/ajanda), üstte 7 günlük şerit, her kartta "kaç gün kaldı"; "yarın son gün" bildirimi utils/odevHatirlatici.
 // Cümle ödevi → çalışma ekranı; görev ödevi → TaskScreen.
 import React from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
@@ -10,6 +12,7 @@ import { hwSummary } from '../utils/homework';
 import { openHomework, hwProgress } from '../utils/openHomework';
 import { dayKey } from '../utils/helpers';
 import { branchOf } from '../data/branches';
+import { ajandaGruplari, haftaSeridi, kalanGun, kalanYazi } from '../utils/ajanda';
 
 export default function StudentHomeworkScreen({ navigation, route }) {
   const { colors } = useTheme();
@@ -31,6 +34,8 @@ export default function StudentHomeworkScreen({ navigation, route }) {
   const todo = all.filter((h) => !h.result);
   const done = all.filter((h) => h.result).sort((a, b) => b.result.at - a.result.at);
   const today = dayKey();
+  const gruplar = ajandaGruplari(todo, today);
+  const seri = haftaSeridi(todo, today);
 
   // Yarım kalan ödev kaldığı yerden açılır (utils/openHomework).
   const start = (hw) => openHomework(navigation, hw, startHomework);
@@ -58,7 +63,7 @@ export default function StudentHomeworkScreen({ navigation, route }) {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Header
-        title={only ? `${branchOf(only).emoji} ${branchOf(only).name}` : 'Ödevlerim'}
+        title={only ? `${branchOf(only).emoji} ${branchOf(only).name}` : 'Ödev ajandam'}
         subtitle={joined ? (classes.length > 1 ? `${classes.length} ders` : `${state.student.cn} · No ${state.student.no}`) : 'Henüz bir derse katılmadın'}
         onBack={() => navigation.goBack()}
         right={
@@ -79,15 +84,48 @@ export default function StudentHomeworkScreen({ navigation, route }) {
             </Text>
           </Card>
         ) : null}
-        <SectionTitle>YAPILACAK</SectionTitle>
-        {todo.length === 0 ? <Empty text={joined ? 'Bekleyen ödevin yok. Öğretmenin ödev verince bildirim gelir.' : 'Henüz ödev yok.'} /> : null}
-        {todo.map((hw) => {
+        {/* Haftalık şerit: önümüzdeki 7 günde her günün son günü olan ödev sayısı */}
+        {todo.length ? (
+          <Card style={{ flexDirection: 'row', paddingHorizontal: spacing.sm, paddingVertical: spacing.sm }}>
+            {seri.map((g, i) => (
+              <View key={g.key} style={[st.gun, i === 0 && { backgroundColor: colors.accent + '1A' }]}>
+                <Text style={[st.gunAd, { color: i === 0 ? colors.accent : g.haftaSonu ? colors.textFaint : colors.textMuted }]}>{g.gun}</Text>
+                <Text style={[st.gunNo, { color: g.haftaSonu ? colors.textFaint : colors.text }]}>{g.no}</Text>
+                {g.sayi ? (
+                  <View style={[st.gunSayi, { backgroundColor: i <= 1 ? colors.accent : colors.primary }]}>
+                    <Text style={st.gunSayiT}>{g.sayi}</Text>
+                  </View>
+                ) : (
+                  <View style={st.gunBos} />
+                )}
+              </View>
+            ))}
+          </Card>
+        ) : null}
+        {todo.length === 0 ? (
+          <>
+            <SectionTitle>YAPILACAK</SectionTitle>
+            <Empty text={joined ? 'Bekleyen ödevin yok. Öğretmenin ödev verince bildirim gelir.' : 'Henüz ödev yok.'} />
+          </>
+        ) : null}
+        {gruplar.map((g) => (
+          <React.Fragment key={g.key}>
+            <SectionTitle>{g.baslik}{g.items.length > 1 ? ` (${g.items.length})` : ''}</SectionTitle>
+            {g.items.map((hw) => {
           const late = hw.due && hw.due < today;
+          const kalan = kalanGun(hw.due, today);
           const pr = progressOf(hw);
           const kind = hw.type === 'task' ? `Görev${(hw.att || []).length ? ` · ${(hw.att || []).length} ek` : ''}` : hwSummary(hw);
           return (
             <Card key={hw.id}>
-              <Text style={[st.t, { color: colors.text }]}>{branchOf(hw.branch).emoji} {hw.title}</Text>
+              <View style={st.head}>
+                <Text style={[st.t, { color: colors.text, flex: 1 }]}>{branchOf(hw.branch).emoji} {hw.title}</Text>
+                {kalan != null ? (
+                  <View style={[st.kalan, { backgroundColor: (kalan < 0 ? colors.danger : kalan <= 1 ? colors.accent : colors.textMuted) + '1F' }]}>
+                    <Text style={[st.kalanT, { color: kalan < 0 ? colors.danger : kalan <= 1 ? colors.accent : colors.textMuted }]}>{kalanYazi(kalan)}</Text>
+                  </View>
+                ) : null}
+              </View>
               <Text style={[st.m, { color: colors.textMuted }]}>{hw.cn} · {kind}</Text>
               <Text style={[st.m, { color: late ? colors.danger : colors.textMuted }]}>
                 {dates(hw) || 'Son gün yok'}{late ? ' (geçti)' : ''}
@@ -109,7 +147,9 @@ export default function StudentHomeworkScreen({ navigation, route }) {
               </View>
             </Card>
           );
-        })}
+            })}
+          </React.Fragment>
+        ))}
 
         <SectionTitle>BİTENLER</SectionTitle>
         {done.length ? <Text style={{ color: colors.textFaint, fontSize: font.tiny, marginBottom: spacing.sm }}>Biten ödevi 🗑 ile listenden silebilirsin; öğretmenine giden sonuç kalır.</Text> : null}
@@ -158,4 +198,12 @@ const st = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   bar: { height: 8, borderRadius: 4, overflow: 'hidden' },
   barFill: { height: 8, borderRadius: 4 },
+  kalan: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
+  kalanT: { fontSize: font.tiny, fontWeight: '800' },
+  gun: { flex: 1, alignItems: 'center', paddingVertical: 6, borderRadius: 10 },
+  gunAd: { fontSize: 11, fontWeight: '800' },
+  gunNo: { fontSize: font.body, fontWeight: '800', marginTop: 2 },
+  gunSayi: { minWidth: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginTop: 4, paddingHorizontal: 5 },
+  gunSayiT: { color: '#fff', fontSize: 11, fontWeight: '900' },
+  gunBos: { height: 20, marginTop: 4 },
 });

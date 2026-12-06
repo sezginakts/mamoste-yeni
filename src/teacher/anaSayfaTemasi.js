@@ -7,11 +7,12 @@
 //               hardal sarısı lekeler; kartlar mürekkep çerçeveli, gölge yumuşak değil SERT (kâğıt kesik gibi kaymış)
 //   ekose   — eski kent ressamı (kullanıcının attığı resim): ekose ceket kumaşı zemin, siyah-krem arlekin dama şeritli
 //             kartlar, bantta yıpranmış yeşil sıva duvar + demir yangın merdiveni + dama panosu + pipo dumanı
-//   gotik   — gece çizgi roman paneli (kullanıcının attığı resmin SANATSAL öğeleri; karakter / simge ALINMADI): gotik
-//             sivri kemerli yanan sarı pencereler, oyma taş çıkıntı, mürekkep çapraz tarama, kalın siyah panel çerçevesi
+//   sokak   — mürekkep çizgi roman sokak köşesi (kullanıcının attığı resim; 2026-12-06 Gotik'in yerine): yıpranmış petrol
+//             duvar, somon pembe boyalı metal kutu, kat kat yırtık krem afiş + zımba teli, kalın mürekkep kontur,
+//             çapraz tarama ve çizikler, lavanta / su yeşili karalama (harf DEĞİL), ahşap direk, spiral kablo
 //   kolaj   — karışık teknik şehir kolajı (kullanıcının attığı resim): gazete kâğıdı zemin, yırtık kâğıt parçaları,
 //             pembe / turkuaz / sarı fırça darbeleri, mürekkep gökdelen silueti, akıntılar, kartlarda kâğıt bant
-// Yeni tema = AYRI SANAT KONSEPTİ olmalı, yalnız renk değil (kullanıcı). Nakış, Standart, Örgü, Gazete, Maske, Grafiti denendi,
+// Yeni tema = AYRI SANAT KONSEPTİ olmalı, yalnız renk değil (kullanıcı). Nakış, Standart, Örgü, Gazete, Maske, Grafiti, Gotik denendi,
 // kullanıcı kararıyla kaldırıldı (2026-12-04); seçmiş cihaz Kübist'e döner. Tek tema varken Ayarlar'da seçici görünmez.
 import { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -23,7 +24,7 @@ export const ANA_SAYFA_TEMALARI = [
   { id: 'karakalem', ad: 'Yeşilimsi' }, // görünen ad 2026-12-05'te değişti (kimlik aynı kalır, seçim silinmesin)
   { id: 'ekose', ad: 'Ekose' },
   { id: 'kolaj', ad: 'Kolaj' },
-  { id: 'gotik', ad: 'Gotik' },
+  { id: 'sokak', ad: 'Sokak' }, // 2026-12-06 Gotik'in yerine (Gotik beğenilmedi; seçmiş cihaz Kübist'e döner)
 ];
 export const VARSAYILAN_ANA_TEMA = 'kubist';
 // 'yok' = sanat teması kapalı: öğretmen Ayarlar → Tema'da Aydınlık / Karanlık seçince düz uygulama teması (2026-12-05).
@@ -44,6 +45,8 @@ const gecerli = (t) => (t === SANAT_YOK || ANA_SAYFA_TEMALARI.some((x) => x.id =
 //   lekeler  — boya lekesi renkleri (sayfa + kart köşesi); doku — sayfa zemini dokusu ('ekose'); kartDama — kart üstünde dama şeridi; kartBant — kartın üstüne yapıştırılmış kâğıt bant
 //   hepsine  — doku ve kart dama şeridi BÜTÜN öğretmen ekranlarında, sınıf ekranları dahil (components/TemaZemini; SinifTemasi bu temada devre dışı)
 //   dugme    — iç sayfalarda (doku arkadayken) dolu / seçili düğme rengi (colors.dugme)
+//   icZemin  — ana sayfa dışındaki ekranların zemini {bg, bgSoft} (verilmezse renk.bg); icDoku — iç sayfa dokusu (verilmezse doku)
+//   golgeTuru — elle çizilen kart gölgesi: karakalem (Kolaj) · murekkep (Sokak) · kontur (Yeşilimsi; AnaSayfaDekor KarakalemGolge)
 //   dersAdiRenk — bantta ayarlar düğmesinin altındaki ders adının rengi (verilmezse onAccent, gölgeli)
 //   mod      — 'dark' ise ekran koyu sayılır (durum çubuğu vb.)
 export const ANA_TEMA_PALET = {
@@ -52,8 +55,8 @@ export const ANA_TEMA_PALET = {
     renk: {
       // Zemin koyu krem, kartlar (pencereler) açık + belirgin gölge: kartlar duvardan öne çıkmış gibi (2026-12-04
       // kullanıcı: "pencereler açık, zemin biraz daha koyu, altına gölge at, 3 boyutlu görünsün"; önce #ECE8E1, sonra #F7F3EC).
-      bg: '#F2EDE4', // 2026-12-05: iki ton açıldı (önce #E6DFD2, sonra #EDE7DC)
-      bgSoft: '#EAE4D9',
+      bg: '#F6F2EB', // 2026-12-06: bir ton daha açıldı (önce #E6DFD2, #EDE7DC, #F2EDE4)
+      bgSoft: '#EEE9E0', // 2026-12-06: bg ile birlikte bir ton (önce #EAE4D9)
       card: '#FFFDF9', // krem kabartma (zeminden ayrılsın diye bir ton açık)
       cardSoft: '#F4EFE6',
       border: '#E4DACB',
@@ -83,7 +86,14 @@ export const ANA_TEMA_PALET = {
     // Kesik kâğıt: iki köşe büyük kavisli, kenarsız.
     kart: { borderWidth: 0, borderTopRightRadius: 30, borderBottomLeftRadius: 30, borderTopLeftRadius: 6, borderBottomRightRadius: 6 },
     kartUst: 'second',
-    hepsine: true, // alçı zemin ve kart biçimi sınıf ekranları dahil her yerde (2026-12-05 kullanıcı isteği; doku yok, düz zemin)
+    hepsine: true, // alçı zemin ve kart biçimi sınıf ekranları dahil her yerde (2026-12-05 kullanıcı isteği; ana sayfa düz zemin)
+    // Ana sayfa dışındaki ekranlar (2026-12-06, Sokak / Kolaj özeniyle): zemin 3 ton açık (öğretmen giriş ekranıyla aynı
+    // #FCFAF6), arkada soluk kâğıt kabartma düzlemleri (AnaSayfaDekor → KubistDokusu), dolu / seçili düğme petrol.
+    icZemin: { bg: '#FCFAF6', bgSoft: '#F4F0E8' },
+    icDoku: 'kubist',
+    // Ayarlar'da iç kutular kesik köşeli, seçili ders petrol (SettingsScreen icKose; renkli süs YOK — 2026-12-06 "çok abartılı")
+    icSus: 'kubist',
+    dugme: '#2F6B6E',
     satirTuru: 'oluk', // program: alçıya kazınmış oyuk çizgiler (satır ve gün arası), bugünün sütunu hafif hardal
     kutu: { borderWidth: 0, borderRadius: 3, borderTopRightRadius: 14, borderBottomLeftRadius: 14, shadowColor: '#3A2A1E', shadowOffset: { width: 1, height: 2 }, shadowOpacity: 0.22, shadowRadius: 1.5, elevation: 2 },
     rozet: { borderRadius: 4, borderTopRightRadius: 18, borderBottomLeftRadius: 18 },
@@ -116,6 +126,13 @@ export const ANA_TEMA_PALET = {
     },
     // Sert mürekkep gölgesi: bulanıklık yok, sağ-alta kaymış ikinci kontur gibi.
     golge: { shadowColor: '#1E2321', shadowOffset: { width: 4, height: 5 }, shadowOpacity: 0.9, shadowRadius: 0, elevation: 4 },
+    golgeTuru: 'kontur', // kartın dışında kalemle bir daha geçilmiş titrek ince kontur (AnaSayfaDekor → KonturCizgi), bütün kartlarda
+    // Ana sayfa dışındaki ekranlar (2026-12-06, Sokak / Kolaj özeniyle): tema sınıf dahil her yerde, zemin 3 ton açık
+    // adaçayı, arkada soluk kalem konturları ve tarama (AnaSayfaDekor → KarakalemDokusu), dolu / seçili düğme mürekkep.
+    hepsine: true,
+    icZemin: { bg: '#D8E6E0', bgSoft: '#CBDCD5' },
+    icDoku: 'karakalem',
+    dugme: '#1E2321',
     sinif: {
       a: ['#E3BE2E', '#1E2321'], // hardal
       b: ['#9DBBAF', '#1E2321'], // adaçayı
@@ -168,6 +185,8 @@ export const ANA_TEMA_PALET = {
       d: ['#F1E8D4', '#1C1C1C'], // dama kremi
     },
     doku: 'ekose',
+    // Ana sayfa DIŞINDAKİ bütün zeminler KREM, ekose çizgileri üstünde (2026-12-06 kullanıcı isteği: önce 3 ton açık deve tüyü, sonra "rengi krem yap"; ana sayfa #CDB083 kalır). Kartlar #F7F1E3 — zemin bir ton koyu ki kartlar ayrışsın.
+    icZemin: { bg: '#EFE6D2', bgSoft: '#E5DAC3' },
     hepsine: true, // ekose zemin + dama şeridi bütün uygulamada, sınıf dahil (2026-12-04 kullanıcı isteği)
     // Sınıf krokisinin eşyası bu temada (teacher/sinifTema.useSinif → OturmaPlani): deve tüyü tablalı sıralar, siyah demir
     // ayak (yangın merdiveni), sıva yeşili tahta + hardal çerçeve, öğretmen masasında ve oda üstünde dama şeridi.
@@ -214,7 +233,7 @@ export const ANA_TEMA_PALET = {
       shadowColor: '#3A342C',
       shadowOpacity: 0.2,
     },
-    // Asıl gölge karakalem (golgeTuru → AnaSayfaDekor KarakalemGolge, ana sayfa pencereleri); bu yalnız hafif derinlik.
+    // Asıl gölge karakalem (golgeTuru → AnaSayfaDekor KarakalemGolge, bütün kartlar — ui.Card ve Ayarlar dahil); bu yalnız hafif derinlik.
     golge: { shadowColor: '#3A342C', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.12, shadowRadius: 2, elevation: 1 },
     golgeTuru: 'karakalem',
     sinif: {
@@ -223,8 +242,12 @@ export const ANA_TEMA_PALET = {
       c: ['#F2C230', '#1A1A1A'], // taksi sarısı
       d: ['#1A1A1A', '#FFFFFF'], // mürekkep
     },
-    doku: 'kolaj',
-    kartBant: true, // kartın üstüne çapraz yapıştırılmış yarı saydam kâğıt bant
+    hepsine: true, // kolaj zemini, kâğıt bant ve karakalem gölge BÜTÜN ekranlarda, sınıf dahil (2026-12-06 yeniden yapım)
+    dugme: '#232323', // iç sayfalarda dolu / seçili düğme: bandın mürekkep siyahı
+    // Ana sayfa dışındaki ekranların zemini 3 ton açık (Sokak'taki gibi; ana sayfa #E9E4DA / #DDD7CB kalır).
+    icZemin: { bg: '#F5F1EA', bgSoft: '#EAE5DB' },
+    doku: 'kolaj', // gazete küpürleri, yırtık kâğıt, bant, raster noktalar (AnaSayfaDekor → KolajDokusu; iç sayfada soluk)
+    kartBant: true, // kartın üstüne çapraz yapıştırılmış, tırtıklı uçlu kâğıt bant (KartBant; ui.Card dahil her kartta)
     // lekeler yok: sayfadaki ve kart köşesindeki boya lekeleri kullanıcı isteğiyle kaldırıldı (2026-12-05)
     kart: { borderWidth: 0, borderRadius: 2 },
     kartUst: null,
@@ -234,49 +257,58 @@ export const ANA_TEMA_PALET = {
     sinifKart: { borderRadius: 2 },
     bant: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
   },
-  // GOTİK — gece çizgi roman paneli (2026-12-05, kullanıcının attığı çizgi roman resmi; "sanatsal kısmını atlama").
-  // Alınan: koyu taş gece, yanan sarı sivri kemerli pencereler, oyma taş çıkıntı (çatlaklı), mürekkep çapraz taraması,
-  // kalın siyah panel çerçeveleri + sert gölge. Karakter, yüz, simge ÇİZİLMEZ.
-  gotik: {
-    ornek: ['#2A2F37', '#E8B64A', '#9A9384', '#0E0F11'],
-    mod: 'dark',
+  // SOKAK — mürekkep çizgi roman sokak köşesi (2026-12-06, kullanıcının attığı resim: "renk, doku, lekeler, çizgiler,
+  // stilize üslup bu resme göre"). Alınan: yıpranmış petrol-mavi duvar, somon pembe boyalı metal (kutu köşeleri
+  // yuvarlak), kat kat yapıştırılmış yırtık krem afişler ve zımba telleri, kalın mürekkep konturlar, çapraz tarama +
+  // çizikler, lavanta / su yeşili sprey karalamaları, ahşap direk, spiral metal kablo. Resimdeki yazılar, tabelalar,
+  // rakamlar ve telefonun kendisi ALINMADI (karalamalar harf değil). Yüz yok.
+  sokak: {
+    ornek: ['#D98B7A', '#4E7A82', '#EFE3C8', '#1A1717'],
     renk: {
-      bg: '#1E2024', // gece taşı
-      bgSoft: '#26292E',
-      card: '#2E3238', // panel
-      cardSoft: '#383C43',
-      border: '#0A0A0B',
-      text: '#EDE6D3',
-      textMuted: '#B9B1A0',
-      textFaint: '#857E72',
-      accent: '#6F8498', // ay ışığında çelik mavisi taş
-      second: '#E8B64A', // yanan pencere sarısı
-      accentDeep: '#2A2F37', // bant: koyu taş
-      primary: '#E8B64A',
-      primaryDark: '#C99A35',
-      onPrimary: '#141414',
+      bg: '#E6DDD0', // kirli afiş duvarı (üstünde soluk yırtık afiş + çizik dokusu)
+      bgSoft: '#DCD2C3',
+      card: '#FBF6EC', // krem afiş kâğıdı
+      cardSoft: '#F2EBDD',
+      border: '#C2B6A4',
+      text: '#1C1A1A',
+      textMuted: '#4F4A46',
+      textFaint: '#8A827A',
+      accent: '#C4685A', // koyu somon (boyalı metal)
+      second: '#4E7A82', // yıpranmış petrol duvar
+      accentDeep: '#4E7A82', // bant: petrol duvar (beyaz logo okunur)
+      primary: '#3C646C',
+      primaryDark: '#2E4F56',
+      onPrimary: '#FFFFFF',
       onAccent: '#FFFFFF',
-      danger: '#D9604E',
-      warning: '#E8B64A',
-      shadowColor: '#000000',
-      shadowOpacity: 0.6,
+      danger: '#B23A2E',
+      warning: '#D98B3A',
+      shadowColor: '#161616',
+      shadowOpacity: 0.3,
     },
-    // Çizgi roman paneli: bulanıklıksız, sağ-alta kaymış simsiyah gölge.
-    golge: { shadowColor: '#000000', shadowOffset: { width: 4, height: 5 }, shadowOpacity: 0.85, shadowRadius: 0, elevation: 6 },
+    // Çizgi roman paneli: sağ-alta kaymış DÜZ mürekkep gölgesi (bulanıklık yok); kartlarda ayrıca dışında "/" tarama
+    // (golgeTuru 'murekkep' → AnaSayfaDekor MurekkepGolgeCizim, aynı 5 px blok — Android'de RN gölgesi bulanık olduğu için).
+    golge: { shadowColor: '#1A1717', shadowOffset: { width: 5, height: 5 }, shadowOpacity: 1, shadowRadius: 0, elevation: 3 },
+    golgeTuru: 'murekkep',
     sinif: {
-      a: ['#E8B64A', '#141414'], // pencere ışığı
-      b: ['#9A9384', '#141414'], // oyma taş
-      c: ['#0E0F11', '#E8B64A'], // mürekkep
-      d: ['#5D6F82', '#FFFFFF'], // ay ışığı
+      a: ['#D98B7A', '#1A1414'], // somon metal
+      b: ['#4E7A82', '#FFFFFF'], // petrol duvar
+      c: ['#EFE3C8', '#1A1414'], // afiş kâğıdı
+      d: ['#7B6A9B', '#FFFFFF'], // lavanta karalama
     },
-    doku: 'gotik', // sayfa zemini: taş blok derzleri + seyrek mürekkep taraması (AnaSayfaDekor → ZeminDokusu)
-    kart: { borderWidth: 2.5, borderColor: '#0A0A0B', borderRadius: 2 },
-    kartUst: 'second', // ders kartının üstünde yanan pencere sarısı şerit
-    kutu: { borderWidth: 1.5, borderColor: '#0A0A0B', borderRadius: 2 },
-    rozet: { borderRadius: 2 },
-    sinifKart: { borderRadius: 2, borderWidth: 2, borderColor: '#0A0A0B' },
-    bant: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0, borderBottomWidth: 3, borderBottomColor: '#0A0A0B' },
-  },  // SULUBOYA — Aydınlık + Mercan (2026-12-05, kullanıcı: "bu çok teknolojik duruyor, sanat temalarının mantığıyla yap").
+    hepsine: true, // çizgi roman zemini, kart şeridi ve mürekkep gölge BÜTÜN ekranlarda, sınıf dahil (2026-12-06 "e hani stilize")
+    dugme: '#3C646C', // iç sayfalarda dolu / seçili düğme: bandın petrolü
+    // Ana sayfa dışındaki ekranların zemini 3 ton açık (2026-12-06 kullanıcı isteği; ana sayfa #E6DDD0 / #DCD2C3 kalır).
+    icZemin: { bg: '#F4EDE4', bgSoft: '#EAE2D6' },
+    doku: 'sokak', // sayfa zemini: soluk yırtık afiş katmanları, zımba telleri, çizik taramaları (AnaSayfaDekor → ZeminDokusu)
+    kart: { borderWidth: 2, borderColor: '#1A1717', borderRadius: 10 },
+    kartDama: 'sokak', // her kartın üstünde somon boyalı metal levha şeridi (vida, çizik, mürekkep kontur — KartDama)
+    satirTuru: 'murekkep',
+    kutu: { borderWidth: 1.5, borderColor: '#1A1717', borderRadius: 6 },
+    rozet: { borderRadius: 6 },
+    sinifKart: { borderRadius: 10, borderWidth: 2, borderColor: '#1A1717' },
+    bant: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0, borderBottomWidth: 3, borderBottomColor: '#1A1717' },
+  },
+  // SULUBOYA — Aydınlık + Mercan (2026-12-05, kullanıcı: "bu çok teknolojik duruyor, sanat temalarının mantığıyla yap").
   // Sanat listesinde görünmez: Ayarlar → Tema → Aydınlık + Uygulama rengi Mercan seçilince gelir (ThemeContext → useEtkinTema).
   // Konsept: sıcak soğuk-pres suluboya kâğıdı (ince gren), mercan / safran / adaçayı / çivit yıkamalar — kenarında
   // koyulaşan pigment çizgisi, granülasyon noktaları; kartlar organik (eşit olmayan köşe), yumuşak dağınık gölge,

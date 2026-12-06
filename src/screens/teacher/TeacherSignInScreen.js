@@ -86,6 +86,7 @@ function AppleButon({ onPress, disabled, dark }) {
 
 export default function TeacherSignInScreen() {
   const { colors, mode: temaModu } = useTheme();
+  // Kübist'te giriş ekranının zemini öbür ekranlardan üç ton açık (#FCFAF6; 2026-12-06 kullanıcı isteği).
   const insets = useSafeAreaInsets();
   const auth = useAuth();
   const [mode, setMode] = useState('in'); // 'in' | 'up' | 'forgot'
@@ -166,7 +167,7 @@ export default function TeacherSignInScreen() {
   );
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.bg }}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.anaTema === 'kubist' ? '#FCFAF6' : colors.bg }}>
       <ScrollView contentContainerStyle={[st.wrap, { paddingTop: insets.top + spacing.xl, paddingBottom: insets.bottom + spacing.xl }]} keyboardShouldPersistTaps="handled">
         <Text style={{ fontSize: 44 }}>👩‍🏫</Text>
         <Text style={[st.title, { color: colors.text }]}>{mode === 'forgot' ? 'Şifremi unuttum' : 'Öğretmen girişi'}</Text>

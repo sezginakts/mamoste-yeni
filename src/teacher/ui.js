@@ -1,12 +1,12 @@
 // Öğretmen / ödev ekranlarının ortak küçük bileşenleri.
-import React, { useState } from 'react';
+import React, { useState, useId } from 'react';
 import { View, Text, Pressable, TextInput, StyleSheet, Platform, Share, Alert, Modal } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import QRCode from 'react-native-qrcode-svg';
 import { radius, spacing, font } from '../theme';
 import { useTheme } from '../context/ThemeContext';
 import { ANA_TEMA_PALET } from './anaSayfaTemasi';
-import { KartDama } from '../components/AnaSayfaDekor';
+import { KartDama, KarakalemGolge, KartBant } from '../components/AnaSayfaDekor';
 
 // renk: { zemin, yazi, soluk, cizgi } — ekrana özel tema (ör. sınıf ekranı); verilmezse uygulamanın teması.
 export function Header({ title, subtitle, onBack, right, renk }) {
@@ -33,6 +33,8 @@ export function Header({ title, subtitle, onBack, right, renk }) {
 
 export function Card({ children, style, onPress }) {
   const { colors, shadow } = useTheme();
+  // Kartın kendine özgü sırası (bandın yönü, gölgenin çizimi): kartta hep aynı, kartlar arasında değişir.
+  const bantSira = useId().split('').reduce((t, c) => t + c.charCodeAt(0), 0) % 7;
   // Öğretmen teması (Kübist…): kartın biçimi temadan (kesik köşe, kenarsız) — ana sayfadaki kartlarla aynı.
   const P = colors.anaTema ? ANA_TEMA_PALET[colors.anaTema] : null;
   const temaKart = P ? P.kart : null;
@@ -46,6 +48,14 @@ export function Card({ children, style, onPress }) {
     dama = <KartDama tema={colors.anaTema} yaricap={f.borderRadius != null ? f.borderRadius : radius.md} />;
     damaYer = { paddingTop: ust + 10 };
   }
+  // Temanın elle çizilen gölgesi (Sokak: mürekkep, Kolaj: karakalem) ve kâğıt bandı (Kolaj): bütün kartlarda;
+  // gölge kartın dışına çizer, bant kartın üst kenarına yapışır (yönü karttan karta değişir).
+  if (P && (P.golgeTuru || P.kartBant))
+    dama = [
+      P.golgeTuru ? <KarakalemGolge key="g" tema={colors.anaTema} boy={12} tohum={bantSira + 3} /> : null,
+      dama,
+      P.kartBant ? <KartBant key="b" tema={colors.anaTema} sira={bantSira} /> : null,
+    ];
   if (!onPress)
     return (
       <View style={[...base, style, damaYer]}>
@@ -59,6 +69,56 @@ export function Card({ children, style, onPress }) {
       {children}
     </Pressable>
   );
+}
+
+// ELLE ÇİZİLMİŞ PENCERELER İÇİN TEMA (2026-12-06, kullanıcı: "kübist ve yeşilimsi temada da bu hassasiyetle ana sayfa
+// harici pencereleri yap"): ui.Card kullanmayan ekran kutuları (yıllık plan ders kartı, ders programı, takvim…) da
+// öğretmen temasının kart biçimini (kesik köşe, mürekkep çerçeve…), gölgesini ve süslerini (elle çizilen gölge, şerit,
+// kâğıt bant) alır. İçerik kutusu köşeleri kırpabilsin (overflow hidden) diye süsler DIŞ çerçevede çizilir; dış
+// çerçeve kutunun boşluklarını (margin, genişlik) üstlenir. Tema yoksa kutu eskisi gibi tek View (style + gölge).
+const DIS_ANAHTAR = ['margin', 'marginTop', 'marginBottom', 'marginLeft', 'marginRight', 'marginHorizontal', 'marginVertical', 'width', 'maxWidth', 'minWidth', 'alignSelf', 'flex', 'flexGrow', 'flexShrink', 'flexBasis'];
+const KOSE_ANAHTAR = ['borderRadius', 'borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomLeftRadius', 'borderBottomRightRadius'];
+// bant={false}: sık dizilen küçük kutularda (evrak listesi) kâğıt bant yok — yalnız biçim ve gölge.
+export function TemaPencere({ style, sira = 0, golge = true, bant = true, onLayout, children }) {
+  const { colors, shadow } = useTheme();
+  const P = colors.anaTema ? ANA_TEMA_PALET[colors.anaTema] : null;
+  if (!P) return <View style={[style, golge && shadow]} onLayout={onLayout}>{children}</View>;
+  const f = StyleSheet.flatten([style, P.kart]) || {};
+  const dis = {};
+  const ic = { ...f };
+  DIS_ANAHTAR.forEach((k) => {
+    if (f[k] != null) {
+      dis[k] = f[k];
+      delete ic[k];
+    }
+  });
+  KOSE_ANAHTAR.forEach((k) => {
+    if (f[k] != null) dis[k] = f[k];
+  });
+  const ustKose = f.borderTopLeftRadius != null ? f.borderTopLeftRadius : f.borderRadius != null ? f.borderRadius : radius.md;
+  return (
+    <View style={[dis, golge && shadow, { backgroundColor: f.backgroundColor || colors.card }]} onLayout={onLayout}>
+      {P.golgeTuru ? <KarakalemGolge tema={colors.anaTema} boy={12} tohum={sira + 3} /> : null}
+      <View style={[ic, { flexGrow: 1 }]}>{children}</View>
+      {P.kartDama ? <KartDama tema={colors.anaTema} yaricap={ustKose} /> : null}
+      {P.kartBant && bant ? <KartBant tema={colors.anaTema} sira={sira} /> : null}
+    </View>
+  );
+}
+// Pencere İÇİNDEKİ kutu / etiket köşeleri temadan (Kübist: kesik köşe; palet `kutu` / `rozet` yalnız köşeleri).
+export function useTemaKose() {
+  const { colors } = useTheme();
+  const P = colors.anaTema ? ANA_TEMA_PALET[colors.anaTema] : null;
+  const al = (o) => {
+    if (!o) return null;
+    const r = {};
+    KOSE_ANAHTAR.forEach((k) => {
+      if (o[k] != null) r[k] = o[k];
+    });
+    return r;
+  };
+  // kart: pencere biçimi (Pressable pencereler için), sinifKart: sınıf kutusu (Sınıflar ekranı) — tam stil
+  return { kutu: P ? al(P.kutu) : null, rozet: P ? al(P.rozet) : null, kart: P ? P.kart : null, sinifKart: P ? P.sinifKart : null };
 }
 
 export function SectionTitle({ children, right }) {

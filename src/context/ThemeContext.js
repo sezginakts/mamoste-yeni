@@ -210,7 +210,13 @@ export function SinifTemasi({ children }) {
 export function ZeminSaydam({ acik, children }) {
   const ust = useTheme();
   const value = useMemo(
-    () => (acik ? { ...ust, colors: { ...ust.colors, bg: 'transparent', bgDolu: ust.colors.bg, dokulu: true, dugme: (ANA_TEMA_PALET[ust.colors.anaTema] || {}).dugme } } : ust),
+    () => {
+      if (!acik) return ust;
+      // Palet `icZemin` (Sokak): ana sayfa dışındaki ekranların zemini ana sayfadakinden açık.
+      const P = ANA_TEMA_PALET[ust.colors.anaTema] || {};
+      const ic = P.icZemin || {};
+      return { ...ust, colors: { ...ust.colors, bg: 'transparent', bgDolu: ic.bg || ust.colors.bg, bgSoft: ic.bgSoft || ust.colors.bgSoft, dokulu: true, dugme: P.dugme } };
+    },
     [ust, acik]
   );
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

@@ -495,6 +495,7 @@ function AnaSayfa({ navigation }) {
             style={[st.focus, shadow, { backgroundColor: colors.card, borderColor: colors.border, padding: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.md }, kartEki(colors, true)]}
           >
             {anaTema ? <KarakalemGolge tema={anaTema} tohum={1} /> : null}
+            {anaTema ? <KartDama tema={anaTema} /> : null}
             <Text style={{ fontSize: 34 }}>{!desk.hasTimetable ? '🗓️' : bugunTatil ? '🏖️' : dayOver ? '🌇' : '☕'}</Text>
             <View style={{ flex: 1 }}>
               <Text style={[{ color: colors.text, fontWeight: '900', fontSize: font.body }]}>

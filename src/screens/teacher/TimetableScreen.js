@@ -8,7 +8,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useTeacher } from '../../teacher/TeacherContext';
 import { useDesk, weekdayOf, buildPeriods, periodAt, ogleOf } from '../../teacher/DeskContext';
 import { usePruneStaleLessons } from '../../teacher/pruneLessons';
-import { Header, Chip } from '../../teacher/ui';
+import { Header, Chip, TemaPencere, useTemaKose } from '../../teacher/ui';
 import { useRole } from '../../context/RoleContext';
 import { branchOf } from '../../data/branches';
 import { altDersOf, altDerslerFor, altDersli, rehberlikSecilir, REHBERLIK } from '../../data/sinifDersleri';
@@ -32,6 +32,7 @@ export function classColor(label) {
 
 export default function TimetableScreen({ navigation }) {
   const { colors } = useTheme();
+  const kose = useTemaKose();
   const t = useTeacher();
   const desk = useDesk();
   const { branchId, myBranches } = useRole();
@@ -68,7 +69,7 @@ export default function TimetableScreen({ navigation }) {
       <Header title="Ders Programı" subtitle={lessonCount ? `Haftada ${lessonCount} ders` : 'Hücreye dokun, sınıfı seç'} onBack={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={{ padding: spacing.md, paddingBottom: spacing.xxl }}>
         {/* Okul saat düzeni: iki okulun saatleri ayrı; gün başlığından hangi günün hangi okul olduğu seçilir */}
-        <View style={[st.schedBar, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <TemaPencere sira={0} style={[st.schedBar, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Text style={{ color: colors.textMuted, fontSize: font.tiny, fontWeight: '900', letterSpacing: 1 }}>SAAT DÜZENİ</Text>
           <View style={{ flexDirection: 'row', gap: 6, marginTop: spacing.xs, alignItems: 'center', flexWrap: 'wrap' }}>
             {SCHED_KEYS.map((k) => (
@@ -88,14 +89,14 @@ export default function TimetableScreen({ navigation }) {
           <Text style={{ color: colors.textFaint, fontSize: font.tiny, marginTop: 4 }}>
             Tek okulda çalışıyorsan seçili okulun saatleri geçerlidir; ders zili de bu saatlerle çalar. İki okul arasında günlerin bölünüyorsa gün başlığındaki harfe dokun: o gün hangi okulun saatleri (ve zili) geçerli olsun.
           </Text>
-        </View>
+        </TemaPencere>
 
         {/* Üst araçlar */}
         <View style={st.tools}>
           <Pressable onPress={() => setQuick(true)} style={[st.toolBtn, { backgroundColor: colors.accent }]}>
             <Text style={{ color: colors.onAccent, fontWeight: '800', fontSize: font.small }}>⏱️ {hasTimes ? 'Saatleri ayarla' : 'Okulun saatlerini gir'}</Text>
           </Pressable>
-          <View style={[st.stepper, { borderColor: colors.border, backgroundColor: colors.card }]}>
+          <View style={[st.stepper, { borderColor: colors.border, backgroundColor: colors.card }, kose.kutu]}>
             <Pressable onPress={() => desk.setPeriodCount(activePeriods.length - 1)} hitSlop={6} style={st.stepBtn} accessibilityLabel="Bir ders azalt">
               <Text style={[st.stepT, { color: colors.text }]}>−</Text>
             </Pressable>
@@ -140,7 +141,7 @@ export default function TimetableScreen({ navigation }) {
         {/* Tablo */}
         {/* Gölge YOK: tablo köşeden kırpıldığı (overflow hidden) için gölge görünmüyordu ama iPhone kaydırırken her karede
             ekran dışı çizim yapıyor, sayfa takılarak kayıyordu. */}
-        <View style={[st.table, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <TemaPencere sira={1} style={[st.table, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <View style={[st.row, { backgroundColor: colors.cardSoft }]}>
             <View style={[st.timeCol, st.headCell]}>
               <Text style={[st.headT, { color: colors.textMuted }]}>SAAT</Text>
@@ -227,10 +228,10 @@ export default function TimetableScreen({ navigation }) {
               </React.Fragment>
             );
           })}
-        </View>
+        </TemaPencere>
 
         {/* Ana sayfadaki programın görünümü (tema): seçince hemen değişir, altta önizleme. Program aynı kalır. */}
-        <View style={[st.schedBar, { backgroundColor: colors.card, borderColor: colors.border, marginTop: spacing.lg }]}>
+        <TemaPencere sira={2} style={[st.schedBar, { backgroundColor: colors.card, borderColor: colors.border, marginTop: spacing.lg }]}>
           <Text style={{ color: colors.textMuted, fontSize: font.tiny, fontWeight: '900', letterSpacing: 1 }}>ANA SAYFA GÖRÜNÜMÜ</Text>
           <View style={{ flexDirection: 'row', gap: 6, marginTop: spacing.xs, flexWrap: 'wrap' }}>
             {PROGRAM_TEMALARI.map((t) => (
@@ -241,7 +242,7 @@ export default function TimetableScreen({ navigation }) {
             {(PROGRAM_TEMALARI.find((t) => t.id === tema) || {}).aciklama}
           </Text>
           <HomeTimetable />
-        </View>
+        </TemaPencere>
       </ScrollView>
 
       {cell ? (

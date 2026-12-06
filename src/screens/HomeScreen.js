@@ -1,5 +1,5 @@
 // Öğrenci ana ekranı: "Bugün" kartı (tüm derslerden en yakın ödev + günlük tekrar) + Derslerim + İngilizce Çalış.
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import StatusBarCover from '../components/StatusBarCover';
 import Collapsible from '../components/Collapsible';
@@ -17,6 +17,8 @@ import { openHomework, hwProgress } from '../utils/openHomework';
 import { starSummary } from '../utils/stars';
 import { starTier } from '../data/avatars';
 import OgrenciAvatar from '../components/OgrenciAvatar';
+import { ajandaOzeti } from '../utils/ajanda';
+import { odevHatirlatmalariniKur } from '../utils/odevHatirlatici';
 
 export default function HomeScreen({ navigation }) {
   const insets = useSafeAreaInsets();
@@ -35,6 +37,13 @@ export default function HomeScreen({ navigation }) {
     .sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
   const nextHw = pending[0];
   const today = dayKey();
+
+  // "Yarın son gün" bildirimleri: bitmemiş ödevlerin son günü değişince yeniden kurulur (utils/odevHatirlatici).
+  const hatirlatImza = pending.map((h) => `${h.id}:${h.due || ''}`).join('|');
+  useEffect(() => {
+    odevHatirlatmalariniKur(state.homeworks);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hatirlatImza]);
 
   const startDaily = () => {
     if (nothingToday) return;
@@ -187,12 +196,12 @@ export default function HomeScreen({ navigation }) {
         desc="Öğretmeninin verdiği sınıf koduyla"
         onPress={() => navigation.navigate('StudentJoin')}
       />
-      {classes.length > 1 ? (
+      {classes.length ? (
         <RowCard
           styles={styles}
-          emoji="📚"
-          title="Tüm ödevlerim"
-          desc={pending.length ? `${pending.length} bekleyen ödev` : 'Bekleyen ödev yok'}
+          emoji="🗓️"
+          title="Ödev ajandam"
+          desc={ajandaOzeti(pending, today)}
           badge={pending.length || null}
           onPress={() => navigation.navigate('StudentHomework')}
         />

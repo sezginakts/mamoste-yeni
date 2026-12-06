@@ -217,14 +217,15 @@ export default function TeacherClassScreen({ route, navigation }) {
               </Card>
             ) : null}
 
+            {/* Ödev türü düğmeleri hepsi aynı (çerçeveli) — biri dolu olunca seçili gibi duruyordu (2026-12-06 kullanıcı isteği, bütün temalarda) */}
             <View style={{ flexDirection: 'row', gap: spacing.sm }}>
               {drills ? (
                 <>
-                  <SmallButton title="＋ Cümle ödevi" filled style={{ flex: 1 }} onPress={() => navigation.navigate('HomeworkCreate', { classId })} />
+                  <SmallButton title="＋ Cümle ödevi" style={{ flex: 1 }} onPress={() => navigation.navigate('HomeworkCreate', { classId })} />
                   <SmallButton title="📅 Haftalık" style={{ flex: 1 }} onPress={() => navigation.navigate('HomeworkCreate', { classId, preset: 'week' })} />
                 </>
               ) : null}
-              <SmallButton title="🧪 Test" filled={!drills} style={{ flex: 1 }} onPress={() => navigation.navigate('QuizCreate', { classId })} />
+              <SmallButton title="🧪 Test" style={{ flex: 1 }} onPress={() => navigation.navigate('QuizCreate', { classId })} />
               <SmallButton title="📋 Görev" style={{ flex: 1 }} onPress={() => navigation.navigate('TaskCreate', { classId })} />
             </View>
             {BANK_DERSLER.includes(cls.branch || (branch && branch.id)) ? (

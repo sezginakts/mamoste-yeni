@@ -5,7 +5,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, Linking } from 'react-native';
 import { spacing, font, radius } from '../../theme';
 import { useTheme } from '../../context/ThemeContext';
-import { Header, Chip } from '../../teacher/ui';
+import { Header, Chip, TemaPencere } from '../../teacher/ui';
 import { yilVerisi, ilkYil, isoDay, fromIso, gunDurumu, takvimYillari } from '../../teacher/evrak/takvim';
 import { takvimDegisince } from '../../teacher/takvimYukle';
 
@@ -112,7 +112,7 @@ export default function TakvimScreen({ navigation }) {
         ) : null}
 
         {/* Bugün + sıradaki */}
-        <View style={[st.kart, shadow, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <TemaPencere sira={0} style={[st.kart, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Text style={{ color: colors.textMuted, fontSize: font.tiny, fontWeight: '900', letterSpacing: 1 }}>BUGÜN</Text>
           <Text style={{ color: colors.text, fontWeight: '900', fontSize: font.body, marginTop: 2 }}>
             {bugun.getDate()} {AYLAR[bugun.getMonth()]} {GUN_UZUN[bugun.getDay()]}
@@ -133,7 +133,7 @@ export default function TakvimScreen({ navigation }) {
               })}
             </View>
           ) : null}
-        </View>
+        </TemaPencere>
 
         {/* Açıklama */}
         <View style={[st.satir, { gap: spacing.md }]}>
@@ -158,13 +158,14 @@ export default function TakvimScreen({ navigation }) {
           const ayOlay = olaylar.filter((o) => +o.a.slice(0, 4) === y && +o.a.slice(5, 7) === m + 1);
           const seciliBuAyda = secD.getFullYear() === y && secD.getMonth() === m;
           return (
-            <View
+            <TemaPencere
               key={`${y}-${m}`}
               onLayout={(e) => {
                 ayY.current[`${y}-${m}`] = e.nativeEvent.layout.y;
                 if (`${y}-${m}` === buAyKey) buAyaKay();
               }}
-              style={[st.kart, shadow, { backgroundColor: colors.card, borderColor: colors.border }]}
+              sira={m + 1}
+              style={[st.kart, { backgroundColor: colors.card, borderColor: colors.border }]}
             >
               <Text style={{ color: colors.text, fontWeight: '900', fontSize: font.h3, marginBottom: spacing.sm }}>
                 {AYLAR[m]} {y}
@@ -215,7 +216,7 @@ export default function TakvimScreen({ navigation }) {
                   ))}
                 </View>
               ) : null}
-            </View>
+            </TemaPencere>
           );
         })}
 

@@ -10,12 +10,13 @@ import { useRole } from '../../context/RoleContext';
 import { classColor } from './TimetableScreen';
 import { branchOf } from '../../data/branches';
 import { sinifiBeklet } from '../../teacher/bekleyenSinif';
-import { Header, Card, Field, SmallButton, formatJoinCode, notify, sinifAdiBicim, SINIF_ALANI } from '../../teacher/ui';
+import { Header, Card, Field, SmallButton, formatJoinCode, notify, sinifAdiBicim, SINIF_ALANI, useTemaKose } from '../../teacher/ui';
 import SinifRehberi, { useSinifRehberi } from '../../teacher/SinifRehberi';
 
 export default function ClassesScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const { colors, shadow } = useTheme();
+  const kose = useTemaKose();
   const t = useTeacher();
   const { branch, branchId, myBranches, switchBranch } = useRole();
   const [adding, setAdding] = useState(false);
@@ -85,7 +86,7 @@ export default function ClassesScreen({ navigation }) {
                 <Pressable
                   key={c.id}
                   onPress={() => sinifiAc(c)}
-                  style={({ pressed }) => [st.kart, shadow, { backgroundColor: col }, pressed && { opacity: 0.9 }]}
+                  style={({ pressed }) => [st.kart, shadow, { backgroundColor: col }, kose.sinifKart, pressed && { opacity: 0.9 }]}
                   accessibilityLabel={`${c.name} sınıfı`}
                 >
                   {/* Kısa kutu (2026-11-27, kullanıcı isteği): ad + ders + kod bir satırda, sayılar tek satırda. */}
@@ -107,7 +108,7 @@ export default function ClassesScreen({ navigation }) {
             })}
           </View>
         ) : !adding ? (
-          <Pressable onPress={() => setAdding(true)} style={[st.bosKart, { borderColor: colors.border, backgroundColor: colors.card }]} accessibilityRole="button" accessibilityLabel="Sınıf ekle">
+          <Pressable onPress={() => setAdding(true)} style={[st.bosKart, { borderColor: colors.border, backgroundColor: colors.card }, kose.sinifKart]} accessibilityRole="button" accessibilityLabel="Sınıf ekle">
             <Text style={{ fontSize: 32 }}>🏫</Text>
             <Text style={{ color: colors.text, fontWeight: '900', fontSize: font.body, marginTop: 6 }}>＋ Sınıf ekle</Text>
             <Text style={{ color: colors.textMuted, fontSize: font.small, textAlign: 'center', marginTop: 4 }}>

@@ -9,7 +9,7 @@ import { View, Text, ScrollView, Pressable, ActivityIndicator, StyleSheet } from
 import { spacing, font, radius } from '../../theme';
 import { useTheme } from '../../context/ThemeContext';
 import { useRole } from '../../context/RoleContext';
-import { Header, Field, SmallButton, notify, confirmAction, sinifAdiBicim, SINIF_ALANI } from '../../teacher/ui';
+import { Header, Field, SmallButton, notify, confirmAction, sinifAdiBicim, SINIF_ALANI, TemaPencere, useTemaKose } from '../../teacher/ui';
 import { useTeacherProfile } from '../../teacher/profile';
 import { useTeacher } from '../../teacher/TeacherContext';
 import { useDesk, gradeOfName } from '../../teacher/DeskContext';
@@ -30,10 +30,28 @@ import DateWheel from '../../components/DateWheel';
 import Collapsible from '../../components/Collapsible';
 import LineIcon from '../../components/LineIcon';
 
+// İki rengi karıştırır (t: 0 = a, 1 = b). Yalnız #RRGGBB; başka biçimde (ör. 'transparent') a aynen döner.
+const karistir = (a, b, t) => {
+  const hex = (c) => (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : null);
+  const x = hex(a), y = hex(b);
+  if (!x || !y) return a;
+  return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('');
+};
+
 const ISTER_YAZI = { sinif: 'sınıf seçilir', ogrenci: 'öğrenci seçilir', kulup: 'Kulübüm’den', duzey: 'düzey seçilir' };
 
 export default function DocsScreen({ navigation }) {
   const { colors, shadow } = useTheme();
+  const kose = useTemaKose();
+  // Okul bilgileri / Kulüp bilgilerim: temanın vurgu rengiyle boyalı kart (2026-12-06 kullanıcı isteği).
+  // Kübist'te hardal (colors.second), öbür temalarda vurgu rengi.
+  const bilgiRenk = colors.anaTema === 'kubist' && colors.second ? colors.second : colors.accent;
+  // İndir düğmesi: temanın rengiyle DOLU (Kübist'te hardal + koyu yazı, öbür temalarda vurgu rengi + onAccent).
+  const indirStil = { backgroundColor: bilgiRenk, borderColor: karistir(bilgiRenk, '#000000', 0.15), borderWidth: 1 };
+  const indirYazi = colors.anaTema === 'kubist' ? '#2A1E08' : colors.onAccent || '#FFFFFF';
+  const bilgiKart = { backgroundColor: karistir(colors.card, bilgiRenk, 0.22), borderColor: karistir(colors.card, bilgiRenk, 0.6) };
+  // Evrak kutuları sırayla bir koyu bir açık: aynı kart renginin birkaç ton koyusu (başka renk değil).
+  const docZemin = (i) => (i % 2 ? karistir(colors.card, '#000000', 0.07) : colors.card);
   const { branchId, branch } = useRole();
   const { profile } = useTeacherProfile();
   const { classes: dersSiniflari, allClasses } = useTeacher();
@@ -281,7 +299,7 @@ export default function DocsScreen({ navigation }) {
       <Header title="Evraklar" subtitle={branch ? `${branch.emoji} ${branch.name}` : ''} onBack={() => navigation.goBack()} />
       <ScrollView ref={kaydir} contentContainerStyle={{ padding: spacing.md, paddingBottom: spacing.xxl, gap: spacing.md }} keyboardShouldPersistTaps="handled">
         {/* Okul bilgileri */}
-        <View style={[st.card, shadow, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <TemaPencere sira={0} style={[st.card, bilgiKart]}>
           <View style={st.row}>
             <Text style={{ fontSize: 22 }}>🪪</Text>
             <View style={{ flex: 1 }}>
@@ -293,8 +311,8 @@ export default function DocsScreen({ navigation }) {
               ) : null}
             </View>
             {!editing && info ? (
-              <Pressable onPress={() => setEditing(true)} hitSlop={8}>
-                <Text style={{ color: colors.accent, fontWeight: '800' }}>Düzenle</Text>
+              <Pressable onPress={() => setEditing(true)} hitSlop={8} accessibilityRole="button" style={({ pressed }) => [st.dl, indirStil, pressed && { opacity: 0.6 }]}>
+                <Text style={{ color: indirYazi, fontWeight: '700', fontSize: font.small }}>Düzenle</Text>
               </Pressable>
             ) : null}
           </View>
@@ -388,7 +406,7 @@ export default function DocsScreen({ navigation }) {
           ) : !editing && info && !zumreSayisi ? (
             <Text style={{ color: colors.textMuted, fontSize: font.tiny, marginTop: spacing.sm }}>Zümre öğretmenleri girilmedi — zümre tutanaklarında imza satırları boş kalır.</Text>
           ) : null}
-        </View>
+        </TemaPencere>
 
         {docs.error && !docs.list ? (
           <View style={[st.card, { backgroundColor: colors.card, borderColor: colors.border, alignItems: 'center' }]}>
@@ -405,7 +423,7 @@ export default function DocsScreen({ navigation }) {
                 <View style={{ gap: spacing.sm }}>
                   {/* Kulüp bilgileri (Kulübüm) kulüp dosyalarının başında: evraklar buradan dolar. */}
                   {g.id === 'kulup' ? (
-                    <Pressable onPress={() => setKulupAcik(true)} accessibilityRole="button" style={[st.card, { backgroundColor: tint + '10', borderColor: tint + '55' }]}>
+                    <Pressable onPress={() => setKulupAcik(true)} accessibilityRole="button" style={[st.card, shadow, kose.kart, bilgiKart]}>
                       <View style={st.row}>
                         <Text style={{ fontSize: 22 }}>🎭</Text>
                         <View style={{ flex: 1 }}>
@@ -414,7 +432,9 @@ export default function DocsScreen({ navigation }) {
                             {kulupOzet}
                           </Text>
                         </View>
-                        <Text style={{ color: colors.accent, fontWeight: '800' }}>Düzenle</Text>
+                        <View style={[st.dl, indirStil]}>
+                          <Text style={{ color: indirYazi, fontWeight: '700', fontSize: font.small }}>Düzenle</Text>
+                        </View>
                       </View>
                     </Pressable>
                   ) : null}
@@ -433,12 +453,12 @@ export default function DocsScreen({ navigation }) {
                   ) : null}
                   {g.items
                     .filter((d) => d.grup !== 'aylik')
-                    .map((d) => {
+                    .map((d, di) => {
                       // "GÜNCELLENDİ": öğretmen bu evrakı daha önce indirdi, şablon o günden sonra değişti. Hiç indirilmemiş
                       // evrakta etiket YOK (eskiden her evrakta "YENİ" yazıyordu, anlamsızdı).
                       const isNew = !!docs.seen[d.id] && docs.seen[d.id] !== d.tarih;
                       return (
-                        <View key={d.id} style={[st.doc, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                        <TemaPencere key={d.id} sira={di} bant={false} style={[st.doc, { backgroundColor: docZemin(di), borderColor: colors.border }]}>
                           <View style={[st.row, { gap: 8, flexWrap: 'wrap' }]}>
                             <View style={[st.nokta, { backgroundColor: tint }]} />
                             <Text style={{ color: colors.text, fontWeight: '600', fontSize: font.body, flexShrink: 1 }}>{d.kisa || d.ad}</Text>
@@ -470,12 +490,12 @@ export default function DocsScreen({ navigation }) {
                               disabled={!!busy}
                               accessibilityRole="button"
                               accessibilityLabel={`${d.ad} indir`}
-                              style={({ pressed }) => [st.dl, { backgroundColor: tint + '14', borderColor: tint + '40', borderWidth: 1 }, (pressed || (busy && busy !== d.id)) && { opacity: 0.6 }]}
+                              style={({ pressed }) => [st.dl, indirStil, (pressed || (busy && busy !== d.id)) && { opacity: 0.6 }]}
                             >
-                              {busy === d.id ? <ActivityIndicator color={tint} size="small" /> : <Text style={{ color: tint, fontWeight: '600', fontSize: font.small }}>İndir</Text>}
+                              {busy === d.id ? <ActivityIndicator color={indirYazi} size="small" /> : <Text style={{ color: indirYazi, fontWeight: '700', fontSize: font.small }}>İndir</Text>}
                             </Pressable>
                           </View>
-                        </View>
+                        </TemaPencere>
                       );
                     })}
                   {g.items.some((d) => d.grup === 'aylik') ? (
@@ -484,8 +504,8 @@ export default function DocsScreen({ navigation }) {
                       <View style={st.grid}>
                         {g.items
                           .filter((d) => d.grup === 'aylik')
-                          .map((d) => (
-                            <View key={d.id} style={[st.month, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                          .map((d, di) => (
+                            <View key={d.id} style={[st.month, shadow, { backgroundColor: docZemin(di), borderColor: colors.border }]}>
                               <Text style={{ color: colors.text, fontWeight: '600', fontSize: font.body }} numberOfLines={1}>
                                 {d.kisa || d.ad}
                               </Text>
@@ -495,9 +515,9 @@ export default function DocsScreen({ navigation }) {
                                 disabled={!!busy}
                                 accessibilityRole="button"
                                 accessibilityLabel={`${d.ad} indir`}
-                                style={({ pressed }) => [st.dlSmall, { backgroundColor: tint + '14', borderColor: tint + '40', borderWidth: 1 }, (pressed || (busy && busy !== d.id)) && { opacity: 0.6 }]}
+                                style={({ pressed }) => [st.dlSmall, indirStil, (pressed || (busy && busy !== d.id)) && { opacity: 0.6 }]}
                               >
-                                {busy === d.id ? <ActivityIndicator color={tint} size="small" /> : <Text style={{ color: tint, fontWeight: '600', fontSize: font.small }}>İndir</Text>}
+                                {busy === d.id ? <ActivityIndicator color={indirYazi} size="small" /> : <Text style={{ color: indirYazi, fontWeight: '700', fontSize: font.small }}>İndir</Text>}
                               </Pressable>
                               <Pressable onPress={() => indirBas(d, 'onizle')} disabled={!!busy || onizBusy} accessibilityRole="button" accessibilityLabel={`${d.ad} önizle`} style={({ pressed }) => [st.dlSmall, st.ikonlu, { marginTop: 2 }, pressed && { opacity: 0.6 }]}>
                                 <LineIcon name="eye" size={14} color={colors.textMuted} strokeWidth={1.8} />

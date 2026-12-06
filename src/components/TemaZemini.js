@@ -12,9 +12,10 @@ import { ZeminDokusu } from './AnaSayfaDekor';
 export default function TemaZemini({ children }) {
   const { colors } = useTheme();
   const P = colors.anaTema && ANA_TEMA_PALET[colors.anaTema];
-  const acik = !!(P && P.hepsine && P.doku);
+  // Arkası temalı (iç sayfa): `hepsine` tema ve iç sayfa için doku / zemin tanımlı (doku, icDoku, icZemin).
+  const acik = !!(P && P.hepsine && (P.doku || P.icDoku || P.icZemin));
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+    <View style={{ flex: 1, backgroundColor: acik && P.icZemin ? P.icZemin.bg : colors.bg }}>
       {acik ? <ZeminDokusu tema={colors.anaTema} sakin /> : null}
       <ZeminSaydam acik={acik}>{children}</ZeminSaydam>
     </View>

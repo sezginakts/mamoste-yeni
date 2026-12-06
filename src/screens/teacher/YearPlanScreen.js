@@ -9,7 +9,7 @@ import { pickTableFile, RosterFileError } from '../../teacher/rosterFile';
 import { WeekCard, WeekDaysCard, LessonCard, PlanCalendar, unitColor, TatilSeridi } from '../../teacher/planUi';
 import { tatilBilgisi } from '../../teacher/evrak/takvim';
 import { useDesk, weekdayOf, periodAt } from '../../teacher/DeskContext';
-import { Header, Card, SectionTitle, Field, SmallButton, Chip, formatDate, formatDateLong, confirmAction } from '../../teacher/ui';
+import { Header, Card, SectionTitle, Field, SmallButton, Chip, formatDate, formatDateLong, confirmAction, TemaPencere, useTemaKose } from '../../teacher/ui';
 import { dayKey } from '../../utils/helpers';
 import { useRole } from '../../context/RoleContext';
 import { mebPlans, mebPlanlariAlt, MEB_PLAN_YEAR } from '../../data/yearPlans';
@@ -43,6 +43,7 @@ const STATUS_LABEL ={ now: 'BU HAFTA', weekend: 'BU HAFTA (hafta sonu)', next: '
 
 export default function YearPlanScreen({ route, navigation }) {
   const { colors, shadow } = useTheme();
+  const kose = useTemaKose();
   const { plans, addPlan, removePlan, planForGrade } = usePlans();
   const desk = useDesk();
   const { branchId } = useRole();
@@ -456,7 +457,7 @@ export default function YearPlanScreen({ route, navigation }) {
             ) : null}
 
             {mebVar ? (
-              <Pressable onPress={mebeDon} style={[st.hint, { borderColor: colors.border, backgroundColor: colors.card, flexDirection: 'row', alignItems: 'center' }]} accessibilityRole="button">
+              <Pressable onPress={mebeDon} style={[st.hint, kose.kutu, { borderColor: colors.border, backgroundColor: colors.card, flexDirection: 'row', alignItems: 'center' }]} accessibilityRole="button">
                 <Text style={{ color: colors.textMuted, fontSize: font.small, flex: 1 }}>📄 Kendi yüklediğin plan kullanılıyor</Text>
                 <Text style={{ color: colors.accent, fontWeight: '800', fontSize: font.small }}>↺ MEB planına dön</Text>
               </Pressable>
@@ -465,7 +466,7 @@ export default function YearPlanScreen({ route, navigation }) {
                 1) ortadaki tarihe dokununca takvim: istenen günün dersi açılır;
                 2) ‹ hafta ›: önceki / sonraki hafta (aynı gün ve saatteki ders);
                 3) Önceki ders / Sonraki ders: bu düzeyin dersleri takvim sırasıyla, hafta sınırını geçerek. */}
-            <View style={[st.navBar, shadow, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <TemaPencere sira={0} style={[st.navBar, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <Pressable onPress={() => haftaGit(-1)} disabled={!oncekiHaftaVar} style={[st.navArrow, { backgroundColor: colors.cardSoft }, !oncekiHaftaVar && { opacity: 0.35 }]} accessibilityRole="button" accessibilityLabel="Önceki hafta">
                 <Text style={[st.navArrowT, { color: colors.text }]}>‹</Text>
                 <Text style={[st.navArrowAlt, { color: colors.textMuted }]}>hafta</Text>
@@ -486,13 +487,13 @@ export default function YearPlanScreen({ route, navigation }) {
                 <Text style={[st.navArrowT, { color: colors.text }]}>›</Text>
                 <Text style={[st.navArrowAlt, { color: colors.textMuted }]}>hafta</Text>
               </Pressable>
-            </View>
+            </TemaPencere>
             {gradeLessons.length ? (
               <View style={st.dersNav}>
-                <Pressable onPress={() => dersGit(-1)} disabled={!oncekiDersVar} style={[st.dersBtn, { borderColor: colors.border, backgroundColor: colors.card }, !oncekiDersVar && { opacity: 0.35 }]} accessibilityRole="button" accessibilityLabel="Önceki ders">
+                <Pressable onPress={() => dersGit(-1)} disabled={!oncekiDersVar} style={[st.dersBtn, { borderColor: colors.border, backgroundColor: colors.card }, kose.kutu, !oncekiDersVar && { opacity: 0.35 }]} accessibilityRole="button" accessibilityLabel="Önceki ders">
                   <Text style={[st.dersBtnT, { color: colors.text }]}>‹  Önceki ders</Text>
                 </Pressable>
-                <Pressable onPress={() => dersGit(1)} disabled={!sonrakiDersVar} style={[st.dersBtn, { borderColor: colors.border, backgroundColor: colors.card }, !sonrakiDersVar && { opacity: 0.35 }]} accessibilityRole="button" accessibilityLabel="Sonraki ders">
+                <Pressable onPress={() => dersGit(1)} disabled={!sonrakiDersVar} style={[st.dersBtn, { borderColor: colors.border, backgroundColor: colors.card }, kose.kutu, !sonrakiDersVar && { opacity: 0.35 }]} accessibilityRole="button" accessibilityLabel="Sonraki ders">
                   <Text style={[st.dersBtnT, { color: colors.text }]}>Sonraki ders  ›</Text>
                 </Pressable>
               </View>
@@ -539,7 +540,7 @@ export default function YearPlanScreen({ route, navigation }) {
               )
             ) : null}
             {!lesson ? (
-              <Pressable onPress={() => navigation.navigate('Timetable')} style={[st.hint, { borderColor: colors.border, backgroundColor: colors.card }]}>
+              <Pressable onPress={() => navigation.navigate('Timetable')} style={[st.hint, kose.kutu, { borderColor: colors.border, backgroundColor: colors.card }]}>
                 <Text style={{ color: colors.text, fontSize: font.small }}>
                   🗓️{' '}
                   {desk.hasTimetable ? (
@@ -557,7 +558,7 @@ export default function YearPlanScreen({ route, navigation }) {
 
             <SectionTitle right={<SmallButton title={showAll ? 'Gizle' : 'Göster'} onPress={() => setShowAll(!showAll)} />}>TÜM HAFTALAR</SectionTitle>
             {showAll ? (
-              <View style={[st.list, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <TemaPencere sira={4} style={[st.list, { backgroundColor: colors.card, borderColor: colors.border }]}>
                 {/* Haftalar alt alta ("1. hafta", "2. hafta"…); dokununca o haftanın çıktıları ve ayrıntıları altında açılır. */}
                 {plan.weeks.map((w, i) => {
                   const acik = acikHafta === i;
@@ -581,7 +582,7 @@ export default function YearPlanScreen({ route, navigation }) {
                     </View>
                   );
                 })}
-              </View>
+              </TemaPencere>
             ) : null}
             {calOpen ? (
               <PlanCalendar visible weeks={plan.weeks} selected={shown && shown.start} onClose={() => setCalOpen(false)} onPick={pickDay} />

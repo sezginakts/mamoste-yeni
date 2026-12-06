@@ -11,7 +11,7 @@ import { useTeacher } from '../teacher/TeacherContext';
 import { useDesk } from '../teacher/DeskContext';
 import { useProgress } from '../context/ProgressContext';
 import { confirmAction, notify } from '../teacher/ui';
-import { KartDama } from '../components/AnaSayfaDekor';
+import { KartDama, KartBant, KarakalemGolge } from '../components/AnaSayfaDekor';
 import { GIZLILIK_URL, DESTEK_URL, sayfaAc } from '../utils/links';
 import { ringBell } from '../components/BellOverlay';
 import { bellsRolling, MAX_BELLS, ZIL_SESLERI, zilSesi, playBell } from '../utils/bell';
@@ -25,7 +25,15 @@ export default function SettingsScreen({ navigation }) {
   // ana sayfa bandının yeşili (colors.dugme), iç satırlar kart tonu — kahverengi zemin kart içine düşmesin.
   const AT = colors.dokulu && colors.anaTema ? ANA_TEMA_PALET[colors.anaTema] : null;
   const bolumEk = AT ? [shadow, AT.kart, AT.kartDama && { paddingTop: spacing.md + 10 }] : null;
-  const bolumUst = AT && AT.kartDama ? <KartDama tema={colors.anaTema} yaricap={AT.kart && AT.kart.borderRadius != null ? AT.kart.borderRadius : radius.lg} /> : null;
+  // Bölüm kutusunun süsleri temadan: elle çizilen gölge (Sokak mürekkep, Kolaj karakalem), üst şerit, kâğıt bant (Kolaj).
+  const bolumUst = (sira) =>
+    AT ? (
+      <>
+        {AT.golgeTuru ? <KarakalemGolge tema={colors.anaTema} boy={12} tohum={sira + 3} /> : null}
+        {AT.kartDama ? <KartDama tema={colors.anaTema} yaricap={AT.kart && AT.kart.borderRadius != null ? AT.kart.borderRadius : radius.lg} /> : null}
+        {AT.kartBant ? <KartBant tema={colors.anaTema} sira={sira} /> : null}
+      </>
+    ) : null;
   const aktif = colors.dugme ? { borderColor: colors.dugme, backgroundColor: colors.dugme } : { borderColor: colors.accent, backgroundColor: colors.accent + (mode === 'dark' ? '33' : '1A') };
   const aktifYazi = { color: colors.dugme ? '#F7F1E3' : colors.accent };
   // Premium (öğretmen): zil sesi ve tema rengi seçimi kilitliyken 🔒 → Premium ekranı. 6 ay dolmadan 7 gün öncesine kadar görünmez.
@@ -115,7 +123,7 @@ export default function SettingsScreen({ navigation }) {
 
       {/* Bütün başlıklar açılır-kapanır (2026-11-27, kullanıcı isteği; Collapsible: varsayılan kapalı, hatırlanmaz). */}
       {/* Kullanım modu */}
-      <Collapsible title="Kullanım Modu" defaultOpen style={[styles.bolum, bolumEk]} ust={bolumUst} titleStyle={styles.bolumBaslik}>
+      <Collapsible title="Kullanım Modu" defaultOpen style={[styles.bolum, bolumEk]} ust={bolumUst(0)} titleStyle={styles.bolumBaslik}>
       <View style={[styles.toggleRow, styles.kucukSatir]}>
         <Text style={[styles.toggleLabel, styles.kucukYazi, { flex: 1 }]}>{role === 'teacher' ? '👩‍🏫 Öğretmen' : '🎒 Öğrenci'}</Text>
       </View>
@@ -128,9 +136,10 @@ export default function SettingsScreen({ navigation }) {
               <Text style={[styles.toggleLabel, styles.kucukYazi, { marginBottom: 2 }]}>Derslerim</Text>
               {myBranchObjects.map((d, i) => {
                 const on = d.id === branchId;
+                const dRenk = AT && AT.icSus ? colors.accent : d.color; // Kübist: temanın petrolü (dersin mavisi palete uymuyor)
                 const ana = i === 0;
                 return (
-                  <View key={d.id} style={[styles.branchRow, styles.kucukBrans, { borderColor: on ? d.color : colors.border, backgroundColor: on ? d.color + '1A' : 'transparent' }]}>
+                  <View key={d.id} style={[styles.branchRow, styles.kucukBrans, { borderColor: on ? dRenk : colors.border, backgroundColor: on ? dRenk + '1A' : 'transparent' }]}>
                     <Pressable
                       onPress={() => switchBranch(d.id)}
                       accessibilityRole="radio"
@@ -138,7 +147,7 @@ export default function SettingsScreen({ navigation }) {
                       accessibilityLabel={`${d.name} dersini aç`}
                       style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flex: 1 }}
                     >
-                      <View style={[styles.orderBadge, { backgroundColor: on ? d.color : colors.border }]}>
+                      <View style={[styles.orderBadge, { backgroundColor: on ? dRenk : colors.border }]}>
                         <Text style={styles.orderText}>{i + 1}</Text>
                       </View>
                       <Text style={[styles.toggleLabel, styles.kucukYazi, { flex: 1 }]}>
@@ -170,7 +179,7 @@ export default function SettingsScreen({ navigation }) {
 
       {/* Tema: TEK liste, alt başlık yok, Kübist (varsayılan) en başta (2026-12-05, kullanıcı kararı). Mercan / Turkuaz = uygulama rengi (öğretmende
           aydınlık sanat konsepti Suluboya / Ebru), dokununca sanat teması kapanır; ardından sanat temaları (yalnız öğretmen). */}
-      <Collapsible title="Tema" defaultOpen style={[styles.bolum, bolumEk]} ust={bolumUst} titleStyle={styles.bolumBaslik}>
+      <Collapsible title="Tema" defaultOpen style={[styles.bolum, bolumEk]} ust={bolumUst(1)} titleStyle={styles.bolumBaslik}>
       <View style={styles.accentRow}>
         {[
           ...ANA_SAYFA_TEMALARI.filter((t) => t.id === VARSAYILAN_ANA_TEMA).map((t) => ({ id: t.id, ad: t.ad, ornek: ANA_TEMA_PALET[t.id].ornek, active: role === 'teacher' ? anaTema === t.id : sanatAcik, kilitli: false, sec: () => anaSayfaTemasiSec(t.id) })),
@@ -201,7 +210,7 @@ export default function SettingsScreen({ navigation }) {
       {/* Ders zili: ders saatlerinde bildirim + uygulama açıksa zil animasyonu */}
       {role === 'teacher' ? (
         <>
-          <Collapsible title="Ders Zili" style={[styles.bolum, bolumEk]} ust={bolumUst} titleStyle={styles.bolumBaslik}>
+          <Collapsible title="Ders Zili" style={[styles.bolum, bolumEk]} ust={bolumUst(2)} titleStyle={styles.bolumBaslik}>
           <View style={styles.goalRow}>
             {[
               ['off', 'Kapalı'],
@@ -270,7 +279,7 @@ export default function SettingsScreen({ navigation }) {
 
       {/* En alt: Yedek → Çıkış yap → Hesabımı sil (sırasıyla) */}
       {role === 'teacher' ? (
-        <Collapsible title="Veriler" style={[styles.bolum, bolumEk]} ust={bolumUst} titleStyle={styles.bolumBaslik}>
+        <Collapsible title="Veriler" style={[styles.bolum, bolumEk]} ust={bolumUst(3)} titleStyle={styles.bolumBaslik}>
           <Pressable onPress={() => navigation.navigate('TeacherBackup')} style={styles.toggleRow}>
             <Text style={[styles.toggleLabel, { flex: 1 }]}>💾 Yedek</Text>
             <Text style={[styles.back, { fontSize: 13 }]}>›</Text>
@@ -297,7 +306,7 @@ export default function SettingsScreen({ navigation }) {
           ) : null}
         </Collapsible>
       ) : ogrenciBagli ? (
-        <Collapsible title="Veriler" style={[styles.bolum, bolumEk]} ust={bolumUst} titleStyle={styles.bolumBaslik}>
+        <Collapsible title="Veriler" style={[styles.bolum, bolumEk]} ust={bolumUst(4)} titleStyle={styles.bolumBaslik}>
           <Pressable onPress={verileriSil} disabled={siliniyor} style={styles.toggleRow} accessibilityRole="button">
             <Text style={[styles.toggleLabel, { flex: 1, color: colors.danger }]}>{siliniyor ? 'Veriler siliniyor…' : '🗑 Verilerimi sil'}</Text>
           </Pressable>
@@ -305,7 +314,7 @@ export default function SettingsScreen({ navigation }) {
       ) : null}
 
       {/* Hakkında: gizlilik politikası ve destek her iki uygulamada da buradan açılır (App Store 5.1.1(i)). */}
-      <Collapsible title="Hakkında" style={[styles.bolum, bolumEk]} ust={bolumUst} titleStyle={styles.bolumBaslik}>
+      <Collapsible title="Hakkında" style={[styles.bolum, bolumEk]} ust={bolumUst(5)} titleStyle={styles.bolumBaslik}>
       <Pressable onPress={() => sayfaAc(GIZLILIK_URL)} style={styles.toggleRow} accessibilityRole="link" accessibilityLabel="Gizlilik politikası">
         <Text style={[styles.toggleLabel, { flex: 1 }]}>🔒 Gizlilik politikası</Text>
         <Text style={[styles.back, { fontSize: 13 }]}>›</Text>
@@ -364,16 +373,28 @@ export default function SettingsScreen({ navigation }) {
   );
 }
 
+// Kübist (palet icSus): iç kutular da kesik köşeli kâğıt — paletin `kutu` köşeleri (2026-12-06).
+const KOSE_ANAHTAR = ['borderRadius', 'borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomLeftRadius', 'borderBottomRightRadius'];
+const icKose = (colors) => {
+  const P = colors.dokulu && colors.anaTema ? ANA_TEMA_PALET[colors.anaTema] : null;
+  if (!P || !P.icSus || !P.kutu) return {};
+  const r = {};
+  KOSE_ANAHTAR.forEach((k) => {
+    if (P.kutu[k] != null) r[k] = P.kutu[k];
+  });
+  return r;
+};
+
 const makeStyles = (colors, shadow) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.lg },
-  themeChip: { flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.dokulu ? colors.cardSoft : colors.bg, borderRadius: radius.md, paddingVertical: spacing.md, borderWidth: 2, borderColor: colors.border },
+  themeChip: { flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.dokulu ? colors.cardSoft : colors.bg, borderRadius: radius.md, paddingVertical: spacing.md, borderWidth: 2, borderColor: colors.border, ...icKose(colors) },
   themeEmoji: { fontSize: 16 },
   temaChip: { paddingVertical: 9, borderWidth: 1.5, gap: 6 },
   kucukSatir: { paddingVertical: 9 },
   kucukYazi: { fontSize: 13.5 },
   kucukBrans: { paddingVertical: 7 },
-  accentRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, backgroundColor: colors.dokulu ? colors.cardSoft : colors.bg, borderRadius: radius.md, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.border },
+  accentRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, backgroundColor: colors.dokulu ? colors.cardSoft : colors.bg, borderRadius: radius.md, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.border, ...icKose(colors) },
   accentItem: { width: 60, alignItems: 'center' },
   accentDot: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   accentLabel: { color: colors.textMuted, fontSize: font.tiny, marginTop: 4 },
@@ -389,12 +410,12 @@ const makeStyles = (colors, shadow) => StyleSheet.create({
   altBaslik: { color: colors.textMuted, fontSize: 13, fontWeight: '800', marginTop: spacing.md, marginBottom: spacing.sm },
   help: { color: colors.textMuted, fontSize: 13, marginBottom: spacing.md },
   goalRow: { flexDirection: 'row', gap: spacing.sm },
-  goalChip: { flex: 1, backgroundColor: colors.card, borderRadius: radius.md, paddingVertical: spacing.md, alignItems: 'center', borderWidth: 2, borderColor: colors.border },
+  goalChip: { flex: 1, backgroundColor: colors.card, borderRadius: radius.md, paddingVertical: spacing.md, alignItems: 'center', borderWidth: 2, borderColor: colors.border, ...icKose(colors) },
   goalNum: { color: colors.text, fontSize: font.h2, fontWeight: '900' },
   goalLabel: { color: colors.textMuted, fontSize: font.tiny },
-  toggleRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.dokulu ? colors.cardSoft : colors.bg, borderRadius: radius.md, padding: spacing.md, borderWidth: 1, borderColor: colors.border },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.dokulu ? colors.cardSoft : colors.bg, borderRadius: radius.md, padding: spacing.md, borderWidth: 1, borderColor: colors.border, ...icKose(colors) },
   toggleLabel: { color: colors.text, fontSize: 14.5, fontWeight: '700' },
-  branchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderWidth: 1.5, borderRadius: radius.sm, paddingHorizontal: spacing.md, paddingVertical: 10, marginTop: 6 },
+  branchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderWidth: 1.5, borderRadius: radius.sm, paddingHorizontal: spacing.md, paddingVertical: 10, marginTop: 6, ...icKose(colors) },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   radioDot: { width: 10, height: 10, borderRadius: 5 },
   orderBadge: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
