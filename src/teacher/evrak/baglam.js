@@ -192,12 +192,14 @@ export function evrakVerisi(girdi) {
     mudur_yrd: temiz(profil.mudurYrd),
     rehber_ogretmen: temiz(profil.rehber),
     zumre,
-    // Zümre başkanı (MEB Eğitim Kurulları ve Zümreleri Yönergesi md. 12): zümre kendi aralarından seçer. Müdür yardımcısı
-    // YALNIZ alanda tek öğretmen varsa yazılır ("Alanında bir öğretmen olması durumunda zümre toplantısı, eğitim kurumu müdürü
-    // veya müdürün görevlendireceği müdür yardımcısı ile yapılır."); başka zümre öğretmeni varken başkan boşsa "……" kalır.
-    // (2026-12-03 düzeltildi — eskiden başkan boşsa hep müdür yardımcısı yazılıyordu.)
-    zumre_baskani: temiz(profil.zumreBaskani) || (zumreAdlari.length <= 1 ? temiz(profil.mudurYrd) : ''),
-    zumre_baskani_unvan: !temiz(profil.zumreBaskani) && zumreAdlari.length <= 1 && temiz(profil.mudurYrd) ? 'Müdür Yardımcısı' : '',
+    // Zümre başkanı: Okul bilgileri'nde girilen; girilmemişse öğretmenin kendisi ("{brans} Öğretmeni").
+    // Müdür yardımcısı zümre tutanağının imzasına HİÇ yazılmaz — imza: zümre başkanı + okul müdürü (onay).
+    // (2026-12-06 kullanıcı kararı; önceki kural tek öğretmenli zümrede müdür yardımcısını başkan yazıyordu.)
+    zumre_baskani: temiz(profil.zumreBaskani) || ogretmen,
+    zumre_baskani_unvan: '',
+    // Alanında tek öğretmen (yönerge md. 12/1): toplantı müdür veya görevlendirdiği müdür yardımcısı ile yapılır →
+    // şablon bu durumda o yöneticinin imza yerini (ad boş) gösterir.
+    zumre_tek: zumreAdlari.length <= 1,
     tarih: trTarih(tarih),
     egitim_yili: egitimYili(tarih),
     donem: donemOf(tarih),

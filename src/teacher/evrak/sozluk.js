@@ -19,10 +19,12 @@ export const ETIKETLER = {
   mudur_yrd: { bilgi: 'Müdür yardımcısı', yer: 'profil' },
   rehber_ogretmen: { bilgi: 'Okul rehber öğretmeni (PDR)', yer: 'profil' },
   zumre: { bilgi: 'Zümre öğretmenleri', yer: 'profil', dongu: ['sira', 'ad', 'brans'] },
-  // Zümre başkanı girilmemişse müdür yardımcısı yazılır (baglam.js); o zaman unvanı "Müdür Yardımcısı", yoksa boş.
+  // Eski uygulamalar için duruyor; yeni bağlam hep boş verir (zümre başkanı girilmemişse öğretmenin kendisi).
   zumre_baskani: { bilgi: 'Zümre başkanı', yer: 'profil' },
   // kosul: şablonda koşullu bölüm olarak kullanılır — {#zumre_baskani_unvan}…{/…}{^zumre_baskani_unvan}…{/…}
   zumre_baskani_unvan: { bilgi: 'Zümre başkanının unvanı', yer: 'otomatik', kosul: true },
+  // Alanında tek öğretmen mi (Okul bilgileri'nde başka zümre öğretmeni yok) — yönerge md. 12/1, şablonda koşullu bölüm
+  zumre_tek: { bilgi: 'Alanında tek öğretmen', yer: 'otomatik', kosul: true },
   // Tarih
   tarih: { bilgi: 'Evrak tarihi', yer: 'otomatik' },
   egitim_yili: { bilgi: 'Eğitim yılı', yer: 'otomatik' },

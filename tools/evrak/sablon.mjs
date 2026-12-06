@@ -72,12 +72,12 @@ const infoTable = (rows) => table(rows, [3000, 6600], { head: false });
 //          iki imzada üst unvan sağda. md. 20/3 — onay ibaresi, tarih ve imza için boşluk, ad soyad, unvan alt alta ortalı.
 // Okullarda onay ibaresi olarak "UYGUNDUR" kullanılıyor (yönetmelikte "OLUR"). Blok çerçevesiz tablo: sütunlar yan yana,
 // her sütun kendi içinde ortalı, adlar aynı satırda hizalı.
-// kisiler: [{ ad, unvan, onay }] — onay: true → "UYGUNDUR" + {tarih} (müdür, en sağda).
+// kisiler: [{ ad, unvan, onay }] — onay: true → "UYGUNDUR" + {tarih} (müdür, en sağda); onay: 'OLUR' → resmî formdaki ibare (EK-7/b).
 const IMZA_BOSLUK = 3; // imza için boş satır
 const imza = (kisiler, toplam = 9600) => {
   const w = Math.floor(toplam / kisiler.length);
   const sutun = (k) => {
-    const ust = k.onay ? [{ t: 'UYGUNDUR', b: true }, { t: '{tarih}' }] : [{ t: '' }, { t: '' }];
+    const ust = k.onay ? [{ t: typeof k.onay === 'string' ? k.onay : 'UYGUNDUR', b: true }, { t: '{tarih}' }] : [{ t: '' }, { t: '' }];
     const satirlar = [...ust, ...Array.from({ length: IMZA_BOSLUK }, () => ({ t: '' })), { t: k.ad }, { t: k.unvan }];
     return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/></w:tcPr>${satirlar.map((s) => p(s.t, { center: true, after: 0, b: s.b })).join('')}</w:tc>`;
   };
@@ -104,12 +104,26 @@ const sign = {
       [3800, 3800, 2000]
     ) +
     p('') +
-    // Zümre başkanı girilmemişse müdür yardımcısı yazılır, unvanı da "Müdür Yardımcısı" olur (baglam.js).
-    // Koşullu bölüm: unvanı tanımayan eski uygulama (1.0.0) {^…} kolunu yazar → "{brans} Öğretmeni" (eskisi gibi).
+    // MEB Eğitim Kurulları ve Zümreleri Yönergesi (27/08/2019 Makam Onayı ile değişik) md. 12/1:
+    //   "Kurul ... kendi aralarından birini başkan seçer." → imzada zümre başkanı (girilmemişse öğretmenin kendisi, baglam.js)
+    //   "Alanında bir öğretmen olması durumunda zümre toplantısı, eğitim kurumu müdürü veya müdürün görevlendireceği müdür
+    //    yardımcısı ile yapılır." → YALNIZ bu durumda ({#zumre_tek}) toplantıya katılan yöneticinin imza yeri; adı okul
+    //    belirlediği için BOŞ (müdür yardımcısının adı kendiliğinden yazılmaz).
+    // Kararlar müdürce onaylanır (md. 7/2) → Okul Müdürü onayı. Eski uygulama zumre_tek'i bilmez → {^…} kolu (tek imza) çıkar.
+    p('{#zumre_tek}') +
+    p('Okulda alanında tek öğretmen bulunduğundan toplantı, MEB Eğitim Kurulları ve Zümreleri Yönergesi md. 12/1 gereğince eğitim kurumu müdürü veya müdürün görevlendirdiği müdür yardımcısı ile yapılmıştır.', { justify: true, i: true }) +
+    imza([
+      { ad: '{ogretmen}', unvan: '{brans} Öğretmeni' },
+      { ad: '', unvan: 'Okul Müdürü / Görevlendirilen Müdür Yardımcısı' },
+      MUDUR_ONAY,
+    ]) +
+    p('{/zumre_tek}') +
+    p('{^zumre_tek}') +
     imza([
       { ad: '{zumre_baskani}', unvan: '{#zumre_baskani_unvan}{zumre_baskani_unvan}{/zumre_baskani_unvan}{^zumre_baskani_unvan}{brans} Öğretmeni{/zumre_baskani_unvan}' },
       MUDUR_ONAY,
-    ]),
+    ]) +
+    p('{/zumre_tek}'),
   sok: () =>
     p('') +
     section('ŞUBE ÖĞRETMENLER KURULU ÜYELERİ') +
@@ -840,12 +854,16 @@ const K4_PLAN = v4({
     p('') +
     danismanImza() +
     p('') +
+    // Resmî EK-7/b formu (Eğitim Kurumları Sosyal Etkinlikler Yönetmeliği eki): imza alanları "Sosyal Etkinlikler Kurul
+    // Başkanı · Danışman Öğretmen · Öğrenci Kulübü Temsilcisi", altında "OLUR …/…/20.. (İmza-Mühür) Eğitim Kurumu Müdürü".
+    // Kurul başkanı md. 6/1: "eğitim kurumu müdürünün veya görevlendireceği bir müdür yardımcısının başkanlığında" → kim
+    // olduğunu okul belirler, ad BOŞ (müdür yardımcısı kendiliğinden yazılmaz). Danışman öğretmen(ler) yukarıdaki tabloda.
     imza([
-      { ad: '{mudur_yrd}', unvan: 'Sosyal Etkinlikler Kurul Başkanı' },
+      { ad: '', unvan: 'Sosyal Etkinlikler Kurul Başkanı' },
       { ad: '{kulup_baskani}', unvan: 'Öğrenci Kulübü Temsilcisi' },
     ]) +
     p('') +
-    imza([MUDUR_ONAY]),
+    imza([{ ...MUDUR_ONAY, onay: 'OLUR' }]),
 });
 
 const K4_ILK = v4({
@@ -1253,9 +1271,9 @@ const bepBirim = () =>
       ['{brans} öğretmeni', '{ogretmen}', ''],
       ['Ders öğretmeni', '', ''],
       ['Ders öğretmeni', '', ''],
-      ['Özel eğitim öğretmeni', '', ''],
       ['Öğrencinin velisi', '', ''],
       ['Öğrenci', '{ogrenci_ad}', ''],
+      ['Özel eğitim değerlendirme kurulu üyesi (gerektiğinde, md. 47/3)', '', ''],
     ],
     [3600, 4000, 2000]
   ) +
@@ -1275,7 +1293,7 @@ const BEP_TUTANAK = {
       info: MEETING_INFO([['Öğrencinin adı soyadı', '{ogrenci_ad}'], ['Okul numarası', '{ogrenci_no}'], ['Sınıf / şube', '{sinif}']]),
       imza: 'bep',
       items: [
-        ['Açılış ve birimin oluşturulması', `Toplantı birim başkanı müdür yardımcısının açılış konuşmasıyla başladı. ${BEP_DAYANAK} gereğince öğrenci için BEP geliştirme biriminin; müdür yardımcısı, rehber öğretmen, sınıf rehber öğretmeni, ders öğretmenleri, özel eğitim öğretmeni (varsa), öğrencinin velisi ve uygun durumda öğrencinin katılımıyla oluşturulduğu belirtildi.`],
+        ['Açılış ve birimin oluşturulması', `Toplantı birim başkanının açılış konuşmasıyla başladı. ${BEP_DAYANAK} md. 47 gereğince öğrenci için BEP geliştirme biriminin; okul müdürü veya görevlendireceği bir müdür yardımcısının başkanlığında rehberlik öğretmeni, öğrencinin sınıf rehber öğretmeni, öğrencinin dersini okutan alan öğretmenleri, öğrencinin velisi ve öğrencinin katılımıyla oluşturulduğu belirtildi.`],
         ['Öğrenciye ait raporların incelenmesi', 'Öğrencinin rehberlik ve araştırma merkezince düzenlenen özel eğitim değerlendirme kurulu raporu, eğitsel değerlendirme sonuçları ve önceki yıllara ait BEP ile gelişim bilgileri incelendi.'],
         ['Eğitim performansının belirlenmesi', 'Ders öğretmenleri, öğrencinin derslerdeki mevcut performansını kaba değerlendirme ve gözlemlerle belirledi; öğrencinin güçlü yönleri ve desteklenmesi gereken alanları kayda geçirildi.'],
         ['Uzun ve kısa dönemli amaçların belirlenmesi', 'Her ders için öğretim programının öğrenme çıktıları, öğrencinin performansı dikkate alınarak uzun dönemli amaçlar (ünite) ve kısa dönemli amaçlar (öğrenme çıktıları) olarak belirlendi; amaçların süreleri yıllık plana göre planlandı.'],
