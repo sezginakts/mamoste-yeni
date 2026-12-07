@@ -10,11 +10,16 @@ import { PlanCalendar } from './planUi';
 import { formatDate, notify } from './ui';
 import { metniPaylas } from '../utils/paylas';
 import PaylasIkonu from '../components/PaylasIkonu';
+import { SesKaydedici, SesCalar } from './SesliNotUI';
+
+// Yazısı olmayan (yalnız sesli) notun panoda görünen adı.
+export const SESLI_NOT_ADI = '🎙️ Sesli not';
+const notYazisi = (n) => (n.text && n.text.trim() ? n.text : n.ses ? SESLI_NOT_ADI : '');
 
 // Notu paylaş (2026-12-03, kullanıcı isteği): metin + varsa hatırlatma. Telefonda sistemin paylaş sayfası, web'de pano.
 async function notuPaylas(n) {
   const hatirlatma = n.remind ? `\n\n⏰ ${formatDate(n.remind)}${n.time ? ` ${n.time}` : ''}` : '';
-  const r = await metniPaylas(`${n.text}${hatirlatma}`, 'Not');
+  const r = await metniPaylas(`${notYazisi(n)}${hatirlatma}`, 'Not');
   if (r === 'copied') notify('Not kopyalandı', 'Notun metni panoya kopyalandı; istediğin yere yapıştırabilirsin.');
   else if (r === 'failed') notify('Paylaşılamadı', 'Bu cihazda paylaşım açılamadı.');
 }
@@ -49,15 +54,18 @@ export default function NoteComposer({ autoFocus, onSaved }) {
   const [remind, setRemind] = useState(null);
   const [time, setTime] = useState('');
   const [cal, setCal] = useState(false);
+  const [ses, setSes] = useState(null); // { uri: geçici kayıt, sure } — kaydedilince nota bağlanır
   const today = dayKey();
   const tomorrow = plusDays(1);
   const timeOk = !time || /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
   const p = paper(color);
 
+  const dolu = !!text.trim() || !!ses; // yazı ya da ses kaydı yeterli
   const save = async () => {
-    if (!text.trim() || !timeOk) return;
-    await desk.addNote(text, remind, time || null, color);
+    if (!dolu || !timeOk) return;
+    await desk.addNote(text, remind, time || null, color, ses);
     setText('');
+    setSes(null);
     setRemind(null);
     setTime('');
     if (onSaved) onSaved();
@@ -91,6 +99,12 @@ export default function NoteComposer({ autoFocus, onSaved }) {
           style={st.input}
         />
       </View>
+      {/* Sesli not: kâğıdın altında, sağda — kaydet → dinle / sil (2026-12-06, kullanıcı isteği) */}
+      {ses ? (
+        <SesCalar uri={ses.uri} sure={ses.sure} onSil={() => setSes(null)} style={st.sesDis} />
+      ) : (
+        <SesKaydedici onKayit={setSes} renk={p.edge} />
+      )}
 
       {/* Kağıdın altı: renk, hatırlatma, kaydet */}
       <View style={st.colors}>
@@ -129,7 +143,7 @@ export default function NoteComposer({ autoFocus, onSaved }) {
           <Text style={{ color: colors.textMuted, fontSize: font.tiny, flex: 1 }}>{timeOk ? 'Boş bırakırsan 08:30’da hatırlatır.' : 'Saati 13:30 gibi yaz.'}</Text>
         </View>
       ) : null}
-      <Pressable onPress={save} disabled={!text.trim() || !timeOk} style={[st.save, { backgroundColor: colors.dugme || p.edge }, (!text.trim() || !timeOk) && { opacity: 0.35 }]}>
+      <Pressable onPress={save} disabled={!dolu || !timeOk} style={[st.save, { backgroundColor: colors.dugme || p.edge }, (!dolu || !timeOk) && { opacity: 0.35 }]}>
         <Text style={{ color: '#fff', fontWeight: '800' }}>{remind ? '📌 Yapıştır ve hatırlat' : '📌 Notu yapıştır'}</Text>
       </Pressable>
       {cal ? <PlanCalendar visible legend={false} selected={remind} onClose={() => setCal(false)} onPick={(k) => setRemind(k < today ? today : k)} /> : null}
@@ -178,7 +192,7 @@ export function StickyNote({ n, style }) {
         style={st.iconBtn}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: n.done }}
-        accessibilityLabel={`Tamamlandı: ${n.text}`}
+        accessibilityLabel={`Tamamlandı: ${notYazisi(n)}`}
       >
         <Text style={{ color: n.done ? '#0D9488' : INK, fontWeight: '900' }}>✓</Text>
       </Pressable>
@@ -199,10 +213,11 @@ export function StickyNote({ n, style }) {
     <View style={[st.note, { backgroundColor: p.bg, transform: [{ rotate: `${tilt}deg` }] }, n.done && { opacity: 0.55 }, style]}>
       <View style={st.tape} />
       <Pressable onPress={() => setAcik(true)} style={{ flex: 1 }} accessibilityRole="button" accessibilityLabel="Notu büyüt">
-        <Text style={[st.noteText, n.done && { textDecorationLine: 'line-through' }]} numberOfLines={PANO_SATIR} ellipsizeMode="tail">
-          {n.text}
+        <Text style={[st.noteText, n.done && { textDecorationLine: 'line-through' }]} numberOfLines={n.ses ? PANO_SATIR - 2 : PANO_SATIR} ellipsizeMode="tail">
+          {notYazisi(n)}
         </Text>
       </Pressable>
+      {n.ses ? <SesCalar uri={n.ses.uri} sure={n.ses.sure} kucuk /> : null}
       <View style={st.noteFoot}>
         {hatirlatma}
         {dugmeler(false)}
@@ -223,9 +238,10 @@ function NotBuyuk({ visible, onClose, n, p, hatirlatma, dugmeler }) {
           <View style={st.tape} />
           <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ paddingBottom: spacing.sm }} showsVerticalScrollIndicator>
             <Text style={[st.buyukYazi, n.done && { textDecorationLine: 'line-through' }]} selectable>
-              {n.text}
+              {notYazisi(n)}
             </Text>
           </ScrollView>
+          {n.ses ? <SesCalar uri={n.ses.uri} sure={n.ses.sure} /> : null}
           <View style={st.noteFoot}>
             {hatirlatma}
             {dugmeler}
@@ -239,6 +255,7 @@ function NotBuyuk({ visible, onClose, n, p, hatirlatma, dugmeler }) {
   );
 }
 
+// Kâğıt gölgesi 2026-12-06 koyulaştırıldı (kullanıcı isteği; önce opacity 0.18, y 3, elevation 4).
 const paperShadow = { shadowColor: '#000', shadowOpacity: 0.32, shadowRadius: 7, shadowOffset: { width: 0, height: 5 }, elevation: 7 };
 
 const st = StyleSheet.create({
@@ -246,6 +263,8 @@ const st = StyleSheet.create({
   tape: { position: 'absolute', top: -7, alignSelf: 'center', width: 64, height: 16, backgroundColor: 'rgba(255,255,255,0.55)', borderRadius: 2, transform: [{ rotate: '-2deg' }] },
   input: { color: INK, fontSize: font.body, minHeight: 96, textAlignVertical: 'top', lineHeight: 22 },
   colors: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: spacing.md },
+  // Kâğıdın dışında kayıt dinleyici: sağda, kâğıt renginde değil kart renginde dursun diye çerçeveli.
+  sesDis: { alignSelf: 'flex-end', marginTop: spacing.sm, borderWidth: 1, borderColor: 'rgba(31,41,55,0.25)' },
   swatch: { width: 28, height: 28, borderRadius: 14, borderWidth: 2.5 },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: spacing.md },
   pill: { borderWidth: 1.5, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 5 },

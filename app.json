@@ -89,7 +89,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Ödeve video çekerken ses kaydı için mikrofon kullanılır."
+          "microphonePermission": "Notlarına sesli not kaydetmek ve ödeve video çekerken ses almak için mikrofon kullanılır."
         }
       ],
       "expo-asset",
@@ -116,7 +116,7 @@
         {
           "photosPermission": "Ödeve fotoğraf ya da video eklemek için galerin kullanılır.",
           "cameraPermission": "Ödeve fotoğraf ya da video eklemek için kamera kullanılır.",
-          "microphonePermission": "Ödeve video çekerken ses kaydı için mikrofon kullanılır."
+          "microphonePermission": "Notlarına sesli not kaydetmek ve ödeve video çekerken ses almak için mikrofon kullanılır."
         }
       ],
       "expo-web-browser",

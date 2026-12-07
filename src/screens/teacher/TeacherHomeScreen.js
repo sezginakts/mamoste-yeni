@@ -527,7 +527,7 @@ function AnaSayfa({ navigation }) {
             {todayNotes.slice(0, 3).map((n) => (
               <Text key={n.id} style={st.stickyLine} numberOfLines={1}>
                 {n.time ? <Text style={{ fontWeight: '900' }}>{n.time}  </Text> : '•  '}
-                {n.text}
+                {n.text || (n.ses ? '🎙️ Sesli not' : '')}
                 {n.remind < today ? <Text style={{ color: '#E2574C' }}>  (gecikti)</Text> : null}
               </Text>
             ))}

@@ -5,7 +5,8 @@
 // Saat:   schedules = { a: { name, periods: [{ start, end }, …] }, b: { … } } — iki okulun saat düzeni ayrı tutulur.
 // Gün→düzen: daySchedule = { 1:'a', … 5:'b' } — hangi gün hangi okulun saatleri geçerli.
 //         Tek haftalık program vardır; okul ayrımı yalnız saatlerdedir.
-// Not:    { id, text, color, remind: 'YYYY-MM-DD'|null, time: 'HH:MM'|null, done, at, nid }
+// Not:    { id, text, color, remind: 'YYYY-MM-DD'|null, time: 'HH:MM'|null, done, at, nid, ses?: { uri, sure } }
+//         text boş olabilir (yalnız sesli not); ses kaydı teacher/sesliNot.js ile cihazda saklanır.
 // Zil:    bell = { mode: 'off' | 'mine' | 'all', end: ders bitişinde de çalsın } → utils/bell (haftalık bildirimler)
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -16,6 +17,7 @@ import { getBranchItem } from '../utils/branchStore';
 import { AppState } from 'react-native';
 import { bellTimes, scheduleBells, bellsDated, clearBellNotifications, setZilSesi } from '../utils/bell';
 import { scheduleReminder, cancelReminder } from '../utils/notify';
+import { sesiSakla, sesiSil } from './sesliNot';
 
 const TT_KEY = '@ingapp/teacher/v1/timetable'; // ESKİ (branşa özel): yalnız migration için okunur
 const PERIODS_KEY = '@ingapp/teacher/v1/periods'; // ESKİ: yalnız migration için okunur
@@ -505,9 +507,13 @@ export function DeskProvider({ children }) {
       setBell,
 
       notes,
-      addNote: async (text, remind, time, color) => {
-        const nid = remind ? await scheduleReminder(remind, '📝 Hatırlatma', text.trim(), time) : null;
-        saveNotes((p) => [{ id: shortId(), text: text.trim(), color: color || 'green', remind: remind || null, time: remind && time ? time : null, done: false, at: Date.now(), nid }, ...p]);
+      // ses: { uri: kaydın geçici adresi, sure } — kalıcı yere taşınır (teacher/sesliNot.js), notta `ses` olarak durur.
+      addNote: async (text, remind, time, color, ses) => {
+        const id = shortId();
+        const sesUri = ses && ses.uri ? await sesiSakla(ses.uri, id) : null;
+        const yazi = text.trim() || (sesUri ? '🎙️ Sesli not' : '');
+        const nid = remind ? await scheduleReminder(remind, '📝 Hatırlatma', yazi, time) : null;
+        saveNotes((p) => [{ id, text: text.trim(), color: color || 'green', remind: remind || null, time: remind && time ? time : null, done: false, at: Date.now(), nid, ...(sesUri ? { ses: { uri: sesUri, sure: ses.sure || 0 } } : {}) }, ...p]);
       },
       toggleNote: (id) =>
         saveNotes((p) =>
@@ -521,6 +527,7 @@ export function DeskProvider({ children }) {
         saveNotes((p) => {
           const n = p.find((x) => x.id === id);
           if (n && n.nid) cancelReminder(n.nid);
+          if (n && n.ses) sesiSil(n.ses.uri); // ses kaydı da silinir
           return p.filter((x) => x.id !== id);
         }),
     }),
