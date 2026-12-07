@@ -47,6 +47,15 @@
       "port": 8084
     },
     {
+      "name": "deneme-web",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "cd /d ..\\okul-deneme && npx expo start --web --port 8090 --clear"
+      ],
+      "port": 8090
+    },
+    {
       "name": "android-ogretmen",
       "runtimeExecutable": "npx",
       "runtimeArgs": [
@@ -78,6 +87,24 @@
         "DENEME_SUPABASE_KEY": "sb_publishable_xkfw1jHOBrexxHLG0T8iQw_HkIn7ks7"
       },
       "port": 8087
+    },
+    {
+      "name": "web-deneme-ogretmen",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "expo",
+        "start",
+        "--web",
+        "--port",
+        "8090",
+        "--clear"
+      ],
+      "env": {
+        "APP_VARIANT": "ogretmen",
+        "DENEME_SUPABASE_URL": "https://ahnssnoffxxctekjjmci.supabase.co",
+        "DENEME_SUPABASE_KEY": "sb_publishable_xkfw1jHOBrexxHLG0T8iQw_HkIn7ks7"
+      },
+      "port": 8090
     },
     {
       "name": "kurum-panel",
