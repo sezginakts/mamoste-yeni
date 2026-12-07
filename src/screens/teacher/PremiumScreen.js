@@ -75,7 +75,14 @@ export default function PremiumScreen({ navigation, ozellik }) {
         <View style={[s.kart, shadow, { borderColor: colors.accent }]}>
           <Text style={s.rozet}>⭐</Text>
           <Text style={s.baslik}>{ust}</Text>
-          {p.aktif ? (
+          {p.kaynak === 'kurum' ? (
+            // Kurum lisansı: yalnız bitiş tarihi — okul adı, "lisans", satın alma, kod, bağlantı YOK (2026-12-08 kullanıcı kararı;
+            // App Store 3.1.1(a) / 3.1.3, Google Play Ödeme 4. bölüm). Mağaza aboneliği de varsa yönetme düğmesi aşağıda.
+            <Text style={s.aciklama}>
+              {tarih(p.kurum.bitis)} tarihine kadar bütün özellikler açık.
+              {p.abone ? `\n\n${magaza} aboneliğin de sürüyor; istersen hesap ayarlarından yönetebilirsin.` : ''}
+            </Text>
+          ) : p.aktif ? (
             <Text style={s.aciklama}>
               {p.aboneBitis ? (p.yenilenir ? `Aboneliğin ${tarih(p.aboneBitis)} tarihinde yenilenir.` : `Premium ${tarih(p.aboneBitis)} tarihine kadar açık; yenilenmeyecek.`) : 'Bütün özellikler açık.'}
             </Text>
@@ -102,7 +109,7 @@ export default function PremiumScreen({ navigation, ozellik }) {
         ))}
 
         {p.aktif ? (
-          magazaHazir() ? (
+          magazaHazir() && (p.kaynak !== 'kurum' || p.abone) ? (
             <Pressable onPress={aboneligiYonet} style={[s.ikinciDugme, { borderColor: colors.border }]} accessibilityRole="button">
               <Text style={[s.ikinciYazi, { color: colors.text }]}>Aboneliği yönet</Text>
             </Pressable>

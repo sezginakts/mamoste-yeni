@@ -2,7 +2,7 @@ import 'react-native-gesture-handler';
 // Yazı tipi yaması EN ÖNCE: StyleSheet.create çağrılarından önce çalışmalı.
 import './src/utils/fontYamasi';
 import React, { useEffect, useRef, useState } from 'react';
-import { View, ActivityIndicator, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, ActivityIndicator, StyleSheet, KeyboardAvoidingView, Platform, AppState } from 'react-native';
 import { useFonts } from 'expo-font';
 import { FONT_YUKLEME } from './src/theme/fontAilesi';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -79,7 +79,7 @@ import { onHomeworkNotification } from './src/utils/push';
 import { takvimiYenile } from './src/teacher/takvimYukle';
 import TakvimScreen from './src/screens/teacher/TakvimScreen';
 import PremiumScreen from './src/screens/teacher/PremiumScreen';
-import { usePremium, premiumYukle, premiumRol, premiumHesap } from './src/premium/premium';
+import { usePremium, premiumYukle, premiumRol, premiumHesap, premiumKurumYenile } from './src/premium/premium';
 import { magazaKur } from './src/premium/magaza';
 import { supabase } from './src/lib/supabase';
 
@@ -181,6 +181,11 @@ function RootNavigator() {
     if (!premium.yuklendi || role !== 'teacher') return;
     premiumHesap(auth.user, supabase);
     magazaKur(userId);
+    // Kurum lisansı uygulama açıkken eklenebilir / bitebilir: öne gelince yeniden bakılır.
+    const abonelik = AppState.addEventListener('change', (d) => {
+      if (d === 'active' && userId) premiumKurumYenile(supabase);
+    });
+    return () => abonelik.remove();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [premium.yuklendi, role, userId]);
   useEffect(() => {

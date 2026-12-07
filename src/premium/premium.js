@@ -20,6 +20,7 @@ export const ENTITLEMENT = 'premium';
 
 const K_BAS = '@ingapp/premium/baslangic/v1';
 const K_ABONE = '@ingapp/premium/abone/v1'; // son bilinen abonelik (açılışta mağaza cevap verene kadar kilit görünmesin)
+const K_KURUM = '@ingapp/premium/kurum/v1'; // son bilinen kurum lisansı {kurum, bitis} (çevrimdışı açılışta da geçerli)
 const K_TEST = '@ingapp/premium/test/v1'; // yalnız __DEV__: 'gizli' | 'son-hafta' | 'bitti' | 'aktif'
 const GUN = 24 * 60 * 60 * 1000;
 
@@ -30,6 +31,7 @@ let durumBilgi = {
   abone: false,
   aboneBitis: null, // ms, null = süresiz / bilinmiyor
   yenilenir: false,
+  kurum: null, // kurum lisansı { ad, bitis(ms) } — sunucu teacher_license() (docs/KURUM-LISANS.md)
   onizleme: false, // hesap user_metadata.premium_onizleme (mağaza inceleme hesabı): her zaman görünür
   test: null,
 };
@@ -48,8 +50,9 @@ export function denemeBitisi(baslangic) {
 }
 
 // Saf hesap (test edilebilir): 'aktif' | 'gizli' | 'son-hafta' | 'bitti'
-export function asamaHesapla({ baslangic, abone, aboneBitis, onizleme, test }, simdi = Date.now()) {
+export function asamaHesapla({ baslangic, abone, aboneBitis, kurum, onizleme, test }, simdi = Date.now()) {
   if (test) return test;
+  if (kurum && kurum.bitis > simdi) return 'aktif';
   if (abone && (!aboneBitis || aboneBitis > simdi)) return 'aktif';
   const bitis = denemeBitisi(baslangic);
   if (!bitis) return 'gizli';
@@ -73,6 +76,8 @@ function ozet(s) {
     kilitli: asama === 'bitti', // premium özellikler kapalı
     gorunur: asama !== 'gizli', // premium herhangi bir yerde görünebilir mi
     aktif: asama === 'aktif',
+    // Premium nereden: 'kurum' (anlaşmalı okul) | 'magaza' (App Store / Google Play) | null
+    kaynak: asama !== 'aktif' || s.test ? null : s.kurum && s.kurum.bitis > Date.now() ? 'kurum' : 'magaza',
   };
 }
 
@@ -104,18 +109,42 @@ export async function premiumYukle() {
   let bas = null;
   let abone = {};
   let test = null;
+  let kurum = null;
   try {
-    const [b, a, t] = await Promise.all([AsyncStorage.getItem(K_BAS), AsyncStorage.getItem(K_ABONE), AsyncStorage.getItem(K_TEST)]);
+    const [b, a, t, k] = await Promise.all([AsyncStorage.getItem(K_BAS), AsyncStorage.getItem(K_ABONE), AsyncStorage.getItem(K_TEST), AsyncStorage.getItem(K_KURUM)]);
     bas = Number(b) || null;
     abone = a ? JSON.parse(a) || {} : {};
+    kurum = k ? JSON.parse(k) || null : null;
     if (typeof __DEV__ !== 'undefined' && __DEV__ && t) test = t;
   } catch (e) {}
   if (!bas) {
     bas = Date.now();
     AsyncStorage.setItem(K_BAS, String(bas)).catch(() => {});
   }
-  guncelle({ yuklendi: true, baslangic: bas, abone: !!abone.abone, aboneBitis: abone.bitis || null, yenilenir: !!abone.yenilenir, test });
+  guncelle({ yuklendi: true, baslangic: bas, abone: !!abone.abone, aboneBitis: abone.bitis || null, yenilenir: !!abone.yenilenir, kurum, test });
 }
+
+// Kurum lisansı (2026-12-08): anlaşmalı okulun öğretmeni giriş yapınca Premium hesabına sunucudan gelir — kod, bağlantı,
+// satın alma ekranı YOK (App Store 3.1.1 / 3.1.3(b)(c), Google Play Ödeme 4. bölüm; docs/KURUM-LISANS.md).
+// Sunucuya ulaşılamazsa son bilinen lisans bitiş tarihine kadar geçerli kalır; çıkış yapılınca silinir.
+function kurumYaz(kurum) {
+  const eski = durumBilgi.kurum;
+  if (!eski && !kurum) return;
+  if (eski && kurum && eski.ad === kurum.ad && eski.bitis === kurum.bitis) return;
+  if (kurum) AsyncStorage.setItem(K_KURUM, JSON.stringify(kurum)).catch(() => {});
+  else AsyncStorage.removeItem(K_KURUM).catch(() => {});
+  guncelle({ kurum });
+}
+async function kurumDenetle(supabase) {
+  if (!supabase) return;
+  try {
+    const { data, error } = await supabase.rpc('teacher_license');
+    if (error) return; // fonksiyon yok (eski sunucu) ya da ağ hatası: bildiğimiz kalsın
+    const bitis = data && data.bitis ? new Date(`${data.bitis}T23:59:59`).getTime() : null;
+    kurumYaz(data && bitis ? { ad: data.kurum, bitis } : null);
+  } catch (e) {}
+}
+export const premiumKurumYenile = kurumDenetle;
 
 export const premiumRol = (rol) => {
   if (durumBilgi.rol !== rol) guncelle({ rol });
@@ -125,8 +154,10 @@ export const premiumRol = (rol) => {
 export async function premiumHesap(user, supabase) {
   if (!user) {
     if (durumBilgi.onizleme) guncelle({ onizleme: false });
+    if (durumBilgi.kurum) kurumYaz(null);
     return;
   }
+  kurumDenetle(supabase);
   const md = user.user_metadata || {};
   const onizleme = md.premium_onizleme === true;
   const hesapBas = Number(md.okul_premium_bas) || null;

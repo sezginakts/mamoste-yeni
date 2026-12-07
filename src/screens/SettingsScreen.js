@@ -334,7 +334,9 @@ export default function SettingsScreen({ navigation }) {
           Bilerek sessiz — yalnız Hakkında açılınca görünür (2026-11-28, kullanıcı kararı); mağaza inceleme notunda yeri yazılır. */}
       {role === 'teacher' && premium.denemeBitis ? (
         <Text style={[styles.toggleDesc, { marginTop: spacing.sm, marginLeft: spacing.xs }]}>
-          {premium.aktif
+          {premium.kaynak === 'kurum'
+            ? `Okul Premium aktif (${new Date(premium.kurum.bitis).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })} tarihine kadar).`
+            : premium.aktif
             ? 'Okul Premium aktif.'
             : premium.kilitli
               ? "Okul Premium: ilk 6 aylık ücretsiz süre doldu. Sınıf, Evraklar, Etkinlikler, zil sesi ve tema seçenekleri yıllık Premium abonelikle kullanılır."

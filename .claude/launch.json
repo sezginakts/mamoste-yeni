@@ -80,6 +80,14 @@
       "port": 8087
     },
     {
+      "name": "kurum-panel",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tools/kurum/sun.mjs"
+      ],
+      "port": 8095
+    },
+    {
       "name": "icerik",
       "runtimeExecutable": "node",
       "runtimeArgs": [
