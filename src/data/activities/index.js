@@ -113,6 +113,17 @@ export const ACTIVITY_TYPES = {
     branches: ['teknoloji-tasarim'],
     engine: () => require('./kronolojiEngine.js').default,
   },
+  // Kaynağı tools/etkinlik/fikircark.html; değişince `node tools/etkinlik/derle.js`.
+  // Havuz: { nesneler: [{ ad, emoji, ipucu }] } — SCAMPER komutları motorun içinde (7 · S C A M P E R).
+  // Takımlar sözlü fikir üretir (ürün yok, tek oyuncu da olur); öğretmen ✓/✗ puanlar, isteğe bağlı fikri yazar.
+  // Nesne bitince fikirler birleşir, oyun sonunda "ürün kartı" çıkar: ürüne ad konur, kart indirilir/yazdırılır.
+  fikircark: {
+    icon: '🎡',
+    name: 'Fikir Çarkı',
+    desc: 'Çark SCAMPER komutunu getirir: yerine koy · birleştir · uyarla · değiştir · başka amaçla kullan · çıkar · tersine çevir. Takımlar süre içinde sözlü fikir üretir, öğretmen puanlar. Her takım aynı nesne için bir fikir söyler; nesne bitince fikirler birleşir ve sonunda sınıfın ürün kartı çıkar (ürüne birlikte ad konur, kart indirilir/yazdırılır).',
+    branches: ['teknoloji-tasarim'],
+    engine: () => require('./fikircarkEngine.js').default,
+  },
   // Kaynağı tools/etkinlik/zaman.html; değişince `node tools/etkinlik/derle.js`.
   // Havuz: { sinif, seviye, setler } — olaylar ve düzey zorluğu src/data/timelines.js (oynananlar cihazda hatırlanır).
   zaman: {
@@ -229,6 +240,7 @@ const LIST = {
   'teknoloji-tasarim': [
     { type: 'logo', grade: null, unit: null, unitName: 'Marka ve logo', pool: () => ({}) },
     { type: 'kronoloji', grade: null, unit: null, unitName: 'Buluşlar ve icatlar', pool: () => ({}) },
+    { type: 'fikircark', grade: null, unit: null, unitName: 'İnovatif düşünce · SCAMPER (7.3 · 8.A.1)', pool: () => require('./teknoloji-tasarim/fikircark.js').default },
   ],
   turkce: [
     { type: 'fiilimsi', grade: 8, unit: null, unitName: 'Fiilimsiler', pool: () => require('./turkce/fiilimsi8.js').default },

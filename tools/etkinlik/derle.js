@@ -23,6 +23,7 @@ const MOTORLAR = [
   { kaynak: 'paso.html', hedef: '../../src/data/activities/pasoEngine.js' },
   { kaynak: 'siralama.html', hedef: '../../src/data/activities/siralamaEngine.js' },
   { kaynak: 'sinifla.html', hedef: '../../src/data/activities/siniflaEngine.js' },
+  { kaynak: 'fikircark.html', hedef: '../../src/data/activities/fikircarkEngine.js' },
 ];
 
 for (const m of MOTORLAR) {
