@@ -53,7 +53,7 @@ function Karakalem() {
       </Defs>
       <Rect x="0" y="0" width="400" height="150" fill="url(#mKagit)" />
       {/* Açık adaçayı düzlem + taralı gölge kenarı */}
-      <Path d="M252 -4 C262 40 248 92 262 156 L404 156 L404 -4 Z" fill="#C9D9D2" />
+      <Path d="M252 -4 C262 40 248 92 262 156 L404 156 L404 -4 Z" fill="#AFBDBE" />
       <Path d="M252 -4 C262 40 248 92 262 156 L282 156 C270 96 282 44 272 -4 Z" fill="url(#mTarama)" />
       {kontur('M252 -4 C262 40 248 92 262 156', 3, 3, 1)}
       {/* Sağ üst (profil / ayarlar düğmesi ve ders adı) BOŞ kalır: çizimler bandın altında ve ortada. */}
@@ -176,18 +176,17 @@ function Ekose() {
       </Defs>
       <Rect x="0" y="0" width="400" height="150" fill="url(#ekSiva)" />
       {/* Bandın görünen kısmı geniş ekranda yalnız alt ~90 birim: çizimler y 60–150 arasında. */}
-      {/* Dökülmüş sıva yamaları (altındaki açık sıva / tuğla) */}
-      <Path d="M296 128 C310 120 330 128 326 142 C320 154 302 150 296 140 Z" fill="#6E8C86" opacity="0.7" />
-      <Path d="M136 110 C154 100 178 112 170 128 C160 142 134 134 136 110 Z" fill="#B9A58A" opacity="0.55" />
-      <Path d="M144 116 L158 116 M148 122 L164 122 M142 128 L156 128" stroke="#7A5A44" strokeWidth="1" opacity="0.5" />
-      {/* Demir yangın merdiveni (sağda): korkuluk + dikmeler + basamaklar */}
-      <G stroke="#1B2422" strokeWidth="1.6" opacity="0.85">
-        <Line x1="346" y1="80" x2="404" y2="80" strokeWidth="2.4" />
-        <Line x1="346" y1="92" x2="404" y2="92" />
-        {Array.from({ length: 8 }, (_, i) => (
-          <Line key={i} x1={348 + i * 8} y1="80" x2={348 + i * 8} y2="112" />
+      {/* Sıva yamaları (takvim altındaki bej ve merdivenle dama arasındaki yeşil) 2026-12-06 kullanıcı isteğiyle kaldırıldı. */}
+      {/* Demir yangın merdiveni: korkuluk + dikmeler + basamaklar. 2026-12-06 32 birim aşağı indi — ders adıyla
+          (≈ y 90–105) çakışıyordu; korkuluk y 112'den başlar ve sola, dama panosunun sol kenarını (≈ x 205) biraz
+          geçecek kadar (x 196) uzar; pano korkuluğun önünde durur. */}
+      <G stroke="#1B2422" strokeWidth="1.6" opacity="0.85" transform="translate(0 32)">
+        <Line x1="196" y1="80" x2="404" y2="80" strokeWidth="2.4" />
+        <Line x1="196" y1="92" x2="404" y2="92" />
+        {Array.from({ length: 26 }, (_, i) => (
+          <Line key={i} x1={198 + i * 8} y1="80" x2={198 + i * 8} y2="112" />
         ))}
-        <Line x1="346" y1="112" x2="404" y2="112" strokeWidth="2.4" />
+        <Line x1="196" y1="112" x2="404" y2="112" strokeWidth="2.4" />
         <Line x1="352" y1="112" x2="392" y2="152" strokeWidth="2.2" />
         <Line x1="364" y1="112" x2="404" y2="152" strokeWidth="2.2" />
         {Array.from({ length: 4 }, (_, i) => (

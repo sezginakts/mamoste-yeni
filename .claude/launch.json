@@ -62,6 +62,24 @@
       "port": 8085
     },
     {
+      "name": "web-deneme-sunucu",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "expo",
+        "start",
+        "--web",
+        "--port",
+        "8087",
+        "--clear"
+      ],
+      "env": {
+        "APP_VARIANT": "ogrenci",
+        "DENEME_SUPABASE_URL": "https://ahnssnoffxxctekjjmci.supabase.co",
+        "DENEME_SUPABASE_KEY": "sb_publishable_xkfw1jHOBrexxHLG0T8iQw_HkIn7ks7"
+      },
+      "port": 8087
+    },
+    {
       "name": "icerik",
       "runtimeExecutable": "node",
       "runtimeArgs": [

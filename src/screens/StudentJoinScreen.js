@@ -18,7 +18,6 @@ export default function StudentJoinScreen({ route, navigation }) {
   const [tab, setTab] = useState('join');
   const [code, setCode] = useState(cleanCode(route.params?.code || ''));
   const [no, setNo] = useState(st.no || '');
-  const [nk, setNk] = useState(st.nk || '');
   const [link, setLink] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -30,7 +29,7 @@ export default function StudentJoinScreen({ route, navigation }) {
     setError(null);
     setBusy(true);
     try {
-      const cn = tab === 'join' ? await joinClass(code, no, nk) : await linkDevice(link);
+      const cn = tab === 'join' ? await joinClass(code, no) : await linkDevice(link);
       setDone(cn);
     } catch (e) {
       setError(/fetch|network/i.test(e.message) ? 'İnternet bağlantısı yok gibi görünüyor.' : e.message);
@@ -98,10 +97,8 @@ export default function StudentJoinScreen({ route, navigation }) {
               </Text>
               <Text style={[st2.lbl, { color: colors.textMuted }]}>OKUL NUMARAN</Text>
               {input({ value: no, onChangeText: (v) => setNo(v.replace(/\D/g, '').slice(0, 6)), placeholder: 'ör. 14', keyboardType: 'number-pad', accessibilityLabel: 'Okul numarası' })}
-              <Text style={[st2.lbl, { color: colors.textMuted }]}>TAKMA ADIN (isteğe bağlı)</Text>
-              {input({ value: nk, onChangeText: (v) => setNk(v.slice(0, 30)), placeholder: 'ör. Ali K.', accessibilityLabel: 'Takma ad' })}
               <Text style={{ color: colors.textFaint, fontSize: font.tiny, marginTop: spacing.sm }}>
-                Tam adını yazmak zorunda değilsin. Öğretmenin seni numaranla tanır.
+                Öğretmenin seni numaranla tanır; adın, öğretmenin sınıf listesinde yazdığı gibi görünür.
               </Text>
             </>
           ) : (

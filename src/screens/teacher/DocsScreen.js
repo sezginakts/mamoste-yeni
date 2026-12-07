@@ -60,6 +60,9 @@ export default function DocsScreen({ navigation }) {
   const { plans, planForGrade } = usePlans();
   const docs = useDocList();
   const dates = useDocDates();
+  // Başlık kutuları en uzun başlığın genişliğinde (sağ kenarları aynı hizada).
+  const [kutuGenislik, setKutuGenislik] = useState(0);
+  const kutuOlcu = (w) => setKutuGenislik((m) => (w > m + 0.5 ? Math.ceil(w) : m));
   const [tarihDoc, setTarihDoc] = useState(null); // tarihi değiştirilen evrak (DateWheel açık)
   const [secimDoc, setSecimDoc] = useState(null); // sınıf / düzey sorulan evrak
   const [secimMod, setSecimMod] = useState('indir'); // 'indir' | 'onizle'
@@ -419,7 +422,7 @@ export default function DocsScreen({ navigation }) {
           groups.map((g, gi) => {
             const tint = gi % 2 ? colors.dugme || colors.second : colors.accent;
             return (
-              <Collapsible key={g.id} title={`${g.icon} ${g.name.toLocaleUpperCase('tr')}`} style={{ marginTop: spacing.sm }}>
+              <Collapsible kutu kutuGenislik={kutuGenislik} onKutuOlcu={kutuOlcu} key={g.id} title={`${g.icon} ${g.name.toLocaleUpperCase('tr')}`} style={{ marginTop: spacing.sm }}>
                 <View style={{ gap: spacing.sm }}>
                   {/* Kulüp bilgileri (Kulübüm) kulüp dosyalarının başında: evraklar buradan dolar. */}
                   {g.id === 'kulup' ? (

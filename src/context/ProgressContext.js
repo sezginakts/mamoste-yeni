@@ -154,41 +154,50 @@ export function ProgressProvider({ children }) {
       tBio: r.teacher_bio || '',
       tHours: r.teacher_hours || '',
     }));
+    // Öğretmenin yazdığı ad (student_names, 2026-12-06): sunucuda yoksa (migration uygulanmamış) ad boş kalır.
+    try {
+      const adlar = await rpc('student_names', { p_token: st.token });
+      const byId = Object.fromEntries((adlar || []).map((a) => [a.student_id, a]));
+      classes.forEach((c) => {
+        const a = byId[c.rid];
+        if (a) c.ad = a.ad || '';
+      });
+    } catch (e) {}
     const cur = stateRef.current.student;
     // Avatar başka cihazda seçildiyse (ör. telefon değişimi) sunucudakini al.
     const avatar = cur.avatar || (rows.find((r) => r.avatar) || {}).avatar || '';
     setStudent({ ...cur, avatar, classes, rid: classes[0] ? classes[0].rid : null, cn: classes[0] ? classes[0].cn : null });
   };
 
-  // Derse katıl: öğretmenin verdiği sınıf kodu + okul numarası (+ takma ad). Cihazda anahtar varsa aynı anahtarla katılır.
+  // Derse katıl: öğretmenin verdiği sınıf kodu + okul numarası (takma ad 2026-12-06 kaldırıldı; adı öğretmen yazar). Cihazda anahtar varsa aynı anahtarla katılır.
   // Hata mesajını fırlatır.
-  const joinClass = async (code, no, nk) => {
+  const joinClass = async (code, no) => {
     const cur = stateRef.current.student;
     const rows = await rpc('student_join', {
       p_join_code: code.toUpperCase().replace(/[^A-Z0-9]/g, ''),
       p_number: String(no).trim(),
-      p_nickname: (nk || '').trim() || null,
+      p_nickname: null,
       p_token: cur.token || null,
     });
     const r = rows[0];
     const others = (cur.classes || []).filter((c) => c.rid !== r.student_id);
     const classes = [...others, { rid: r.student_id, cn: r.class_name, branch: r.branch, no: String(no).trim(), teacher: '' }];
-    const student = { ...cur, no: String(no).trim(), nk: (nk || '').trim() || cur.nk, token: r.token, classes, rid: classes[0].rid, cn: classes[0].cn };
+    const student = { ...cur, no: String(no).trim(), token: r.token, classes, rid: classes[0].rid, cn: classes[0].cn };
     setStudent(student);
     registerStudentPush(student).catch(() => {});
-    if (student.avatar) rpc('student_set_profile', { p_token: r.token, p_nickname: student.nk || null, p_avatar: student.avatar }).catch(() => {});
+    if (student.avatar) rpc('student_set_profile', { p_token: r.token, p_nickname: null, p_avatar: student.avatar }).catch(() => {});
     refreshClasses().catch(() => {});
     await refreshHomeworks();
     return r.class_name;
   };
 
-  // Profil: takma ad + avatar. Cihaza hemen yazılır; derse katıldıysa tüm derslerdeki üyeliğe de (öğretmen görür).
-  const setProfile = async ({ nk, avatar }) => {
+  // Profil: yalnız avatar (takma ad kaldırıldı; p_nickname null gider, eski takma ad sunucudan da silinir). Cihaza hemen yazılır; derse katıldıysa tüm derslerdeki üyeliğe de (öğretmen görür).
+  const setProfile = async ({ avatar }) => {
     const cur = stateRef.current.student;
-    const student = { ...cur, nk: nk != null ? String(nk).trim().slice(0, 30) : cur.nk, avatar: avatar != null ? avatar : cur.avatar };
+    const student = { ...cur, nk: '', avatar: avatar != null ? avatar : cur.avatar };
     setStudent(student);
     if (cloudEnabled && student.token) {
-      await rpc('student_set_profile', { p_token: student.token, p_nickname: student.nk || null, p_avatar: student.avatar || null });
+      await rpc('student_set_profile', { p_token: student.token, p_nickname: null, p_avatar: student.avatar || null });
     }
   };
   // Verilerimi sil (App Store 5.1.1(v)): sunucudaki takma ad, avatar, ödev sonuçları ve cihaz anahtarı silinir
@@ -748,6 +757,9 @@ export function ProgressProvider({ children }) {
 
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
 }
+
+// Öğretmenin yazdığı ad (ilk dolu ders üyeliğinden); yoksa ''.
+export const ogrenciAdi = (student) => ((student && student.classes) || []).map((c) => c.ad).find(Boolean) || '';
 
 export function useProgress() {
   const ctx = useContext(ProgressContext);

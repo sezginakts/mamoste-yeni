@@ -119,7 +119,7 @@ export default function TeacherClassScreen({ route, navigation }) {
                   Excel / Word dosyasından ya da yapıştırarak tüm sınıfı tek seferde ekle.
                 </Text>
                 <Text style={{ color: colors.textFaint, fontSize: font.tiny, textAlign: 'center', marginTop: spacing.sm }}>
-                  Gerçek isim zorunlu değil, sunucuya da gitmez. Öğrenci sınıf koduyla katılınca numarasıyla eşleşir; listede olmayan numara otomatik eklenir.
+                  Ad zorunlu değil; yazarsan öğrencinin uygulamasında yalnız ona görünür. Öğrenci sınıf koduyla katılınca numarasıyla eşleşir; listede olmayan numara otomatik eklenir.
                 </Text>
               </Card>
             ) : null}
@@ -148,7 +148,7 @@ export default function TeacherClassScreen({ route, navigation }) {
                       <Pressable key={s.id} style={[st.gridRow, { borderColor: colors.border }]} onPress={() => setPencere(s.id)}>
                         <View style={st.nameCol}>
                           <Text style={{ color: colors.text, fontWeight: '800' }} numberOfLines={1}>
-                            {t.cloudOn ? (s.joined ? '📱 ' : '◌ ') : ''}{s.no} {s.nk || s.nick || ''}
+                            {t.cloudOn ? (s.joined ? '📱 ' : '◌ ') : ''}{s.no} {s.nk || ''}
                           </Text>
                           {oz.uyari.map((u, i) => (
                             <Text key={i} style={{ color: UYARI, fontSize: 11, fontWeight: '700', marginTop: 1 }} numberOfLines={1}>
@@ -249,7 +249,7 @@ export default function TeacherClassScreen({ route, navigation }) {
                 <Card key={hw.id} onPress={() => navigation.navigate('HomeworkShare', { classId, hwIds: [hw.id] })}>
                   <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm }}>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ color: colors.text, fontWeight: '800' }}>{hw.title}{to ? ` · 👤 ${to.no} ${to.nk || to.nick || ''}` : ''}</Text>
+                      <Text style={{ color: colors.text, fontWeight: '800' }}>{hw.title}{to ? ` · 👤 ${to.no} ${to.nk || ''}` : ''}</Text>
                       <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 3 }}>{hw.type === 'task' ? 'Görev' : hwSummary(hw)}</Text>
                       <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 3 }}>
                         📅 Verildi {hw.createdAt ? formatDate(dayKey(new Date(hw.createdAt))) : '—'} · Son gün{' '}

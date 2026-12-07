@@ -1,11 +1,11 @@
-// Öğrenci profili: avatar (emoji) + takma ad, derslerim (öğretmen tanıtımıyla), ilerleme, seri/seviye/rozetler,
+// Öğrenci profili: avatar (emoji) + öğretmenin yazdığı ad ve numara (öğrenci değiştiremez, 2026-12-06), derslerim (öğretmen tanıtımıyla), ilerleme, seri/seviye/rozetler,
 // haftalık hedef, hatırlatıcı. Fotoğraf, telefon, e-posta, doğum tarihi istenmez; okul numarası yalnızca öğretmene görünür.
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, Platform } from 'react-native';
 import { spacing, font, radius } from '../theme';
 import { useTheme } from '../context/ThemeContext';
-import { useProgress } from '../context/ProgressContext';
-import { Header, Card, SectionTitle, Field, SmallButton, Chip, Stat } from '../teacher/ui';
+import { useProgress, ogrenciAdi } from '../context/ProgressContext';
+import { Header, Card, SectionTitle, SmallButton, Chip, Stat } from '../teacher/ui';
 import { STUDENT_AVATAR_GROUPS, STUDENT_AVATAR_LOCKED, levelOf, starTier } from '../data/avatars';
 import { starSummary } from '../utils/stars';
 import { POINT_EMOJI } from '../teacher/analytics';
@@ -15,6 +15,7 @@ import { scheduleDaily, cancelReminder } from '../utils/notify';
 import PaylasKarti from '../components/PaylasKarti';
 import OgretmenAvatar from '../components/OgretmenAvatar';
 import OgrenciAvatar from '../components/OgrenciAvatar';
+import VelimeBagla from '../veli/VelimeBagla';
 
 const WEEK_DAYS = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 const REMINDER_TIMES = ['16:00', '17:00', '18:00', '19:00', '20:00', '21:00'];
@@ -32,12 +33,12 @@ export default function StudentProfileScreen({ navigation }) {
   const { state, stats } = p;
   const st = state.student;
   const classes = st.classes || [];
-  const [nk, setNk] = useState(st.nk || '');
+  const ad = ogrenciAdi(st);
   const [avatar, setAvatar] = useState(st.avatar || '');
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(null); // açık ders kartı (öğretmen tanıtımı)
-  const dirty = nk.trim() !== (st.nk || '') || avatar !== (st.avatar || '');
+  const dirty = avatar !== (st.avatar || '');
   // Yıldızlar ve sıralama sunucudan (açılışta tazelenir; yoksa cihazdaki tahmin).
   useEffect(() => {
     p.refreshStars && p.refreshStars();
@@ -50,8 +51,8 @@ export default function StudentProfileScreen({ navigation }) {
     setBusy(true);
     setMsg(null);
     try {
-      await p.setProfile({ nk, avatar });
-      setMsg({ ok: true, text: classes.length ? 'Kaydedildi. Öğretmenlerin yeni takma adını ve avatarını görür.' : 'Kaydedildi.' });
+      await p.setProfile({ avatar });
+      setMsg({ ok: true, text: classes.length ? 'Kaydedildi. Öğretmenlerin yeni avatarını görür.' : 'Kaydedildi.' });
     } catch (e) {
       setMsg({ ok: false, text: `Telefonuna kaydedildi ama öğretmenine gönderilemedi: ${e.message}` });
     }
@@ -147,7 +148,7 @@ export default function StudentProfileScreen({ navigation }) {
           <View style={[s.tierPill, { backgroundColor: tier.renk }]}>
             <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: font.tiny, letterSpacing: 0.5 }}>{tier.ad.toLocaleUpperCase('tr')}</Text>
           </View>
-          <Text style={{ color: colors.text, fontSize: font.h3, fontWeight: '900', marginTop: spacing.sm }}>{nk.trim() || 'Takma adın yok'}</Text>
+          <Text style={{ color: colors.text, fontSize: font.h3, fontWeight: '900', marginTop: spacing.sm }}>{ad || (classes[0] && classes[0].no ? `No ${classes[0].no}` : 'Profilim')}</Text>
           <Text style={{ color: colors.text, fontSize: font.body, fontWeight: '800', marginTop: 4 }}>
             ⭐ {yildiz.total} <Text style={{ color: colors.textMuted, fontWeight: '600', fontSize: font.small }}>· bu hafta {yildiz.week}</Text>
           </Text>
@@ -214,7 +215,7 @@ export default function StudentProfileScreen({ navigation }) {
                     <View key={i} style={[s.lbRow, x.me && { backgroundColor: colors.primary + '1A', borderRadius: radius.sm }]}>
                       <Text style={{ width: 28, fontSize: 18, textAlign: 'center' }}>{x.rank === 1 ? '🥇' : x.rank === 2 ? '🥈' : x.rank === 3 ? '🥉' : x.rank}</Text>
                       <View style={{ width: 30, alignItems: 'center' }}><OgrenciAvatar value={x.avatar} size={26} /></View>
-                      <Text style={{ color: colors.text, flex: 1, fontWeight: x.me ? '900' : '600' }} numberOfLines={1}>{x.me ? 'Sen' : x.nk || 'Takma adsız'}</Text>
+                      <Text style={{ color: colors.text, flex: 1, fontWeight: x.me ? '900' : '600' }} numberOfLines={1}>{x.me ? 'Sen' : ''}</Text>
                       <Text style={{ color: colors.text, fontWeight: '800' }}>⭐ {x.stars}</Text>
                     </View>
                   ))}
@@ -267,11 +268,8 @@ export default function StudentProfileScreen({ navigation }) {
               );
             })}
           </View>
-          <View style={{ marginTop: spacing.md }}>
-            <Field label="Takma adın" value={nk} onChangeText={(v) => setNk(v.slice(0, 30))} placeholder="ör. Ali K." maxLength={30} />
-          </View>
-          <Text style={{ color: colors.textFaint, fontSize: font.tiny, marginBottom: spacing.sm }}>
-            Fotoğraf, telefon ya da tam adın istenmez. Öğretmenin seni okul numaranla tanır.
+          <Text style={{ color: colors.textFaint, fontSize: font.tiny, marginTop: spacing.md, marginBottom: spacing.sm }}>
+            Adını ve numaranı öğretmenin yazar; yanlışsa öğretmenine söyle.
           </Text>
           <SmallButton title={busy ? '…' : 'Kaydet'} filled disabled={!dirty || busy} onPress={save} style={{ alignSelf: 'flex-start' }} />
           {msg ? <Text style={{ color: msg.ok ? colors.success : colors.danger, fontSize: font.small, marginTop: 6 }}>{msg.text}</Text> : null}
@@ -297,8 +295,13 @@ export default function StudentProfileScreen({ navigation }) {
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: colors.text, fontWeight: '800' }}>{b.emoji} {b.name} · {c.cn}</Text>
                   <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 2 }}>
-                    {c.teacher || 'Öğretmen'}{c.no ? ` · No ${c.no}` : ''}
+                    {c.teacher || 'Öğretmen'}
                   </Text>
+                  {c.no || c.ad ? (
+                    <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 1 }}>
+                      Sen: {[c.no ? `No ${c.no}` : '', c.ad].filter(Boolean).join(' · ')}
+                    </Text>
+                  ) : null}
                 </View>
                 {more ? <Text style={{ color: colors.textFaint }}>{isOpen ? '▴' : '▾'}</Text> : null}
               </View>
@@ -312,6 +315,8 @@ export default function StudentProfileScreen({ navigation }) {
             </Card>
           );
         })}
+
+        {classes.length ? <VelimeBagla token={p.state.student.token} /> : null}
 
         <SectionTitle>İLERLEMEM</SectionTitle>
         <View style={s.statRow}>

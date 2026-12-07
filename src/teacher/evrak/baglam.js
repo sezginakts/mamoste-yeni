@@ -1,5 +1,5 @@
 // Evrak bağlamı: uygulamadaki bilgilerden şablona gidecek veriyi kurar (saf JS — testte de aynısı kullanılır).
-// Kaynaklar: Okul bilgileri (profil, cihazda), seçilen sınıf (TeacherContext: öğrenci no + ad — ad sunucuya gitmez),
+// Kaynaklar: Okul bilgileri (profil, cihazda), seçilen sınıf (TeacherContext: öğrenci no + ad — ad yalnız öğretmene ve o öğrenciye görünür),
 // kulüp kaydı, yıllık plan (öğretmenin yüklediği ya da MEB çerçeve planı), ders programı, takvim.
 // Uygulamaya bağımlı değil: çağıran taraf (DocsScreen) bunları toplayıp verir.
 import { egitimYili, donemOf, trTarih, isoDay, yilVerisi, ilkYil, fromIso, kuralTarihi } from './takvim.js';

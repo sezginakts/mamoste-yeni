@@ -5,7 +5,7 @@ import StatusBarCover from '../components/StatusBarCover';
 import Collapsible from '../components/Collapsible';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, spacing, font } from '../theme';
-import { useProgress } from '../context/ProgressContext';
+import { useProgress, ogrenciAdi } from '../context/ProgressContext';
 import { useTheme, useThemedStyles } from '../context/ThemeContext';
 import ProgressBar from '../components/ProgressBar';
 import Button from '../components/Button';
@@ -23,6 +23,7 @@ import { odevHatirlatmalariniKur } from '../utils/odevHatirlatici';
 export default function HomeScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const { stats, studiedToday, dueCount, state, buildDailySession, startHomework } = useProgress();
+  const ilkAd = ogrenciAdi(state.student).split(/\s+/)[0] || ''; // öğretmenin yazdığı adın ilki
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
 
@@ -71,7 +72,7 @@ export default function HomeScreen({ navigation }) {
       {/* Üst bar */}
       <View style={styles.topbar}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.hello}>Merhaba{state.student.nk ? ` ${state.student.nk}` : ''} 👋</Text>
+          <Text style={styles.hello}>Merhaba{ilkAd ? ` ${ilkAd}` : ''} 👋</Text>
           <Text style={styles.title}>Okul</Text>
         </View>
         <View style={styles.topRight}>

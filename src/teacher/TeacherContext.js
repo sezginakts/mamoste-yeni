@@ -4,7 +4,7 @@
 // Her sınıf bir branşa aittir (branch); öğretmen yalnız seçili branşın sınıflarını görür.
 //
 // Sınıf: { id, branch, rid (sunucu id), cc (eski sınıf kodu — sunucudan), code (davet kodu — sunucudan), name, createdAt, students: { [sid]: Öğrenci }, homeworks: [Ödev], subsSince }
-// Öğrenci: { id, rid, joined (uygulamadan katıldı mı), no, nk (öğretmenin yazdığı ad — sunucuya gitmez), nick (öğrencinin takma adı), createdAt,
+// Öğrenci: { id, rid, joined (uygulamadan katıldı mı), no, nk (öğretmenin yazdığı ad — sunucuya gider, yalnız öğretmen ve o öğrenci görür; 2026-12-06), adGitti (sunucudaki son ad), createdAt,
 //            attempts: { [cümleId]: { p, f, last } },       // doğru / yanlış sayısı
 //            submissions: [{ h, at, c, t, dur }],             // teslim edilen ödevler
 //            points: [{ id, d: +1|-1, tag, at }],
@@ -256,6 +256,7 @@ export function TeacherProvider({ children }) {
     const st = classes[classId] && classes[classId].students[sid];
     if (st && st.rid && patch.no != null && String(patch.no) !== String(st.no)) cloud(cloudUpdateStudentNo(st.rid, patch.no));
     mutateStudent(classId, sid, (s) => Object.assign(s, patch));
+    if (patch.nk != null && st && st.rid) requestSync(); // ad öğrencinin uygulamasında da görünür
   };
   const removeStudent = (classId, sid) => {
     const st = classes[classId] && classes[classId].students[sid];
@@ -337,7 +338,7 @@ export function TeacherProvider({ children }) {
   // ---- Oturma planı (oturma.js): { duzen, yer } — yalnız cihazda ----
   const setOturma = (classId, patch) => mutate(classId, (c) => (c.oturma = { ...(c.oturma || {}), ...patch }));
   // Krokide boş sıraya dokunup öğrenci ekleme: öğrenci listeye eklenir ve o yere oturur (tek adımda).
-  // Döner: { ok } ya da { hata }. Ad cihazda kalır (sunucuya yalnız numara gider).
+  // Döner: { ok } ya da { hata }. Ad eşitlemede sunucuya gider (yalnız öğretmen ve o öğrenci görür).
   const addStudentAt = (classId, no, nk, koltuk) => {
     const cls = classesRef.current[classId];
     if (!cls) return { hata: 'Sınıf bulunamadı.' };

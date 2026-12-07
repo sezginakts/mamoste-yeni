@@ -32,7 +32,7 @@ export default function GorevTeslim({ classId, student, x }) {
     <View style={[st.kutu, { borderColor: colors.border }]}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <Text style={{ color: colors.text, flex: 1, fontWeight: '800' }}>
-          ✓ {student.no} {student.nk || student.nick || ''}
+          ✓ {student.no} {student.nk || ''}
         </Text>
         <Text style={{ color: colors.textFaint, fontSize: font.tiny }}>{formatTime(x.at)}</Text>
       </View>

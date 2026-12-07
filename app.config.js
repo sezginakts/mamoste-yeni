@@ -8,6 +8,12 @@ module.exports = ({ config }) => {
   const v = process.env.APP_VARIANT;
   const variant = v === 'ogretmen' || v === 'ogrenci' ? v : 'hepsi';
   const extra = { ...config.extra, appVariant: variant };
+  // Geliştirmede başka sunucuyla denemek için (launch "web-deneme-sunucu"): EAS derlemelerinde bu değişkenler YOK,
+  // mağaza uygulaması hep app.json'daki yayın sunucusuna bağlanır.
+  if (process.env.DENEME_SUPABASE_URL && process.env.DENEME_SUPABASE_KEY) {
+    extra.supabaseUrl = process.env.DENEME_SUPABASE_URL;
+    extra.supabaseKey = process.env.DENEME_SUPABASE_KEY;
+  }
   if (variant !== 'ogrenci') return { ...config, extra };
   return {
     ...config,

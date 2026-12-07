@@ -34,6 +34,18 @@ export async function syncClass(cls, userId, branch = 'ingilizce') {
   const students = must(await supabase.from('students').select('id, number, nickname, avatar, joined_at').eq('class_id', sid));
   const byNo = Object.fromEntries(students.map((s) => [s.number, s.id]));
 
+  // Öğretmenin yazdığı ad (2026-12-06): öğrenci uygulamasında yalnız o öğrencinin kendisine görünür (takma ad kaldırıldı).
+  // Yalnız değişenler gider (s.adGitti = sunucuya giden son ad). Sunucuda sütun yoksa (migration uygulanmamış) sessizce geçilir.
+  const adGitti = {};
+  for (const s of Object.values(cls.students)) {
+    const rid = byNo[String(s.no)];
+    const ad = String(s.nk || '').trim().slice(0, 60);
+    if (!rid || (s.adGitti || '') === ad) continue;
+    const r = await supabase.from('students').update({ ad: ad || null }).eq('id', rid);
+    if (r.error) break;
+    adGitti[String(s.no)] = ad;
+  }
+
   // Sıralama ayarı ve eski puanların ilk yüklemesi (yeni sunucu tablosu yoksa ikisi de sessizce geçilir).
   const lb = await supabase.from('classes').select('leaderboard').eq('id', sid).maybeSingle();
   const leaderboard = !lb.error && lb.data ? lb.data.leaderboard : null;
@@ -137,7 +149,7 @@ export async function syncClass(cls, userId, branch = 'ingilizce') {
     const pr = await pq;
     if (!pr.error) progress = pr.data || [];
   }
-  return { rid: sid, cc, code: join.invite_code || null, branch: join.branch || null, students, hwSids, subs, progress, leaderboard, pointsUp, syncedName: cls.name, autoHw, review };
+  return { rid: sid, cc, code: join.invite_code || null, branch: join.branch || null, students, hwSids, subs, progress, leaderboard, pointsUp, syncedName: cls.name, autoHw, review, adGitti };
 }
 
 // syncClass sonucunu cihazdaki sınıf kopyasına uygula (mutate içinde çağrılır).
@@ -154,13 +166,13 @@ export function applySync(c, r, { newId, emptyStudent }) {
   r.students.forEach((ss) => {
     let s = localByNo[ss.number];
     if (!s) {
-      s = emptyStudent(newId(), ss.number, ss.nickname || '');
+      s = emptyStudent(newId(), ss.number, '');
       c.students[s.id] = s;
       localByNo[ss.number] = s;
     }
     s.rid = ss.id;
     s.joined = !!ss.joined_at;
-    if (ss.nickname) s.nick = ss.nickname; // öğrencinin kendi yazdığı takma ad (ayrı alan; öğretmenin yazdığı adı ezmez)
+    if (r.adGitti && r.adGitti[ss.number] != null) s.adGitti = r.adGitti[ss.number];
     s.avatar = ss.avatar || null; // öğrencinin seçtiği avatar (ders içi puan karolarında)
   });
   (c.homeworks || []).forEach((h) => {

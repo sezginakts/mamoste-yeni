@@ -20,7 +20,7 @@ import { AHSAP as AHSAP_TEMEL, useSinif } from './sinifTema';
 import OgrenciAvatar from '../components/OgrenciAvatar';
 import { KartDama } from '../components/AnaSayfaDekor';
 
-const ad = (s) => s.nk || s.nick || '';
+const ad = (s) => s.nk || '';
 // Sırada yazan ad: adın tamamı + soyadın baş harfi ("Ali Can Demir" → "Ali Can D."); tek kelimeyse olduğu gibi (2026-12-05).
 const siraAdi = (s) => {
   const k = ad(s).trim().split(/\s+/).filter(Boolean);
@@ -359,7 +359,7 @@ export default function OturmaPlani({ classId, renk, uyarili, onOgrenci, onSuruk
                   keyboardType="number-pad"
                 />
                 <Field
-                  label="Adı (isteğe bağlı — yalnız bu telefonda kalır)"
+                  label="Adı (isteğe bağlı — öğrencinin uygulamasında da görünür)"
                   value={ekle.nk}
                   onChangeText={(v) => setEkle({ ...ekle, nk: v.slice(0, 40), hata: null })}
                   placeholder="ör. Ali Demir"

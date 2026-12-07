@@ -19,6 +19,7 @@ import { addDays, pointTag, pointsThisWeek, POINT_EMOJI } from './analytics';
 import { ogrenciOzeti } from './degerlendirme';
 import { dayKey } from '../utils/helpers';
 import OgrenciAvatar from '../components/OgrenciAvatar';
+import VeliSekmesi from './VeliSekmesi';
 
 export const ARTI_ETIKET = 'Artı';
 export const EKSI_ETIKET = 'Eksi';
@@ -51,7 +52,7 @@ export default function PuanPenceresi({ classId, studentId, onClose }) {
   const [takvim, setTakvim] = useState(false);
   const [hata, setHata] = useState(null);
   const [kaydedildi, setKaydedildi] = useState(false);
-  const [sekme, setSekme] = useState('puan'); // 'puan' | 'bilgi'
+  const [sekme, setSekme] = useState('puan'); // 'puan' | 'bilgi' | 'veli'
   const [sifirOnay, setSifirOnay] = useState(false);
   // Numara / ad düzeltme pencerenin BAŞLIĞINDA: ada dokununca açılır (2026-12-05, kullanıcı isteği; eskiden Bilgi sekmesindeydi).
   const [duzen, setDuzen] = useState(null); // { no, nk, hata }
@@ -122,7 +123,7 @@ export default function PuanPenceresi({ classId, studentId, onClose }) {
                   >
                     {s.avatar ? <OgrenciAvatar value={s.avatar} size={26} /> : null}
                     <Text style={{ color: colors.text, fontWeight: '900', fontSize: font.h3, flexShrink: 1 }} numberOfLines={1}>
-                      {s.no} {s.nk || s.nick || ''}
+                      {s.no} {s.nk || ''}
                     </Text>
                     <Text style={{ color: colors.textMuted, fontSize: font.small }}>{s.nk ? '✏️' : '✏️ Ad ekle'}</Text>
                   </Pressable>
@@ -136,7 +137,7 @@ export default function PuanPenceresi({ classId, studentId, onClose }) {
                 <View style={{ marginBottom: spacing.md }}>
                   <Text style={{ color: colors.textMuted, fontSize: font.tiny, marginBottom: 2 }}>Okul numarası</Text>
                   <TextInput value={duzen.no} onChangeText={(v) => setDuzen({ ...duzen, no: v.replace(/\D/g, '').slice(0, 6), hata: null })} keyboardType="number-pad" style={[st.input, { minHeight: 0, color: colors.text, borderColor: colors.border, backgroundColor: colors.bgDolu || colors.bg }]} />
-                  <Text style={{ color: colors.textMuted, fontSize: font.tiny, marginTop: spacing.sm, marginBottom: 2 }}>Adı soyadı (yalnız bu telefonda)</Text>
+                  <Text style={{ color: colors.textMuted, fontSize: font.tiny, marginTop: spacing.sm, marginBottom: 2 }}>Adı soyadı (öğrencinin uygulamasında da görünür)</Text>
                   <TextInput value={duzen.nk} autoFocus onChangeText={(v) => setDuzen({ ...duzen, nk: v.slice(0, 40), hata: null })} onSubmitEditing={duzenKaydet} returnKeyType="done" placeholder="ör. Ali Demir" placeholderTextColor={colors.textFaint} style={[st.input, { minHeight: 0, color: colors.text, borderColor: colors.border, backgroundColor: colors.bgDolu || colors.bg }]} />
                   {duzen.hata ? <Text style={{ color: colors.danger, marginTop: 4 }}>{duzen.hata}</Text> : null}
                   <View style={[st.cipler, { justifyContent: 'flex-end', marginTop: spacing.sm }]}>
@@ -147,14 +148,16 @@ export default function PuanPenceresi({ classId, studentId, onClose }) {
               ) : null}
 
               <View style={[st.sekmeler, { borderColor: colors.border }]}>
-                {[['puan', '＋ − Puan ve not'], ['bilgi', 'ℹ️ Bilgi']].map(([k, l]) => (
+                {[['puan', '＋ − Puan'], ['bilgi', 'ℹ️ Bilgi'], ['veli', '✉️ Veli']].map(([k, l]) => (
                   <Pressable key={k} onPress={() => setSekme(k)} style={[st.sekme, sekme === k && { borderBottomColor: colors.accent }]}>
                     <Text style={{ color: sekme === k ? colors.text : colors.textMuted, fontWeight: '800' }}>{l}</Text>
                   </Pressable>
                 ))}
               </View>
 
-              {sekme === 'bilgi' ? (
+              {sekme === 'veli' ? (
+                <VeliSekmesi cls={cls} s={s} cloudOn={t.cloudOn} />
+              ) : sekme === 'bilgi' ? (
                 <Bilgi cls={cls} s={s} t={t} classId={classId} onSilindi={kapat} />
               ) : (
               <>
@@ -321,7 +324,7 @@ function Bilgi({ cls, s, t, classId, onSilindi }) {
       {/* Öğrenci ayarları: başka yerde olmayan üç iş */}
       <Text style={[st.grup, { color: colors.textMuted }]}>ÖĞRENCİ AYARLARI</Text>
       <Text style={{ color: colors.textMuted, fontSize: font.small }}>
-        {t.cloudOn ? (s.joined ? `📱 Uygulamadan katıldı${s.nick ? ` · takma adı “${s.nick}”` : ''}` : `◌ Henüz katılmadı — “Okul Öğrenci”de sınıf kodu ve ${s.no} numarasıyla katılır.`) : '📴 Sunucuya bağlı değilsin.'}
+        {t.cloudOn ? (s.joined ? '📱 Uygulamadan katıldı' : `◌ Henüz katılmadı — “Okul Öğrenci”de sınıf kodu ve ${s.no} numarasıyla katılır.`) : '📴 Sunucuya bağlı değilsin.'}
       </Text>
 
       {silOnay ? (

@@ -18,6 +18,9 @@ import { bellsRolling, MAX_BELLS, ZIL_SESLERI, zilSesi, playBell } from '../util
 import { usePremium, premiumTest } from '../premium/premium';
 import { ANA_SAYFA_TEMALARI, ANA_TEMA_PALET, useAnaSayfaTemasi, anaSayfaTemasiSec, SANAT_YOK, VARSAYILAN_ANA_TEMA } from '../teacher/anaSayfaTemasi';
 
+// Tema listesinde Kübist'ten hemen sonra gelen sanat teması.
+const ONDEKI_TEMA = 'sokak';
+
 export default function SettingsScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const { colors, shadow, mode, setThemeMode, accent, setAccent } = useTheme();
@@ -58,7 +61,7 @@ export default function SettingsScreen({ navigation }) {
     confirmAction({
       title: 'Verilerini sil',
       message:
-        'Sunucudaki takma adın, avatarın ve bütün ödev sonuçların silinir; bu telefon bütün derslerinden çıkar. Öğretmenin sınıf listesindeki okul numaran kalır, istersen aynı kodla yeniden katılabilirsin. Geri alınamaz.\n\nKalıp çalışma ilerlemen bu telefonda kalır.',
+        'Sunucudaki avatarın ve bütün ödev sonuçların silinir; bu telefon bütün derslerinden çıkar. Öğretmenin sınıf listesindeki okul numaran kalır, istersen aynı kodla yeniden katılabilirsin. Geri alınamaz.\n\nKalıp çalışma ilerlemen bu telefonda kalır.',
       ok: 'Verilerimi sil',
       destructive: true,
       onOk: async () => {
@@ -183,6 +186,10 @@ export default function SettingsScreen({ navigation }) {
       <View style={styles.accentRow}>
         {[
           ...ANA_SAYFA_TEMALARI.filter((t) => t.id === VARSAYILAN_ANA_TEMA).map((t) => ({ id: t.id, ad: t.ad, ornek: ANA_TEMA_PALET[t.id].ornek, active: role === 'teacher' ? anaTema === t.id : sanatAcik, kilitli: false, sec: () => anaSayfaTemasiSec(t.id) })),
+          // Sokak ikinci sırada, Kübist'in hemen ardından (2026-12-06 kullanıcı isteği; yalnız öğretmen).
+          ...(role === 'teacher'
+            ? ANA_SAYFA_TEMALARI.filter((t) => t.id === ONDEKI_TEMA).map((t) => ({ id: t.id, ad: t.ad, ornek: ANA_TEMA_PALET[t.id].ornek, active: anaTema === t.id, kilitli: false, sec: () => anaSayfaTemasiSec(t.id) }))
+            : []),
           ...Object.entries(ACCENTS).map(([key, a]) => ({
             id: 'renk-' + key,
             ad: a.label,
@@ -192,7 +199,7 @@ export default function SettingsScreen({ navigation }) {
             sec: () => { setThemeMode('light'); setAccent(key); anaSayfaTemasiSec(SANAT_YOK); },
           })),
           ...(role === 'teacher'
-            ? ANA_SAYFA_TEMALARI.filter((t) => t.id !== VARSAYILAN_ANA_TEMA).map((t) => ({ id: t.id, ad: t.ad, ornek: ANA_TEMA_PALET[t.id].ornek, active: anaTema === t.id, kilitli: false, sec: () => anaSayfaTemasiSec(t.id) }))
+            ? ANA_SAYFA_TEMALARI.filter((t) => t.id !== VARSAYILAN_ANA_TEMA && t.id !== ONDEKI_TEMA).map((t) => ({ id: t.id, ad: t.ad, ornek: ANA_TEMA_PALET[t.id].ornek, active: anaTema === t.id, kilitli: false, sec: () => anaSayfaTemasiSec(t.id) }))
             : []),
         ].map((t) => (
           <Pressable key={t.id} onPress={() => (t.kilitli ? premiumaGit() : t.sec())} style={[styles.accentItem, { width: 70 }]} accessibilityRole="radio" accessibilityState={{ selected: t.active }} accessibilityLabel={`Tema: ${t.ad}`}>

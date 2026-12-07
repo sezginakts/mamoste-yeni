@@ -20,13 +20,26 @@ const OPTIONS = [
     title: 'Öğretmenim',
     desc: 'Sınıflarını yönet, ödev ver, sonuçları takip et, akıllı tahtayı kullan.',
   },
+  {
+    key: 'parent',
+    emoji: '👪',
+    title: 'Veliyim',
+    desc: 'Çocuğunun verdiği kodla bağlan; derslerdeki genel durumunu ve öğretmen mesajlarını gör.',
+  },
 ];
 
 export default function RoleSelectScreen() {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
-  const { setRole } = useRole();
+  const { setRole, fixedRole, veliOl, ogrenciSec } = useRole();
+  // Öğrenci uygulamasında (Okul Öğrenci) yalnız Öğrenciyim / Veliyim; geliştirmede üçü.
+  const secenekler = fixedRole === 'student' ? OPTIONS.filter((o) => o.key !== 'teacher') : OPTIONS;
+  const devam = () => {
+    if (picked === 'parent') veliOl();
+    else if (picked === 'student' && fixedRole === 'student') ogrenciSec();
+    else setRole(picked);
+  };
   const [picked, setPicked] = useState(null);
 
   return (
@@ -38,7 +51,7 @@ export default function RoleSelectScreen() {
       <Text style={styles.sub}>Uygulamayı nasıl kullanacaksın?</Text>
 
       <View style={{ gap: spacing.md, marginTop: spacing.xl }}>
-        {OPTIONS.map((o) => {
+        {secenekler.map((o) => {
           const active = picked === o.key;
           return (
             <Pressable
@@ -63,10 +76,10 @@ export default function RoleSelectScreen() {
 
       <View style={{ flex: 1 }} />
       <Button
-        title={picked === 'teacher' ? 'Öğretmen olarak devam et' : picked === 'student' ? 'Öğrenci olarak devam et' : 'Bir seçenek seç'}
+        title={picked === 'teacher' ? 'Öğretmen olarak devam et' : picked === 'student' ? 'Öğrenci olarak devam et' : picked === 'parent' ? 'Veli olarak devam et' : 'Bir seçenek seç'}
         variant={picked === 'teacher' ? 'accent' : 'primary'}
         disabled={!picked}
-        onPress={() => setRole(picked)}
+        onPress={devam}
         style={{ marginTop: spacing.xl }}
       />
       <Text style={styles.note}>Bu seçim kalıcıdır; uygulama bu cihazda hep bu modda açılır.</Text>

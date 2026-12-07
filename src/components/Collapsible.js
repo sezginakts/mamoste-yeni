@@ -20,7 +20,7 @@ function useFocusSafe() {
 
 // renk: başlık renkli ve kalın çizilir (ana sayfadaki KISAYOLLAR / SINIFLARIM). Solunda şerit YOK (kullanıcı isteği).
 // ust: kutunun İLK çocuğu olarak çizilen süs (ör. temanın dama şeridi — Ayarlar).
-export default function Collapsible({ title, right, defaultOpen = false, acilSin = 0, okSolda = false, children, style, titleStyle, header, renk, ust }) {
+export default function Collapsible({ title, right, defaultOpen = false, acilSin = 0, okSolda = false, children, style, titleStyle, header, renk, ust, kutu, kutuGenislik, onKutuOlcu }) {
   const { colors } = useTheme();
   const odak = useFocusSafe();
   const [open, setOpen] = useState(!!defaultOpen);
@@ -72,7 +72,17 @@ export default function Collapsible({ title, right, defaultOpen = false, acilSin
       accessibilityState={{ expanded: open }}
       style={({ pressed }) => [styles.head, pressed && { opacity: 0.7 }]}
     >
-      <Text style={[styles.title, { color: renk || colors.textMuted }, renk ? styles.titleRenkli : null, titleStyle]}>{title}</Text>
+      {kutu ? (
+        // Başlık yazısına sığan ince kutu, altı gölgeli (Evraklar başlıkları — 2026-12-06 kullanıcı isteği).
+        // kutuGenislik: bütün kutular en uzun başlığın genişliğinde (onKutuOlcu doğal genişliği bildirir).
+        <View
+          onLayout={onKutuOlcu ? (e) => onKutuOlcu(e.nativeEvent.layout.width) : undefined}
+          style={[styles.kutu, kutuGenislik ? { minWidth: kutuGenislik } : null, { backgroundColor: colors.bgDolu || colors.card, borderColor: colors.border, borderBottomColor: colors.textFaint, shadowColor: colors.text }]}>
+          <Text style={[styles.title, { color: renk || colors.textMuted }, renk ? styles.titleRenkli : null, titleStyle]}>{title}</Text>
+        </View>
+      ) : (
+        <Text style={[styles.title, { color: renk || colors.textMuted }, renk ? styles.titleRenkli : null, titleStyle]}>{title}</Text>
+      )}
       {okSolda ? <Text style={[styles.caret, { color: renk || colors.textFaint }]}>{open ? '⌃' : '⌄'}</Text> : null}
       <View style={{ flex: 1 }} />
       {right}
@@ -116,4 +126,16 @@ const styles = StyleSheet.create({
   // yazılmazsa bu stil başlığı NORMAL (ince) Manrope'a çeviriyordu. "Düzenle ›" gibi kalın, sıkı, küçük.
   titleRenkli: { fontSize: 13, fontWeight: '800', letterSpacing: 0.4 },
   caret: { fontSize: 15, fontWeight: '900', marginLeft: 2 },
+  kutu: {
+    // Kabartma: alt-sağa düşen belirgin gölge + koyu alt kenar → kutu zeminden öne çıkmış gibi.
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: 2,
+    shadowOffset: { width: 3, height: 5 },
+    shadowOpacity: 0.32,
+    shadowRadius: 6,
+    elevation: 7,
+  },
 });

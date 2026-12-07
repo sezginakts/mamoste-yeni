@@ -239,7 +239,7 @@ function NotBuyuk({ visible, onClose, n, p, hatirlatma, dugmeler }) {
   );
 }
 
-const paperShadow = { shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 4 };
+const paperShadow = { shadowColor: '#000', shadowOpacity: 0.32, shadowRadius: 7, shadowOffset: { width: 0, height: 5 }, elevation: 7 };
 
 const st = StyleSheet.create({
   composer: { borderRadius: 6, padding: spacing.md, paddingTop: spacing.lg, ...paperShadow },

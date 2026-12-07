@@ -1,4 +1,4 @@
-// Kullanım modu: 'student' | 'teacher' | null (henüz seçilmedi) + öğretmenin dersleri (data/branches.js).
+// Kullanım modu: 'student' | 'teacher' | 'parent' | null (henüz seçilmedi) + öğretmenin dersleri (data/branches.js).
 // Rol ilk açılışta seçilir ve kalıcıdır. Öğretmen en çok 3 ders (branş) seçebilir; bunlar Profil → DERSLERİM'den
 // değiştirilebilir. Her dersin verisi ayrı tutulur (sınıflar branşla etiketli, planlar branş anahtarında);
 // ders programı ise TEKTİR ve hücreler hangi derse ait olduğunu taşır (bkz. DeskContext).
@@ -30,6 +30,7 @@ export function RoleProvider({ children }) {
   const [prevBranch, setPrevBranch] = useState(null); // branş değiştirirken vazgeçilirse dönülecek branş
   const [branchNames, setBranchNamesState] = useState({}); // seçmeli derslerin özel adları (id → ad)
   const [loaded, setLoaded] = useState(false);
+  const [kayitliRol, setKayitliRol] = useState(null); // cihazda kayıtlı seçim (öğrenci uygulamasında öğrenci/veli seçimi)
 
   useEffect(() => {
     (async () => {
@@ -37,7 +38,10 @@ export function RoleProvider({ children }) {
         const [saved, br, list] = await Promise.all([AsyncStorage.getItem(KEY), AsyncStorage.getItem(BRANCH_KEY), AsyncStorage.getItem(LIST_KEY)]);
         // Sabit rol kayda YAZILMAZ: yalnızca bu uygulamada geçerlidir. Geliştirmede (web) Metro önbelleği
         // başka türün ayarını taşırsa kayıtlı rol bozulmasın.
-        if (FIXED_ROLE) setRoleState(FIXED_ROLE);
+        setKayitliRol(saved || null);
+        // Veli (2026-12-07): öğrenci uygulamasında da açılır ("Veliyim"); öğretmen uygulamasında yok.
+        if (saved === 'parent' && FIXED_ROLE !== 'teacher') setRoleState('parent');
+        else if (FIXED_ROLE) setRoleState(FIXED_ROLE);
         else if (saved === 'student' || saved === 'teacher') setRoleState(saved);
         if (br && BRANCH_BY_ID[br]) {
           setBranchState(br);
@@ -62,6 +66,7 @@ export function RoleProvider({ children }) {
   // Rol yalnızca bir kez seçilir (ilk açılış); sonradan değiştirilemez.
   const setRole = (r) => {
     if (role) return;
+    if (r === 'parent' && FIXED_ROLE === 'teacher') return;
     setRoleState(r);
     AsyncStorage.setItem(KEY, r).catch(() => {});
   };
@@ -141,6 +146,26 @@ export function RoleProvider({ children }) {
     AsyncStorage.removeItem(KEY).catch(() => {});
   };
 
+  // Veli modu: öğrenci uygulamasında (rol sabit öğrenci) de seçilebilir — derse katılmamış cihazda "Veliyim".
+  // Veli modundan çıkınca uygulama öğrenci (ya da geliştirmede rol seçimi) olarak açılır.
+  const veliOl = () => {
+    if (FIXED_ROLE === 'teacher') return;
+    setRoleState('parent');
+    setKayitliRol('parent');
+    AsyncStorage.setItem(KEY, 'parent').catch(() => {});
+  };
+  // Öğrenci uygulamasının ilk açılışında "Öğrenciyim" (2026-12-07, kullanıcı isteği: indirince Öğrenciyim / Veliyim).
+  const ogrenciSec = () => {
+    setRoleState('student');
+    setKayitliRol('student');
+    AsyncStorage.setItem(KEY, 'student').catch(() => {});
+  };
+  const velidenCik = () => {
+    setKayitliRol(null);
+    setRoleState(FIXED_ROLE);
+    AsyncStorage.removeItem(KEY).catch(() => {});
+  };
+
   const value = useMemo(
     () => ({
       role,
@@ -158,14 +183,20 @@ export function RoleProvider({ children }) {
       prevBranch,
       cancelBranchChange,
       resetRole,
+      // Öğrenci uygulamasında henüz Öğrenciyim / Veliyim seçilmedi (App.js, derse katılmış cihazda sormaz).
+      rolSecimiGerekli: FIXED_ROLE === 'student' && !kayitliRol,
+      ogrenciSec,
       fixedRole: FIXED_ROLE, // mağaza uygulamasında sabit rol (null = geliştirme, rol seçilir)
       branchNames,
       renameBranch,
       loaded,
       isTeacher: role === 'teacher',
+      isParent: role === 'parent',
+      veliOl,
+      velidenCik,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [role, branchId, myBranches, prevBranch, loaded, branchNames]
+    [role, branchId, myBranches, prevBranch, loaded, branchNames, kayitliRol]
   );
   return <RoleContext.Provider value={value}>{children}</RoleContext.Provider>;
 }

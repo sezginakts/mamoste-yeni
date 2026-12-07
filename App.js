@@ -1,7 +1,7 @@
 import 'react-native-gesture-handler';
 // Yazı tipi yaması EN ÖNCE: StyleSheet.create çağrılarından önce çalışmalı.
 import './src/utils/fontYamasi';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, ActivityIndicator, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
 import { useFonts } from 'expo-font';
 import { FONT_YUKLEME } from './src/theme/fontAilesi';
@@ -50,6 +50,9 @@ import { AuthProvider, useAuth } from './src/context/AuthContext';
 import TeacherSignInScreen from './src/screens/teacher/TeacherSignInScreen';
 import ActivitiesScreen from './src/screens/teacher/ActivitiesScreen';
 import ActivityPlayScreen from './src/screens/teacher/ActivityPlayScreen';
+import VeliHomeScreen from './src/screens/veli/VeliHomeScreen';
+import VeliBaglaScreen from './src/screens/veli/VeliBaglaScreen';
+import { veliYukle } from './src/veli/veliDepo';
 
 // Geliştirmede girişi atlamak için true yap (sunucu özellikleri — ödev gönderme, eşitleme — o zaman çalışmaz).
 // ASLA true commit etme: mağaza sürümünde öğretmen giriş ekranına hiç ulaşamaz. Giriş ekranındaki
@@ -140,7 +143,7 @@ function RootNavigator() {
   const { loaded, refreshHomeworks, state: progress } = useProgress();
   const { loaded: teacherLoaded } = useTeacher();
   const { colors, mode, loaded: themeLoaded } = useTheme();
-  const { role, branch, loaded: roleLoaded } = useRole();
+  const { role, branch, loaded: roleLoaded, rolSecimiGerekli, ogrenciSec } = useRole();
   const { loaded: plansLoaded } = usePlans();
   const { loaded: deskLoaded } = useDesk();
   const auth = useAuth();
@@ -186,6 +189,13 @@ function RootNavigator() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, role]);
 
+  // Öğrenci uygulaması: derse zaten katılmış cihaz (güncellemeyle gelen eski kullanıcı) Öğrenciyim / Veliyim sorusunu görmez.
+  const ogrenciAnahtari = progress.student && progress.student.token;
+  useEffect(() => {
+    if (loaded && roleLoaded && rolSecimiGerekli && role === 'student' && ogrenciAnahtari) ogrenciSec();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, roleLoaded, rolSecimiGerekli, role, ogrenciAnahtari]);
+
   const navTheme = {
     ...(mode === 'dark' ? DarkTheme : DefaultTheme),
     colors: {
@@ -205,7 +215,8 @@ function RootNavigator() {
     );
   }
 
-  if (!role) {
+  // Rol seçimi: geliştirmede üç seçenek; öğrenci uygulamasının ilk açılışında Öğrenciyim / Veliyim (2026-12-07).
+  if (!role || (rolSecimiGerekli && role === 'student' && !ogrenciAnahtari)) {
     return (
       <>
         <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
@@ -213,6 +224,9 @@ function RootNavigator() {
       </>
     );
   }
+
+  // Veli (2026-12-07): ayrı, küçük yığın — bağlı değilse kod ekranı, bağlıysa veli ana ekranı.
+  if (role === 'parent') return <VeliKok navTheme={navTheme} />;
 
   const isTeacher = role === 'teacher';
 
@@ -313,6 +327,34 @@ function RootNavigator() {
             <Stack.Screen name="HomeworkDone" component={HomeworkDoneScreen} options={{ gestureEnabled: false }} />
           </>
         )}
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
+
+function VeliKok({ navTheme }) {
+  const { colors, mode } = useTheme();
+  const [bagli, setBagli] = useState(null);
+  useEffect(() => {
+    veliYukle().then((v) => setBagli(!!v));
+  }, []);
+  if (bagli === null) {
+    return (
+      <View style={[styles.loading, { backgroundColor: colors.bg }]}>
+        <ActivityIndicator color={colors.primary} size="large" />
+      </View>
+    );
+  }
+  return (
+    <NavigationContainer key="parent" theme={navTheme}>
+      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
+      <Stack.Navigator
+        initialRouteName={bagli ? 'Home' : 'VeliBagla'}
+        screenLayout={ekranZemini}
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}
+      >
+        <Stack.Screen name="Home" component={VeliHomeScreen} />
+        <Stack.Screen name="VeliBagla" component={VeliBaglaScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

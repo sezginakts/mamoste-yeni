@@ -87,7 +87,7 @@ export default function ExamResultsScreen({ route, navigation }) {
   if (!cls || !hw || !veri) return <View style={{ flex: 1, backgroundColor: colors.bg }}><Header title="Sonuç bulunamadı" onBack={() => navigation.goBack()} /></View>;
   const { tl, satirlar, cozmeyen, ort, genelOrt, sorular } = veri;
   const cok = tl.length > 1;
-  const ad = (s) => `${s.no} ${s.nk || s.nick || ''}`.trim();
+  const ad = (s) => `${s.no} ${s.nk || ''}`.trim();
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>

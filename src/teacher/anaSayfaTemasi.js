@@ -21,7 +21,7 @@ const KEY = '@ingapp/teacher/shared/ana-sayfa-temasi';
 
 export const ANA_SAYFA_TEMALARI = [
   { id: 'kubist', ad: 'Kübist' },
-  { id: 'karakalem', ad: 'Yeşilimsi' }, // görünen ad 2026-12-05'te değişti (kimlik aynı kalır, seçim silinmesin)
+  { id: 'karakalem', ad: 'Yeşilimsi' }, // görünen ad 2026-12-05'te değişti (kimlik aynı kalır, seçim silinmesin); 2026-12-06 maviye çevrilip geri alındı
   { id: 'ekose', ad: 'Ekose' },
   { id: 'kolaj', ad: 'Kolaj' },
   { id: 'sokak', ad: 'Sokak' }, // 2026-12-06 Gotik'in yerine (Gotik beğenilmedi; seçmiş cihaz Kübist'e döner)
@@ -83,6 +83,8 @@ export const ANA_TEMA_PALET = {
       c: ['#E0843A', '#2A1406'], // turuncu
       d: ['#8A3530', '#FFFFFF'], // bordo
     },
+    // Sınıf renkleri yer değiştirdi (2026-12-06 kullanıcı isteği): 6 bordo, 7 turuncu, 8 petrol.
+    duzey: { 6: 'd', 7: 'c', 8: 'a' },
     // Kesik kâğıt: iki köşe büyük kavisli, kenarsız.
     kart: { borderWidth: 0, borderTopRightRadius: 30, borderBottomLeftRadius: 30, borderTopLeftRadius: 6, borderBottomRightRadius: 6 },
     kartUst: 'second',
@@ -102,22 +104,22 @@ export const ANA_TEMA_PALET = {
   },
   // KARAKALEM — mürekkep karikatür (2026-12-04, kullanıcının attığı resim). Yüz / göz ÇİZİLMEZ.
   karakalem: {
-    ornek: ['#B9CEC5', '#1E2321', '#E3BE2E', '#F7F8F3'],
+    ornek: ['#A5B3B5', '#1E2321', '#E3BE2E', '#F7F8F3'],
     renk: {
-      bg: '#C9D9D2', // adaçayı yeşili kâğıt
-      bgSoft: '#BCCFC7',
-      card: '#FAFBF7',
-      cardSoft: '#EDF1EC',
-      border: '#7F8D88', // ince çizgiler: soluk mürekkep (kart çerçevesi ayrıca koyu)
+      bg: '#AFBDBE', // koyu mat, hafif mavili adaçayı kâğıt (2026-12-06 kullanıcı isteği; önce #C9D9D2, sonra #B2BFB8)
+      bgSoft: '#A3B1B3',
+      card: '#F7F9F9',
+      cardSoft: '#E5E9EA',
+      border: '#707B7E', // ince çizgiler: soluk mürekkep (kart çerçevesi ayrıca koyu)
       text: '#1E2321', // mürekkep
-      textMuted: '#4A5551',
-      textFaint: '#7D8985',
+      textMuted: '#434C4F',
+      textFaint: '#6F7A7D',
       accent: '#1E2321',
       second: '#E3BE2E', // hardal
-      accentDeep: '#7A988D', // bant: koyu adaçayı (beyaz logo okunsun)
+      accentDeep: '#627677', // bant: koyu adaçayı (beyaz logo okunsun)
       primary: '#1E2321',
       primaryDark: '#000000',
-      onPrimary: '#FAFBF7',
+      onPrimary: '#F7F9F9',
       onAccent: '#FFFFFF',
       danger: '#B23A2E',
       warning: '#C98A12',
@@ -130,12 +132,12 @@ export const ANA_TEMA_PALET = {
     // Ana sayfa dışındaki ekranlar (2026-12-06, Sokak / Kolaj özeniyle): tema sınıf dahil her yerde, zemin 3 ton açık
     // adaçayı, arkada soluk kalem konturları ve tarama (AnaSayfaDekor → KarakalemDokusu), dolu / seçili düğme mürekkep.
     hepsine: true,
-    icZemin: { bg: '#D8E6E0', bgSoft: '#CBDCD5' },
+    icZemin: { bg: '#C3CFD0', bgSoft: '#B6C2C4' },
     icDoku: 'karakalem',
     dugme: '#1E2321',
     sinif: {
       a: ['#E3BE2E', '#1E2321'], // hardal
-      b: ['#9DBBAF', '#1E2321'], // adaçayı
+      b: ['#869A9C', '#1E2321'], // adaçayı
       c: ['#2B302E', '#FFFFFF'], // mürekkep
       d: ['#6F8C99', '#FFFFFF'], // gri-mavi
     },
@@ -294,7 +296,13 @@ export const ANA_TEMA_PALET = {
       b: ['#4E7A82', '#FFFFFF'], // petrol duvar
       c: ['#EFE3C8', '#1A1414'], // afiş kâğıdı
       d: ['#7B6A9B', '#FFFFFF'], // lavanta karalama
+      e: ['#7FB7A4', '#1A1414'], // su yeşili — banttaki sprey karalamasının rengi (yalnız 5. sınıf; kullanıcı seçimi —
+      // hardal, ahşap kahvesi, gül kurusu da denendi)
+      f: ['#7FA8C9', '#1A1414'], // soluk sprey mavisi — su yeşiliyle aynı açıklıkta (yalnız 8. sınıf)
     },
+    // Sınıf renkleri (2026-12-06 kullanıcı isteği): 5 sprey mavisi, 6 lavanta, 7 somon, 8 petrol.
+    // (Su yeşili 'e' şu an kullanılmıyor.)
+    duzey: { 5: 'f', 6: 'd', 7: 'a', 8: 'b' },
     hepsine: true, // çizgi roman zemini, kart şeridi ve mürekkep gölge BÜTÜN ekranlarda, sınıf dahil (2026-12-06 "e hani stilize")
     dugme: '#3C646C', // iç sayfalarda dolu / seçili düğme: bandın petrolü
     // Ana sayfa dışındaki ekranların zemini 3 ton açık (2026-12-06 kullanıcı isteği; ana sayfa #E6DDD0 / #DCD2C3 kalır).
@@ -339,8 +347,9 @@ export const ANA_TEMA_PALET = {
       shadowColor: '#1F5F66',
       shadowOpacity: 0.14,
     },
-    // Petrol tonlu yumuşak gölge (2026-12-05 kullanıcı isteği; önce mercandı).
-    golge: { shadowColor: '#1F5F66', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.16, shadowRadius: 14, elevation: 4 },
+    // Petrol tonlu gölge (2026-12-05 kullanıcı isteği; önce mercandı). 2026-12-06 koyulaştırıldı ve alta indirildi
+    // (kullanıcı: "pencerelerin altına gölge, varsa daha da koyult"; önce opacity 0.16, y 6, elevation 4).
+    golge: { shadowColor: '#1F5F66', shadowOffset: { width: 0, height: 9 }, shadowOpacity: 0.32, shadowRadius: 12, elevation: 8 },
     sinif: {
       a: ['#B9A6E0', '#2E2545'], // lila (6, 9)
       b: ['#9FDCC6', '#173A30'], // nane (5, 12)
@@ -385,7 +394,8 @@ export const ANA_TEMA_PALET = {
       shadowColor: '#1F3A3C',
       shadowOpacity: 0.14,
     },
-    golge: { shadowColor: '#1F3A3C', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.14, shadowRadius: 10, elevation: 3 },
+    // 2026-12-06 koyulaştırıldı (kullanıcı isteği; önce opacity 0.14, y 4, elevation 3).
+    golge: { shadowColor: '#1F3A3C', shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.28, shadowRadius: 11, elevation: 6 },
     sinif: {
       a: ['#2A9D94', '#FFFFFF'], // turkuaz
       b: ['#2F4E8C', '#FFFFFF'], // lâcivert
@@ -414,14 +424,14 @@ export function temaDuzeyRenkleri(tema) {
   const P = ANA_TEMA_PALET[tema];
   if (!P || !P.sinif) return null;
   const h = {};
-  for (let g = 1; g <= 12; g++) h[g] = P.sinif[DUZEY[g] || 'a'][0];
+  for (let g = 1; g <= 12; g++) h[g] = P.sinif[(P.duzey && P.duzey[g]) || DUZEY[g] || 'a'][0];
   return h;
 }
 export function anaTemaSinif(tema, label) {
   const P = ANA_TEMA_PALET[tema];
   if (!P) return null;
   const g = +((String(label || '').match(/^\s*(\d{1,2})/) || [])[1]);
-  return P.sinif[DUZEY[g] || 'a'];
+  return P.sinif[(P.duzey && P.duzey[g]) || DUZEY[g] || 'a'];
 }
 
 let simdiki = VARSAYILAN_ANA_TEMA;

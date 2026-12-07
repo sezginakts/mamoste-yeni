@@ -1,6 +1,6 @@
 // Öğretmen ana sayfası: karşılama bandı, şimdiki/sıradaki ders, kısayollar, sınıflar.
 import React, { useMemo, useState, useRef, useEffect } from 'react';
-import { View, Text, ScrollView, StyleSheet, Pressable, Image, Modal, Platform } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, Pressable, Image, Modal, Platform, useWindowDimensions } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { useSafeAreaInsets, initialWindowMetrics } from 'react-native-safe-area-context';
 import { spacing, font, radius, inkOn } from '../../theme';
@@ -120,6 +120,11 @@ function AnaSayfa({ navigation }) {
   const { colors, shadow, mode } = useTheme();
   const anaTema = colors.anaTema || null;
   const insets = useSafeAreaInsets();
+  // Bant üstten ve alttan genişler (2026-12-06 kullanıcı isteği), ama yalnız ekranda yer kaldıkça:
+  // bant + ders kartı + 7 saatlik program ≈ 785 birim; kalan yerin yarısı üste, yarısı alta (en çok 12).
+  // Kısa ekranda (iPhone 13: 844 − 47 − 34 = 763) ek yok — program alttan kaybolmasın.
+  const { height: ekranH } = useWindowDimensions();
+  const ekBant = Math.max(0, Math.min(12, Math.floor((ekranH - insets.top - insets.bottom - 785) / 2)));
   const t = useTeacher();
   // Premium: son 7 gün bant, süre bitince bant + kısayollarda 🔒 (6 ay dolmadan 7 gün öncesine kadar HİÇ görünmez).
   const premium = usePremium();
@@ -312,7 +317,7 @@ function AnaSayfa({ navigation }) {
       {anaTema ? <Lekeler tema={anaTema} /> : null}
       {anaTema ? <ZeminKesikleri tema={anaTema} /> : null}
       {/* ---- Karşılama bandı ---- */}
-      <View style={[st.hero, { backgroundColor: heroBg, paddingTop: insets.top + spacing.sm }, anaTema && temaOf(colors).bant]}>
+      <View style={[st.hero, { backgroundColor: heroBg, paddingTop: insets.top + spacing.sm + ekBant, paddingBottom: spacing.md + ekBant }, anaTema && temaOf(colors).bant]}>
         {/* Dekor ayrı katmanda: taşan daireler bant içinde odaklanınca bandı yana kaydırmasın (web). */}
         {/* Karanlıkta daire YOK: bant düz ve mat (2026-11-27, kullanıcı isteği — daireler parlak gösteriyordu). */}
         {anaTema ? (
@@ -726,7 +731,8 @@ const st = StyleSheet.create({
   outHead: { fontSize: 10, fontWeight: '900', letterSpacing: 1.2, marginTop: spacing.md, marginBottom: 2 },
   outRow: { paddingVertical: 10 },
   outCode: { fontSize: font.tiny, fontWeight: '900', letterSpacing: 0.4, marginBottom: 4 },
-  outText: { fontFamily: CIKTI_FONT, fontSize: 18, lineHeight: 26 }, // Nunito yarı kalın (2026-11-28, kullanıcı seçimi; önce Manrope 600)
+  // Yazı gölgesi (2026-12-06 kullanıcı isteği): sağ-alta düşen hafif gölge.
+  outText: { fontFamily: CIKTI_FONT, fontSize: 18, lineHeight: 26, textShadowColor: 'rgba(0,0,0,0.22)', textShadowOffset: { width: 2, height: 3 }, textShadowRadius: 3 }, // Nunito yarı kalın (2026-11-28, kullanıcı seçimi; önce Manrope 600)
   focusFoot: { flexDirection: 'row', alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth, marginTop: spacing.xs, paddingTop: spacing.sm },
   more: { fontSize: font.tiny, fontWeight: '900', marginTop: spacing.sm },
   gradeChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: spacing.sm },

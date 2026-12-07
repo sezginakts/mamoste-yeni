@@ -90,9 +90,9 @@ export default function ClassesScreen({ navigation }) {
                   accessibilityLabel={`${c.name} sınıfı`}
                 >
                   {/* Kısa kutu (2026-11-27, kullanıcı isteği): ad + ders + kod bir satırda, sayılar tek satırda. */}
-                  <View style={[st.blob, { width: 60, height: 60, top: -22, right: -18 }]} />
                   <View style={st.ust}>
-                    <Text style={[st.ad, { color: inkOn(col) }]}>{c.name}</Text>
+                    {/* Sınıf adının altında sağ-alta düşen gölge (2026-12-06 kullanıcı isteği) */}
+                    <Text style={[st.ad, st.adGolge, { color: inkOn(col) }]}>{c.name}</Text>
                     {cokDersli ? <Text style={[st.ders, { color: inkOn(col), borderColor: inkOn(col) + '55' }]}>{branchOf(c.branch || branchId).short}</Text> : null}
                     {c.code ? (
                       <View style={[st.kod, { marginLeft: 'auto' }, { backgroundColor: inkOn(col) + '1A' }]}>
@@ -131,10 +131,10 @@ export default function ClassesScreen({ navigation }) {
 const st = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   kart: { width: '48.5%', borderRadius: radius.md, paddingHorizontal: spacing.md - 4, paddingVertical: spacing.sm, overflow: 'hidden' },
-  blob: { position: 'absolute', borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.18)' },
   // Sınıf adı HİÇ kısalmaz (telefonda '7..' oluyordu, 2026-12-05): satıra sığmazsa davet kodu alt satıra iner.
   ust: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 6, rowGap: 2 },
   ad: { fontSize: 20, fontWeight: '900', flexShrink: 0 },
+  adGolge: { textShadowColor: 'rgba(0,0,0,0.35)', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 2 },
   ders: { fontSize: 10, fontWeight: '800', borderWidth: 1, borderRadius: 5, paddingHorizontal: 4 },
   meta: { fontSize: 11, fontWeight: '700', opacity: 0.9, marginTop: 2 },
   kod: { borderRadius: 5, paddingHorizontal: 5, paddingVertical: 1 },
