@@ -332,6 +332,16 @@ export function DeskProvider({ children }) {
     const cur = temel[day] || 'a';
     saveDaySchedule({ ...temel, [day]: cur === 'a' ? 'b' : 'a' });
   };
+  // 2. okulun günleri (Ders Programı → "2. Okul" yanındaki ▾ listesi): işaretli günler 2. okulun, kalanlar 1. okulun saatleri.
+  // Hiç gün işaretli değilse ya da beşi birden işaretliyse günler bölünmemiş sayılır; o zaman seçili okul (activeSchedule)
+  // belirler, bu yüzden seçili okul da 1. / 2. okula çekilir.
+  const ikinciOkulGunleri = [1, 2, 3, 4, 5].filter((g) => (gunlerBolunmus ? daySchedule[g] || 'a' : activeSchedule) === 'b');
+  const setIkinciOkulGunleri = (gunler) => {
+    const set = new Set(gunler);
+    saveDaySchedule(Object.fromEntries([1, 2, 3, 4, 5].map((g) => [g, set.has(g) ? 'b' : 'a'])));
+    if (set.size === 0) setActiveSchedule('a');
+    else if (set.size === 5) setActiveSchedule('b');
+  };
   const todayPeriods = periodsFor(weekdayOf());
   const activePeriods = (schedules[activeSchedule] || schedules.a).periods;
   // extra: aynı anda kaydedilecek başka alanlar (ör. "Saatleri ayarla"dan gelen { ogle }).
@@ -438,6 +448,8 @@ export function DeskProvider({ children }) {
       periodsFor,
       dayKeyFor, // günün GEÇERLİ okulu ('a' | 'b'): zil ve ekranlar bununla aynı saati kullanır
       toggleDaySchedule,
+      ikinciOkulGunleri,
+      setIkinciOkulGunleri,
       todayPeriods,
       setDaySchedule: (day, key) => saveDaySchedule({ ...daySchedule, [day]: SCHED_IDS.includes(key) ? key : 'a' }),
       renameSchedule: (key, name) => saveSchedules({ ...schedules, [key]: { ...schedules[key], name: String(name || '').trim() || (key === 'a' ? '1. Okul' : '2. Okul') } }),

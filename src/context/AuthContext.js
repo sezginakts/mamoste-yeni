@@ -276,6 +276,16 @@ export function AuthProvider({ children }) {
         for (let i = 0; i < paths.length; i += 100) {
           await supabase.storage.from('homework-media').remove(paths.slice(i, i + 100)).catch(() => {});
         }
+        // Topluluk profil fotoğrafları (kova "topluluk-foto", klasör = kullanıcı kimliği): hesapla birlikte silinir
+        // (App Store 5.1.1(v), Google Play hesap silme — 2026-12-11).
+        try {
+          const uid = session.user && session.user.id;
+          if (uid) {
+            const { data: dosyalar } = await supabase.storage.from('topluluk-foto').list(uid, { limit: 1000 });
+            const yollar = (dosyalar || []).map((d) => `${uid}/${d.name}`);
+            if (yollar.length) await supabase.storage.from('topluluk-foto').remove(yollar);
+          }
+        } catch (e) {}
         must(await supabase.rpc('delete_my_account'));
         await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
         await AsyncStorage.removeItem(EMAIL_KEY).catch(() => {});

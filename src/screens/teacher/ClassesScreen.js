@@ -1,11 +1,12 @@
 // Sınıflar ekranı: öğretmenin sınıfları (kısayoldaki "Sınıf" burayı açar).
 // Kartlar ana sayfadakiyle aynı dilde: sınıf rengi, öğrenci/ödev sayısı, davet kodu.
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { spacing, font, radius, inkOn } from '../../theme';
 import { useTheme } from '../../context/ThemeContext';
 import { useTeacher } from '../../teacher/TeacherContext';
+import { useDesk } from '../../teacher/DeskContext';
 import { useRole } from '../../context/RoleContext';
 import { classColor } from './TimetableScreen';
 import { branchOf } from '../../data/branches';
@@ -18,6 +19,7 @@ export default function ClassesScreen({ navigation }) {
   const { colors, shadow } = useTheme();
   const kose = useTemaKose();
   const t = useTeacher();
+  const desk = useDesk();
   const { branch, branchId, myBranches, switchBranch } = useRole();
   const [adding, setAdding] = useState(false);
   const [ad, setAd] = useState('');
@@ -33,6 +35,32 @@ export default function ClassesScreen({ navigation }) {
     [t.allClasses, branchId, myBranches]
   );
   const cokDersli = new Set(siniflar.map((c) => c.branch || branchId)).size > 1;
+
+  // Ders programındaki sınıflar (2026-12-11, kullanıcı isteği): programdaki her sınıf burada kendiliğinden olur ve ÜSTTE durur;
+  // programda olmayan (öğretmenin elle açtığı, eski) sınıflar altta katlı "Programda olmayan sınıflar" bölümünde — hiçbiri silinmez.
+  const hucreler = useMemo(() => Object.values((desk && desk.lessons) || {}).filter((l) => l && (l.classId || l.label)), [desk && desk.lessons]);
+  const programIdleri = new Set(hucreler.map((l) => l.classId).filter(Boolean));
+  const programAdlari = new Set(hucreler.map((l) => String(l.label || '').trim()).filter(Boolean));
+  const programda = (c) => programIdleri.has(c.id) || programAdlari.has(String(c.name).trim());
+  const ustteki = siniflar.filter(programda);
+  const alttaki = siniflar.filter((c) => !programda(c));
+  const [digerAcik, setDigerAcik] = useState(false);
+
+  // Programda olup sınıfı hiç açılmamış hücre (eski kayıt, silinmiş sınıf): o adla sınıf kendiliğinden açılır.
+  const acilan = useRef(new Set());
+  useEffect(() => {
+    const varAd = new Set((t.allClasses || []).map((c) => String(c.name).trim()));
+    const varId = new Set((t.allClasses || []).map((c) => c.id));
+    hucreler.forEach((l) => {
+      const ad = String(l.label || '').trim();
+      if (!ad || (l.classId && varId.has(l.classId)) || varAd.has(ad) || acilan.current.has(ad)) return;
+      acilan.current.add(ad);
+      try {
+        t.addClass(ad, l.ders || branchId);
+      } catch (e) {}
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hucreler, t.allClasses]);
   const sinifiAc = (c) => {
     const ders = c.branch || branchId;
     if (ders !== branchId && myBranches.includes(ders)) {
@@ -56,30 +84,7 @@ export default function ClassesScreen({ navigation }) {
     }
   };
 
-  return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <Header
-        title="Sınıflar"
-        subtitle={branch ? `${branch.emoji} ${branch.name} · ${siniflar.length} sınıf` : `${siniflar.length} sınıf`}
-        onBack={() => navigation.goBack()}
-        right={
-          <View style={{ flexDirection: 'row', gap: 6 }}>
-            <SmallButton title="❔" onPress={rehber.ac} />
-            {siniflar.length ? <SmallButton title={adding ? 'Vazgeç' : '＋ Sınıf'} onPress={() => setAdding((v) => !v)} /> : null}
-          </View>
-        }
-      />
-      <ScrollView contentContainerStyle={{ padding: spacing.md, paddingBottom: insets.bottom + spacing.xxl }} keyboardShouldPersistTaps="handled">
-        {adding ? (
-          <Card>
-            <Field label="Sınıf adı" value={ad} onChangeText={(v) => setAd(sinifAdiBicim(v))} {...SINIF_ALANI} placeholder="ör. 7-B" autoFocus onSubmitEditing={olustur} />
-            <SmallButton title="Oluştur" filled onPress={olustur} disabled={!ad.trim()} />
-          </Card>
-        ) : null}
-
-        {siniflar.length ? (
-          <View style={st.grid}>
-            {siniflar.map((c) => {
+  const kartCiz = (c) => {
               const ogrenciler = Object.values(c.students || {});
               const col = classColor(c.name);
               return (
@@ -105,8 +110,48 @@ export default function ClassesScreen({ navigation }) {
                   </Text>
                 </Pressable>
               );
-            })}
+  };
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <Header
+        title="Sınıflar"
+        subtitle={branch ? `${branch.emoji} ${branch.name} · ${siniflar.length} sınıf` : `${siniflar.length} sınıf`}
+        onBack={() => navigation.goBack()}
+        right={
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            <SmallButton title="❔" onPress={rehber.ac} />
+            {siniflar.length ? <SmallButton title={adding ? 'Vazgeç' : '＋ Sınıf'} onPress={() => setAdding((v) => !v)} /> : null}
           </View>
+        }
+      />
+      <ScrollView contentContainerStyle={{ padding: spacing.md, paddingBottom: insets.bottom + spacing.xxl }} keyboardShouldPersistTaps="handled">
+        {adding ? (
+          <Card>
+            <Field label="Sınıf adı" value={ad} onChangeText={(v) => setAd(sinifAdiBicim(v))} {...SINIF_ALANI} placeholder="ör. 7-B" autoFocus onSubmitEditing={olustur} />
+            <SmallButton title="Oluştur" filled onPress={olustur} disabled={!ad.trim()} />
+          </Card>
+        ) : null}
+
+        {siniflar.length ? (
+          <>
+            {ustteki.length ? <View style={st.grid}>{ustteki.map(kartCiz)}</View> : (
+              <Text style={{ color: colors.textMuted, fontSize: font.small, marginBottom: spacing.sm }}>
+                Ders programında henüz sınıf yok. Programda bir saate sınıf seçince sınıf burada kendiliğinden oluşur.
+              </Text>
+            )}
+            {alttaki.length ? (
+              <>
+                <Pressable onPress={() => setDigerAcik((x) => !x)} style={{ flexDirection: 'row', alignItems: 'center', marginTop: spacing.lg, marginBottom: spacing.sm }} accessibilityRole="button" accessibilityState={{ expanded: digerAcik }}>
+                  <Text style={{ color: colors.textMuted, fontWeight: '900', fontSize: font.small, letterSpacing: 0.5, flex: 1 }}>
+                    PROGRAMDA OLMAYAN SINIFLAR ({alttaki.length})
+                  </Text>
+                  <Text style={{ color: colors.textMuted, fontSize: font.small }}>{digerAcik ? '▲' : '▼'}</Text>
+                </Pressable>
+                {digerAcik ? <View style={st.grid}>{alttaki.map(kartCiz)}</View> : null}
+              </>
+            ) : null}
+          </>
         ) : !adding ? (
           <Pressable onPress={() => setAdding(true)} style={[st.bosKart, { borderColor: colors.border, backgroundColor: colors.card }, kose.sinifKart]} accessibilityRole="button" accessibilityLabel="Sınıf ekle">
             <Text style={{ fontSize: 32 }}>🏫</Text>

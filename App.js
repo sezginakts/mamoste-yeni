@@ -64,6 +64,7 @@ import BellOverlay from './src/components/BellOverlay';
 import StudentJoinScreen from './src/screens/StudentJoinScreen';
 import StudentProfileScreen from './src/screens/StudentProfileScreen';
 import TeacherProfileScreen from './src/screens/teacher/TeacherProfileScreen';
+import ToplulukScreen from './src/screens/teacher/ToplulukScreen';
 import BranchSelectScreen from './src/screens/BranchSelectScreen';
 import TaskScreen from './src/screens/TaskScreen';
 import TaskCreateScreen from './src/screens/teacher/TaskCreateScreen';
@@ -137,6 +138,7 @@ function OgretmenTemasi({ children }) {
 const SARILMAZ = { Home: true, ActivityPlay: true };
 const ekranZemini = ({ children, route }) => (SARILMAZ[route.name] ? children : <TemaZemini>{children}</TemaZemini>);
 
+import { kullanimiBildir } from './src/teacher/topluluk';
 const navRef = createNavigationContainerRef();
 
 function RootNavigator() {
@@ -274,7 +276,13 @@ function RootNavigator() {
       key={role}
       ref={navRef}
       theme={navTheme}
+      onStateChange={() => {
+        // Topluluk doğrulaması: topluluk DIŞINDA bir ekran açılınca günde bir kez "bugün kullandı" (yalnız tarih).
+        const r = navRef.getCurrentRoute();
+        if (isTeacher && r && r.name !== 'Topluluk') kullanimiBildir();
+      }}
       onReady={() => {
+        if (isTeacher) kullanimiBildir();
         if (pendingOpen.current) {
           const p = pendingOpen.current;
           pendingOpen.current = null;
@@ -318,6 +326,7 @@ function RootNavigator() {
             <Stack.Screen name="TeacherBackup" component={TeacherBackupScreen} />
             <Stack.Screen name="Docs" component={Premiumlu.Docs} />
             <Stack.Screen name="Takvim" component={TakvimScreen} />
+            <Stack.Screen name="Topluluk" component={ToplulukScreen} />
             <Stack.Screen name="Activities" component={Premiumlu.Activities} />
             <Stack.Screen name="Premium" component={PremiumScreen} />
             <Stack.Screen name="ActivityPlay" component={Premiumlu.ActivityPlay} options={{ orientation: 'default', gestureEnabled: false }} />

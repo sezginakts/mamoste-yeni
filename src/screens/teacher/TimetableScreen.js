@@ -12,7 +12,7 @@ import { Header, Chip, TemaPencere, useTemaKose } from '../../teacher/ui';
 import { useRole } from '../../context/RoleContext';
 import { branchOf } from '../../data/branches';
 import { altDersOf, altDerslerFor, altDersli, rehberlikSecilir, REHBERLIK } from '../../data/sinifDersleri';
-import { PROGRAM_TEMALARI, useProgramTemasi, programTemasiSec } from '../../teacher/programTemasi';
+import { PROGRAM_TEMALARI, useProgramTemasi, programTemasiSec, PROGRAM_YONLERI, useProgramYonu, programYonuSec } from '../../teacher/programTemasi';
 import HomeTimetable from '../../teacher/HomeTimetable';
 
 const DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
@@ -45,6 +45,7 @@ export default function TimetableScreen({ navigation }) {
   const [quick, setQuick] = useState(false);
   const [renaming, setRenaming] = useState(null); // hangi düzenin adı düzenleniyor
   const [yeniAd, setYeniAd] = useState('');
+  const [gunlerAcik, setGunlerAcik] = useState(false); // "2. Okul" yanındaki ▼: gün listesi
 
   // İki okulun saat düzeni: seçili düzen düzenlenir; her gün bir düzene bağlıdır.
   const SCHED_KEYS = ['a', 'b'];
@@ -63,6 +64,7 @@ export default function TimetableScreen({ navigation }) {
 
   const lessonCount = Object.keys(desk.lessons).length;
   const tema = useProgramTemasi(); // ana sayfadaki programın görünümü
+  const yon = useProgramYonu(); // günler üstte / saatler üstte
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -73,7 +75,25 @@ export default function TimetableScreen({ navigation }) {
           <Text style={{ color: colors.textMuted, fontSize: font.tiny, fontWeight: '900', letterSpacing: 1 }}>SAAT DÜZENİ</Text>
           <View style={{ flexDirection: 'row', gap: 6, marginTop: spacing.xs, alignItems: 'center', flexWrap: 'wrap' }}>
             {SCHED_KEYS.map((k) => (
-              <Chip key={k} label={desk.schedules[k].name} active={activeKey === k} onPress={() => desk.setActiveSchedule(k)} />
+              <React.Fragment key={k}>
+                <Chip label={desk.schedules[k].name} active={activeKey === k}
+                  onPress={() => {
+                    desk.setActiveSchedule(k);
+                    if (k === 'a') setGunlerAcik(false); // 1. okula geçince 2. okulun gün listesi kapanır
+                  }}
+                />
+                {k === 'b' ? (
+                  <Pressable
+                    onPress={() => setGunlerAcik((a) => !a)}
+                    hitSlop={10}
+                    style={{ paddingHorizontal: 4 }}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${desk.schedules.b.name} günlerini ${gunlerAcik ? 'gizle' : 'seç'}`}
+                  >
+                    <Text style={{ color: colors.accent, fontSize: 12, fontWeight: '900' }}>{gunlerAcik ? '▲' : '▼'}</Text>
+                  </Pressable>
+                ) : null}
+              </React.Fragment>
             ))}
             <Pressable
               onPress={() => {
@@ -86,8 +106,35 @@ export default function TimetableScreen({ navigation }) {
               <Text style={{ color: colors.accent, fontWeight: '900' }}>✎</Text>
             </Pressable>
           </View>
+          {/* 2. okulun günleri: işaretli günler 2. okulun saatleriyle, kalanlar 1. okulun saatleriyle (zil de) */}
+          {gunlerAcik ? (
+            <View style={{ marginTop: spacing.xs }}>
+              <Text style={{ color: colors.textMuted, fontSize: font.tiny, marginBottom: 4 }}>
+                {desk.schedules.b.name} günleri (işaretlenmeyen günler {desk.schedules.a.name})
+              </Text>
+              {DAYS.map((ad, i) => {
+                const g = i + 1;
+                const secili = desk.ikinciOkulGunleri.includes(g);
+                return (
+                  <Pressable
+                    key={ad}
+                    onPress={() => desk.setIkinciOkulGunleri(secili ? desk.ikinciOkulGunleri.filter((x) => x !== g) : [...desk.ikinciOkulGunleri, g])}
+                    style={st.gunSatir}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: secili }}
+                    accessibilityLabel={`${ad}: ${secili ? desk.schedules.b.name : desk.schedules.a.name}`}
+                  >
+                    <View style={[st.gunKutu, { borderColor: secili ? colors.accent : colors.border, backgroundColor: secili ? colors.accent : 'transparent' }]}>
+                      {secili ? <Text style={{ color: colors.onAccent, fontSize: 12, fontWeight: '900' }}>✓</Text> : null}
+                    </View>
+                    <Text style={{ color: colors.text, fontSize: font.small, fontWeight: secili ? '800' : '400' }}>{ad}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
           <Text style={{ color: colors.textFaint, fontSize: font.tiny, marginTop: 4 }}>
-            Tek okulda çalışıyorsan seçili okulun saatleri geçerlidir; ders zili de bu saatlerle çalar. İki okul arasında günlerin bölünüyorsa gün başlığındaki harfe dokun: o gün hangi okulun saatleri (ve zili) geçerli olsun.
+            Ok işaretiyle açılan günler yalnız {desk.schedules.b.name} için geçerlidir.
           </Text>
         </TemaPencere>
 
@@ -241,6 +288,11 @@ export default function TimetableScreen({ navigation }) {
           <Text style={{ color: colors.textFaint, fontSize: font.tiny, marginTop: 2, marginBottom: spacing.sm }}>
             {(PROGRAM_TEMALARI.find((t) => t.id === tema) || {}).aciklama}
           </Text>
+          <View style={{ flexDirection: 'row', gap: 6, marginBottom: spacing.sm, flexWrap: 'wrap' }}>
+            {PROGRAM_YONLERI.map((y) => (
+              <Chip key={y.id} label={y.ad} active={yon === y.id} onPress={() => programYonuSec(y.id)} />
+            ))}
+          </View>
           <HomeTimetable />
         </TemaPencere>
       </ScrollView>
@@ -734,6 +786,8 @@ function QuickTimes({ count, periods, ogle, onApply, onClose }) {
 
 const st = StyleSheet.create({
   schedBar: { borderWidth: 1, borderRadius: radius.lg, padding: spacing.md, marginBottom: spacing.md },
+  gunSatir: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
+  gunKutu: { width: 20, height: 20, borderRadius: 5, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   schedBadge: { fontSize: 10, fontWeight: '900', borderWidth: 1, borderRadius: 6, paddingHorizontal: 5, marginTop: 3, overflow: 'hidden' },
   dersTag: { fontSize: 9, fontWeight: '900', borderWidth: 1, borderRadius: 5, paddingHorizontal: 4, marginTop: 2, overflow: 'hidden' },
   tools: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },

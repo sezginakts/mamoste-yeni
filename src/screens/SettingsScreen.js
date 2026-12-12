@@ -330,6 +330,10 @@ export default function SettingsScreen({ navigation }) {
         <Text style={[styles.toggleLabel, { flex: 1 }]}>💬 Destek ve iletişim</Text>
         <Text style={[styles.back, { fontSize: 13 }]}>›</Text>
       </Pressable>
+      {/* Devlet kurumuyla bağ olmadığı açıkça yazılır (Google Play "Yanıltıcı iddialar" / Apple 5.2: resmî uygulama izlenimi verilmesin). */}
+      <Text style={[styles.toggleDesc, { marginTop: spacing.sm, marginLeft: spacing.xs }]}>
+        Okul, Millî Eğitim Bakanlığının resmî uygulaması değildir ve Bakanlıkla bağlantısı yoktur. Yıllık planlar MEB'in yayımladığı çerçeve planlardan (tymm.meb.gov.tr), eğitim takvimi MEB duyurularından alınır; evraklar ilgili yönetmeliklere göre hazırlanmış örneklerdir.
+      </Text>
       {/* Premium bilgisi (öğretmen): ücretsiz sürenin baştan açıkça yazılması (App Store 3.1.1 deneme süresi kuralı).
           Bilerek sessiz — yalnız Hakkında açılınca görünür (2026-11-28, kullanıcı kararı); mağaza inceleme notunda yeri yazılır. */}
       {role === 'teacher' && premium.denemeBitis ? (

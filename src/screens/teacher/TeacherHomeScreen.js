@@ -596,7 +596,8 @@ function AnaSayfa({ navigation }) {
             badge={todayNotes.length || null}
             onPress={() => navigation.navigate('Notes')}
           />
-          <Tile i={4} icon="📅" tint={colors.accent} title="Yıllık plan" onPress={() => navigation.navigate('YearPlan')} />
+          {/* Yıllık planın yeri 2026-12-11'de Topluluk oldu (kullanıcı isteği). Yıllık plan duruyor: ders programındaki "Düzenle" ve ana karttan açılır. */}
+          <Tile i={4} icon="💬" tint={colors.accent} title="Topluluk" onPress={() => navigation.navigate('Topluluk')} />
           {/* Akıllı tahtanın yeri: önce Eğitim takvimi, 2026-11-27'de Ayarlar (kullanıcı isteği). Takvim tarihe dokununca açılır. */}
           <Tile i={5} icon="⚙️" tint={colors.second} title="Ayarlar" onPress={() => navigation.navigate('Settings')} />
         </View>

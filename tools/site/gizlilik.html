@@ -12,7 +12,7 @@
   <nav><a href="./">Uygulama</a><a href="gizlilik.html" aria-current="page">Gizlilik</a><a href="kullanim.html">Kullanım koşulları</a><a href="destek.html">Destek</a></nav>
 
   <h1>Gizlilik Politikası</h1>
-  <p class="tarih">Son güncelleme: 28 Kasım 2026</p>
+  <p class="tarih">Son güncelleme: 12 Aralık 2026</p>
 
   <div class="kart">
     <p>
@@ -20,7 +20,7 @@
       uygulamalarının (iOS, Android ve web) hangi verileri neden işlediğini anlatır. İki uygulama aynı sunucuyu kullanır. Veri sorumlusu: <b>Sezgin Aktaş</b>, iletişim:
       <a href="mailto:szgngst@gmail.com">szgngst@gmail.com</a>.
     </p>
-    <p><b>Kısaca:</b> Reklam yok, takip yok, analiz aracı yok, veri satışı yok. Öğrencinin gerçek adı sunucuya gönderilmez.
+    <p><b>Kısaca:</b> Reklam yok, takip yok, analiz aracı yok, veri satışı yok. Öğrenciden ad istenmez; öğretmenin sınıf listesine yazdığı ad yalnız öğretmene ve öğrencinin kendisine görünür.
       Fotoğraf, telefon numarası, doğum tarihi gibi bilgiler istenmez.</p>
 
     <h2>1. Öğretmenin verileri (Okul)</h2>
@@ -30,34 +30,61 @@
       <li>E-posta adresi ve şifre (şifre yalnızca şifrelenmiş özet olarak saklanır),</li>
       <li>İsteğe bağlı profil bilgileri: görünen ad, emoji avatar, okul adı, kısa tanıtım ve iletişim saatleri,</li>
       <li>Sınıf adları (ör. 7-B), ders, sınıf davet kodu,</li>
-      <li>Öğrencilerin <b>okul numaraları</b> (öğretmenin cihazına yazdığı öğrenci adları sunucuya gönderilmez),</li>
-      <li>Verdiği ödevler, ödeve eklediği fotoğraf/videolar, öğrencilere yazdığı geri bildirim ve puanlar.</li>
+      <li>Öğrencilerin <b>okul numaraları</b> ve öğretmen yazdıysa sınıf listesindeki <b>adları</b> (ad yalnızca o sınıfın öğretmenine ve öğrencinin kendi uygulamasına görünür; sıralamada ve başka öğrencilere gösterilmez; öğretmen adı silince sunucudan da silinir),</li>
+      <li>Verdiği ödevler, eski sürümlerde ödeve eklediği fotoğraf/videolar, öğrencilere yazdığı geri bildirim ve puanlar,</li>
+      <li>Velilere yazdığı mesajlar (yalnızca o öğrencinin bağlı velileri görür).</li>
       <li>Premium öğretmenin adına bir kurum tarafından sağlandıysa: kurumun ilettiği e-posta adresi ve Premium'un bitiş tarihi
         (yalnızca hesapta Premium'u açmak için kullanılır; kurum sona erdirince ya da öğretmen hesabını silince silinir).</li>
     </ul>
     <p>Ödeve eklenen fotoğraf ve videolar tahmin edilemeyen uzun bir bağlantıyla saklanır; bağlantıya sahip olan kişi dosyayı açabilir.
       Bu nedenle ödev dosyalarına öğrencilerin yüzünün ya da kişisel bilgilerinin göründüğü içerik eklenmemelidir.</p>
 
+    <h3>Öğretmen topluluğu (isteğe bağlı)</h3>
+    <p>Hesabı olan öğretmen uygulamadaki <b>Topluluk</b> bölümünü kullanabilir. Topluluğu yalnızca giriş yapmış öğretmenler görür;
+      öğrenciler ve veliler hiçbir şekilde erişemez. Toplulukta şunlar sunucuda tutulur:</p>
+    <ul>
+      <li>Topluluk profili: okul (MEB okul listesinden, kurum kodu), il, ilçe, branş ve isteğe bağlı <b>profil fotoğrafı</b>
+        (yalnızca öğretmenlere, kısa süreli özel bağlantıyla gösterilir),</li>
+      <li>Panolara yazılan mesajlar (o panodaki öğretmenler görür) ve birebir sohbet mesajları (yalnızca karşıdaki öğretmen görür),</li>
+      <li>Bildirim ve engelleme kayıtları (uygunsuz içeriği incelemek için),</li>
+      <li>Öğretmen doğrulaması için uygulamanın kullanıldığı <b>günlerin tarihi</b> (ne yapıldığı kaydedilmez; doğrulama tamamlanınca bu kayıt silinir).</li>
+    </ul>
+    <p>Topluluğa katılmadan önce bu bilgiler kimseye görünmez. Öğretmen "Topluluğa katıl"ı kapatınca profili yeniden gizlenir.
+      Topluluk mesajlarında öğrenci ya da veli adı ve kişisel bilgi paylaşmak kurallarla yasaktır.</p>
+
     <h2>2. Öğrencinin verileri (Okul Öğrenci)</h2>
     <p>Öğrenci hesap açmaz. Derse katılırken öğretmeninin verdiği sınıf kodunu ve okul numarasını girer. Sunucuda şunlar tutulur:</p>
     <ul>
-      <li>Okul numarası ve isteğe bağlı olarak öğrencinin kendi yazdığı <b>takma ad</b> ve seçtiği emoji avatar,</li>
+      <li>Okul numarası, öğretmenin sınıf listesine yazdığı ad (yazdıysa), seçtiği emoji avatar ve eski sürümlerde yazdığı isteğe bağlı <b>takma ad</b>,</li>
       <li>Cihazı tanımak için rastgele üretilen bir anahtarın şifrelenmiş özeti (kimlik bilgisi içermez),</li>
       <li>Ödev sonuçları (doğru/yanlış sayıları, süre) ve öğrencinin ödeve yazdığı kısa not,</li>
       <li>Ödev bildirimi için cihazın bildirim adresi (push token).</li>
     </ul>
     <p>İngilizce çalışma ilerlemesi, seri, rozetler, hedefler ve hatırlatıcılar yalnızca öğrencinin cihazında saklanır.</p>
 
+    <h3>Veli takibi (isteğe bağlı)</h3>
+    <p>Veli hesap açmaz. Öğrenci kendi uygulamasında (Profil → Velim) 10 dakika geçerli, tek kullanımlık bir kod üretir; veli bu kodu
+      Okul Öğrenci uygulamasında "Veliyim" seçerek girer. Sunucuda şunlar tutulur:</p>
+    <ul>
+      <li>Veli cihazını tanımak için rastgele üretilen bir anahtarın şifrelenmiş özeti ve bildirim adresi (push token),</li>
+      <li>Velinin hangi öğrenciye bağlı olduğu,</li>
+      <li>Öğretmenin veliye yazdığı mesajlar, mesajın iletildiği / görüldüğü zaman ve velinin her mesaja verebildiği tek kısa yanıt.</li>
+    </ul>
+    <p>Veli; ders başına ödev durumunu (yapıldı, geç, eksik), soru başarı oranını ve öğretmenin verdiği artıları görür. Ödevlerin
+      içeriğini ve öğretmenin eksi puanlarını göremez, mesaj başlatamaz. Bir öğrenciye en çok 4 veli bağlanabilir; öğrenci bağlı
+      velilerini görür ve kaldırabilir.</p>
+
     <h2>3. Çocukların gizliliği</h2>
     <p>Uygulama ortaokul öğrencilerinin (yaklaşık 10–14 yaş) öğretmenleriyle birlikte kullanması için tasarlanmıştır. Bu nedenle
-      öğrenciden en az veri istenir: gerçek ad, fotoğraf, e-posta, telefon, konum ve doğum tarihi <b>istenmez</b>. Öğrenci dosya yükleyemez,
-      başka öğrencilerle mesajlaşamaz. Öğrenci verileri yalnızca öğrencinin katıldığı sınıfın öğretmeni tarafından görülür.
+      öğrenciden en az veri istenir: öğrenciden ad, fotoğraf, e-posta, telefon, konum ve doğum tarihi <b>istenmez</b> (sınıf listesindeki adı öğretmen yazar). Öğrenci dosya yükleyemez,
+      başka öğrencilerle mesajlaşamaz. Öğrenci verileri yalnızca öğrencinin katıldığı sınıfın öğretmeni ve öğrencinin kendi bağladığı veliler tarafından görülür.
       Veliler, çocuklarına ait verilerin silinmesini öğretmenden ya da bize e-postayla isteyebilir.</p>
 
     <h2>4. Verileri neden işliyoruz</h2>
     <ul>
       <li>Öğretmenin öğrencilerine ödev göndermesi ve sonuçları görmesi,</li>
       <li>Öğrencinin ödevini alıp tamamlaması ve bildirim alması,</li>
+      <li>Velinin, öğrencinin bağlamasıyla çocuğunun ödev durumunu görmesi ve öğretmenin mesajlarını alması,</li>
       <li>Hesabın güvenliği (ör. tahmin denemelerine karşı kısa süreli deneme kayıtları; bunlar 1 gün içinde silinir).</li>
     </ul>
     <p>Veriler reklam, profil çıkarma ya da pazarlama için kullanılmaz ve üçüncü kişilere satılmaz.</p>
@@ -66,8 +93,8 @@
     <table>
       <thead><tr><th>Sağlayıcı</th><th>Ne için</th><th>Nerede</th></tr></thead>
       <tbody>
-        <tr><td>Supabase</td><td>Veritabanı, hesap girişi, ödev dosyaları, akıllı tahta bağlantısı</td><td>Frankfurt, Almanya (AB)</td></tr>
-        <tr><td>Expo (expo.dev)</td><td>Ödev bildirimlerinin telefona iletilmesi</td><td>ABD</td></tr>
+        <tr><td>Supabase</td><td>Veritabanı, hesap girişi, ödev dosyaları, topluluk profil fotoğrafları, eski sürümlerde akıllı tahta bağlantısı</td><td>Frankfurt, Almanya (AB)</td></tr>
+        <tr><td>Expo (expo.dev)</td><td>Ödev ve veli mesajı bildirimlerinin telefona iletilmesi</td><td>ABD</td></tr>
         <tr><td>Apple / Google</td><td>Telefona bildirim gönderilmesi (APNs / FCM); Premium aboneliğinin ödemesi (App Store / Google Play — kart bilgileri bize ya da uygulamaya hiç gelmez)</td><td>—</td></tr>
         <tr><td>RevenueCat</td><td>Premium aboneliğinin doğrulanması ve durumu (abonelik kaydı, anonim kullanıcı kimliği ya da hesap kimliği; ad, e-posta ve kart bilgisi gönderilmez)</td><td>ABD</td></tr>
         <tr><td>GitHub Pages</td><td>Bu sayfalar ve akıllı tahta sayfası (kişisel veri tutulmaz)</td><td>—</td></tr>
@@ -75,14 +102,20 @@
     </table>
 
     <h2>6. Kamera, fotoğraflar ve mikrofon</h2>
-    <p>Kamera ve fotoğraf arşivi yalnızca öğretmen ödeve fotoğraf/video eklemek istediğinde ve izin verdiğinde kullanılır; mikrofon yalnızca
-      ödeve video çekerken sesi kaydetmek içindir. Uygulama arka planda kamera, mikrofon ya da konum kullanmaz.</p>
+    <p>Fotoğraf arşivi yalnızca öğretmen topluluk profil fotoğrafı seçmek istediğinde ve izin verdiğinde kullanılır; yalnızca seçilen fotoğraf yüklenir.
+      Kamera yalnızca QR kodu okutmak için kullanılır, görüntü kaydedilmez. Mikrofon yalnızca öğretmenin notlarına sesli not kaydetmek içindir;
+      ses kaydı cihazda kalır, sunucuya gönderilmez. Uygulama arka planda kamera, mikrofon ya da konum kullanmaz.</p>
 
     <h2>7. Saklama süresi ve silme</h2>
     <ul>
-      <li><b>Öğretmen hesabı:</b> Ayarlar → <b>Hesabımı sil</b> ile hesap ve sunucudaki bütün sınıf, öğrenci, ödev ve dosya verileri kalıcı olarak silinir.</li>
+      <li><b>Öğretmen hesabı:</b> Ayarlar → <b>Hesabımı sil</b> ile hesap ve sunucudaki bütün sınıf, öğrenci, ödev ve dosya verileri ile topluluk profili,
+        profil fotoğrafı, topluluk mesajları, bildirim ve engelleme kayıtları kalıcı olarak silinir.</li>
+      <li><b>Topluluk:</b> Öğretmen kendi pano mesajını ve sohbet mesajını silebilir. Kurallara aykırı içerik moderatör tarafından kaldırılır;
+        kaldırılan içerik, işlemin kaydı için en çok 1 yıl saklanır.</li>
       <li><b>Sınıf / öğrenci / ödev:</b> Öğretmen sildiğinde sunucudan silinir.</li>
       <li><b>Öğrenci verileri:</b> Okul Öğrenci’de Ayarlar → <b>Verilerimi sil</b> ile takma ad, avatar, ödev sonuçları ve notlar sunucudan silinir, cihaz bütün derslerinden çıkar. Öğretmenin sınıf listesindeki okul numarası öğretmenin verisidir ve öğretmen silene kadar kalır.</li>
+      <li><b>Veli bağlantısı:</b> Öğrenci veliyi kaldırınca ya da "Verilerimi sil" deyince veli o öğrenciyi göremez. Veli uygulamada
+        bağlantıdan çıkınca velinin cihaz anahtarı, bildirim adresi, bağlantıları ve mesaj yanıtları sunucudan silinir.</li>
       <li><b>Cihazdaki veriler:</b> Uygulama silinince cihazdan da silinir.</li>
       <li>Bunlar dışında bir silme talebi için <a href="mailto:szgngst@gmail.com">szgngst@gmail.com</a> adresine yazabilirsiniz; en geç 30 gün içinde yanıtlanır.</li>
     </ul>

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Okul",
     "slug": "ingapp",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "runtimeVersion": {
       "policy": "appVersion"
     },
@@ -89,14 +89,14 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Notlarına sesli not kaydetmek ve ödeve video çekerken ses almak için mikrofon kullanılır."
+          "microphonePermission": "Notlarına sesli not kaydetmek için mikrofon kullanılır; kayıt yalnız telefonunda kalır."
         }
       ],
       "expo-asset",
       [
         "expo-camera",
         {
-          "cameraPermission": "Ödeve fotoğraf ya da video eklemek için kamera kullanılır.",
+          "cameraPermission": "Kamera yalnız ödev ya da sonuç QR kodunu okutmak için kullanılır; görüntü kaydedilmez.",
           "recordAudioAndroid": false
         }
       ],
@@ -114,9 +114,9 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Ödeve fotoğraf ya da video eklemek için galerin kullanılır.",
-          "cameraPermission": "Ödeve fotoğraf ya da video eklemek için kamera kullanılır.",
-          "microphonePermission": "Notlarına sesli not kaydetmek ve ödeve video çekerken ses almak için mikrofon kullanılır."
+          "photosPermission": "Öğretmen topluluğundaki profil fotoğrafını seçmek için galerin kullanılır. Fotoğraf yalnız seçtiğinde yüklenir ve yalnız öğretmenlere görünür.",
+          "cameraPermission": "Kamera yalnız ödev ya da sonuç QR kodunu okutmak için kullanılır; görüntü kaydedilmez.",
+          "microphonePermission": "Notlarına sesli not kaydetmek için mikrofon kullanılır; kayıt yalnız telefonunda kalır."
         }
       ],
       "expo-web-browser",

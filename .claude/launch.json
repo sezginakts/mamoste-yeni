@@ -32,19 +32,11 @@
     },
     {
       "name": "web-ogretmen",
-      "runtimeExecutable": "npx",
+      "runtimeExecutable": "node",
       "runtimeArgs": [
-        "expo",
-        "start",
-        "--web",
-        "--port",
-        "8084",
-        "--clear"
+        "tools/web-ogretmen.mjs"
       ],
-      "env": {
-        "APP_VARIANT": "ogretmen"
-      },
-      "port": 8084
+      "port": 8082
     },
     {
       "name": "deneme-web",

@@ -25,11 +25,63 @@ const ad = (s) => s.nk || '';
 const siraAdi = (s) => {
   const k = ad(s).trim().split(/\s+/).filter(Boolean);
   if (k.length < 2) return k.join('');
-  return k.slice(0, -1).join(' ') + ' ' + k[k.length - 1].charAt(0).toLocaleUpperCase('tr') + '.';
+  const bas = (x) => x.charAt(0).toLocaleUpperCase('tr') + '.';
+  // İki adı olanda adlardan biri 5 harften uzunsa ilk ad baş harfe iner (2026-12-11, kullanıcı):
+  // "Muhammed Mustafa Kaya" → "M. Mustafa K."; kısa adlar tam kalır: "Ali Can Demir" → "Ali Can D.".
+  if (k.length > 2 && k.slice(0, -1).some((x) => x.length > 5)) return [...k.slice(0, -2).map(bas), k[k.length - 2], bas(k[k.length - 1])].join(' ');
+  return k.slice(0, -1).join(' ') + ' ' + bas(k[k.length - 1]);
 };
 // Sıranın üstündeki yazı: numara küçük ve soluk üstte, ad büyük (kullanıcı: numara büyük olmuş, ad büyük olsun).
-function SiraYazisi({ s, AHSAP }) {
+// Uzun ad sığsın (2026-12-11, kullanıcı: telefonda "Muhammed", "Abdulkadir" sıraya sığmıyor, "Mery / em" diye bölünüyordu).
+// Telefonda sıra ≈ 40 px: yazı önce küçülür (en çok 8 px'e); kelime yine sığmazsa HECEDEN, ortaya en yakın yerden
+// tireyle bölünür ("Abdul-kadir", "Muham-med"). Harf yerinden bölünmez. Genişlik harf harf tahmin edilir (kalın yazıda em).
+const EN_KUCUK = 8.5; // telefonda okunabilen en küçük boy (2026-12-11 kullanıcı: önce küçülsün, okunur boydan aşağı inmesin, sonra bölünsün)
+// Harf genişlikleri sıradaki gerçek yazıdan ölçüldü (kalın 800: Meryem 4,07 em, Mehmet 4,09, Zeynep 3,60, Muham- 4,15, Abdul- 3,38).
+const harfEni = (h) => (/[mwMWĞ]/.test(h) ? 0.9 : /[iıljtfrIİ.'\-]/.test(h) ? 0.38 : /[A-ZÇÖŞÜ]/.test(h) ? 0.72 : 0.62);
+const kelimeEni = (k) => [...k].reduce((t, h) => t + harfEni(h), 0);
+const UNLU = /[aeıioöuüâîûAEIİOÖUÜÂÎÛ]/;
+// Türkçe hece sınırları: iki ünlü arasında tek ünsüz sonraki heceye, iki ünsüz ikiye ayrılır, üç ünsüzde ilk ikisi önceki hecede.
+const heceSinirlari = (k) => {
+  const unluler = [];
+  for (let i = 0; i < k.length; i++) if (UNLU.test(k[i])) unluler.push(i);
+  const sinir = [];
+  for (let j = 1; j < unluler.length; j++) {
+    const arada = unluler[j] - unluler[j - 1] - 1;
+    sinir.push(arada <= 1 ? unluler[j] - arada : unluler[j - 1] + 1 + (arada === 2 ? 1 : 2));
+  }
+  return sinir.filter((i) => i >= 2 && i <= k.length - 2);
+};
+const bol = (k, sigan) => {
+  if (kelimeEni(k) <= sigan) return [k];
+  const s = heceSinirlari(k);
+  if (!s.length) return [k];
+  // Tireli ilk parça da sığmalı: sığanların ortaya en yakını, hiçbiri sığmıyorsa en kısası.
+  const sigar = s.filter((x) => kelimeEni(k.slice(0, x) + '-') <= sigan);
+  const aday = sigar.length ? sigar : [s[0]];
+  const i = aday.reduce((en, x) => (Math.abs(x - k.length / 2) < Math.abs(en - k.length / 2) ? x : en), aday[0]);
+  return [k.slice(0, i) + '-', ...bol(k.slice(i), sigan)];
+};
+const sirayaSigdir = (adi, gen) => {
+  const alan = Math.max(20, gen - 5); // kenarlık (2) + iç boşluk (2) + pay (1)
+  const sigan = alan / EN_KUCUK; // en küçük yazıda satıra sığan genişlik (em)
+  const parcalar = adi.split(/\s+/).flatMap((k) => bol(k, sigan));
+  const enUzun = Math.max(0.5, ...parcalar.map(kelimeEni));
+  const boy = Math.max(EN_KUCUK, Math.min(12.5, alan / enUzun));
+  // 4 satıra sığmıyorsa ikinci adlar baş harfe iner ("Muhammed Mustafa Y." → "Muham-med M. Y.").
+  const kel = adi.split(/\s+/);
+  if (parcalar.length > 4 && kel.slice(1, -1).some((k) => k.length > 2)) {
+    return sirayaSigdir([kel[0], ...kel.slice(1, -1).map((k) => k.charAt(0).toLocaleUpperCase('tr') + '.'), kel[kel.length - 1]].join(' '), gen);
+  }
+  // Tireli parçalar kendi satırında: '-' sonrası satır kırılsın diye araya satır sonu konur.
+  // Satırlar sıranın yüksekliğine de sığmalı (sıra 62, numara satırı ≈ 13): çok satırda yazı biraz küçülür.
+  const satir = Math.max(2, parcalar.length);
+  const sik = satir > 4;
+  const yukseklikBoyu = 47 / (satir * (sik ? 1.02 : 1.15));
+  return { metin: parcalar.join(' ').replace(/- /g, '-\n'), boy: Math.min(boy, Math.max(EN_KUCUK, yukseklikBoyu)), satir, sik };
+};
+function SiraYazisi({ s, AHSAP, gen = 60 }) {
   const adi = siraAdi(s);
+  const yazi = sirayaSigdir(adi, gen);
   // Adı yoksa numara bir kez, büyük yazılır.
   if (!adi) {
     return (
@@ -46,8 +98,8 @@ function SiraYazisi({ s, AHSAP }) {
         <Text style={{ fontSize: 9, fontWeight: '700', color: AHSAP.yazi, opacity: 0.6 }}>{s.no}</Text>
       </View>
       {/* Dar sırada her kelime bir satıra düşebilir: 3 satıra izin ver ("Ayşe / Nur / Y.") */}
-      <Text style={{ color: AHSAP.yazi, fontSize: 12.5, fontWeight: '800', textAlign: 'center', lineHeight: 14 }} numberOfLines={3}>
-        {adi}
+      <Text style={{ color: AHSAP.yazi, fontSize: yazi.boy, fontWeight: '800', textAlign: 'center', lineHeight: Math.round(yazi.boy * (yazi.sik ? 1.02 : 1.15)), ...(Platform.OS === 'web' ? { wordBreak: 'keep-all', overflowWrap: 'normal' } : null) }} numberOfLines={5}>
+        {yazi.metin}
       </Text>
     </>
   );
@@ -285,7 +337,7 @@ export default function OturmaPlani({ classId, renk, uyarili, onOgrenci, onSuruk
                     >
                       {s ? (
                         <>
-                          <SiraYazisi s={s} AHSAP={AHSAP} />
+                          <SiraYazisi s={s} AHSAP={AHSAP} gen={yerW} />
                           {!duzenle && uyarili && uyarili.has(s.id) ? <Text style={st.isaretAlt}>⚠️</Text> : null}
                         </>
                       ) : (
@@ -315,7 +367,7 @@ export default function OturmaPlani({ classId, renk, uyarili, onOgrenci, onSuruk
               },
             ]}
           >
-            <SiraYazisi s={cls.students[sur.sid]} AHSAP={AHSAP} />
+            <SiraYazisi s={cls.students[sur.sid]} AHSAP={AHSAP} gen={yerW} />
           </View>
         ) : null}
 
@@ -421,7 +473,7 @@ const st = StyleSheet.create({
   ust: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
   satir: { flexDirection: 'row', justifyContent: 'center' },
   masa: { flexDirection: 'row', borderWidth: 1.5, borderBottomWidth: 5, borderRadius: radius.md, padding: 3 }, // kalın alt kenar = sıranın önü
-  yer: { height: 62, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 },
+  yer: { height: 62, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 1 },
   isaretAlt: { position: 'absolute', bottom: 1, right: 3, fontSize: 11 },
   hayalet: { position: 'absolute', borderWidth: 2.5, zIndex: 10, elevation: 8, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, transform: [{ scale: 1.08 }] },
   masaSatiri: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: spacing.xs },

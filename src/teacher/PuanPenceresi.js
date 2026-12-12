@@ -144,6 +144,21 @@ export default function PuanPenceresi({ classId, studentId, onClose }) {
                     <SmallButton title="Vazgeç" onPress={() => setDuzen(null)} />
                     <SmallButton title="Kaydet" filled onPress={duzenKaydet} />
                   </View>
+                  {/* Öğrenciyi sil (2026-12-11, kullanıcı isteği): ✏️ düzenlemede de; Bilgi → "Sınıftan çıkar" ile aynı işlem, pencere içinde onay. */}
+                  {duzen.sil ? (
+                    <View style={[st.silKutu, { borderColor: colors.danger }]}>
+                      <Text style={{ color: colors.text, fontWeight: '800' }}>{s.no} {s.nk || ''} silinsin mi?</Text>
+                      <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 2 }}>Bütün kayıtları silinir, telefonundaki bu ders de kalkar. Geri alınamaz.</Text>
+                      <View style={[st.cipler, { justifyContent: 'flex-end', marginTop: spacing.sm }]}>
+                        <SmallButton title="Vazgeç" onPress={() => setDuzen({ ...duzen, sil: false })} />
+                        <SmallButton title="Evet, sil" filled color={colors.danger} onPress={() => (t.removeStudent(classId, s.id), kapat())} />
+                      </View>
+                    </View>
+                  ) : (
+                    <Pressable onPress={() => setDuzen({ ...duzen, sil: true })} style={{ alignSelf: 'flex-start', marginTop: spacing.sm }} accessibilityRole="button">
+                      <Text style={{ color: colors.danger, fontWeight: '800', fontSize: font.small }}>🗑 Öğrenciyi sil</Text>
+                    </Pressable>
+                  )}
                 </View>
               ) : null}
 
