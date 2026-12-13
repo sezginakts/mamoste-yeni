@@ -11,7 +11,6 @@ import { spacing, font, radius } from '../../theme';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { useRole } from '../../context/RoleContext';
-import { useDesk } from '../../teacher/DeskContext';
 import { BRANCHES, branchOf } from '../../data/branches';
 import { PLATE_OF } from '../../data/mapFeatures';
 import { ilceleriOf, okullariYukle } from '../../data/ilceler';
@@ -23,8 +22,6 @@ import { useTeacherProfile } from '../../teacher/profile';
 import * as T from '../../teacher/topluluk';
 
 const ILLER = Object.keys(PLATE_OF).sort((a, b) => a.localeCompare(b, 'tr'));
-const ILK_BILGI = '@ingapp/topluluk/ilk-bilgi-gosterildi';
-const KATIL_ACIKLAMA_GIZLI = '@ingapp/topluluk/katil-aciklama-gizli';
 
 // Bildir = bildiren ile bildirilen arasında karşılıklı engel (2026-12-11 kullanıcı kararı; herkesten gizleme yok, uyarı mesajı yok).
 const BILDIR_METNI = "Bildirimin moderatöre iletilir. Bu öğretmen bundan sonra senden gizlenir: birbirinizi panoda, üye listesinde ve sohbette görmezsiniz, birbirinize mesaj gönderemezsiniz. İstersen ⚙️ Topluluk ayarları → Engellediklerim'den geri alabilirsin.";
@@ -41,24 +38,13 @@ const bildirildi = (tur, kod) =>
     },
   });
 
-// "Topluluğu aktif et" uyarı penceresi: aktif edince ne olacağı + kurallar (App Store 1.2).
-const AKTIF_ET_METNI = [
-  'Katıldığında:',
-  '• Adın, okulun, ilçen, ilin, branşın ve topluluk fotoğrafın (koyarsan) öbür ÖĞRETMENLERE görünür. Öğrenciler ve veliler topluluğu hiç göremez.',
-  '• Okul, ilçe ve il zümre panolarında ve "Tüm branşlar" panosunda üye listesinde çıkarsın.',
-  '• Öğretmenler sana sohbet mesajı gönderebilir (Topluluk ayarlarındaki "Mesaj" anahtarıyla kapatabilirsin).',
-  '',
-  'İki tür mesaj var:',
-  '• PANO mesajı: Bir panoya (okul, ilçe, il zümresi ya da Tüm branşlar) yazdığın mesajı o panodaki BÜTÜN öğretmenler görür.',
-  '• SOHBET mesajı: Bir öğretmenin adına dokunup "Mesaj gönder" ile yazdığın mesajı YALNIZ o öğretmen görür; panoda ya da başka bir yerde görünmez.',
-  '',
-  '• İstediğin zaman ⚙️ Topluluk ayarlarından "Topluluğa katıl"ı kapatıp yeniden gizlenebilirsin.',
-  '• Topluluk yalnız öğretmenler için: ilk 3 ayda uygulamayı topluluk dışında 7 farklı gün kullanman gerekir (yalnız gün sayılır, ne yaptığın kaydedilmez; doğrulanınca sayaç silinir). Kullanmazsan topluluk erişimin askıya alınır.',
-  '',
-  'Kurallar: saygılı ve meslektaşça yaz; öğrenci ve veli adı ya da kimliği yazma; hakaret, küfür, ayrımcılık, siyasi propaganda, reklam ve kişisel bilgi paylaşımı yasaktır; bağlantı, resim, dosya paylaşılmaz. Uygunsuz içeriği "Bildir"le bildir, istemediğin kişiyi engelle; kurala uymayan içerik ve hesap kaldırılır.',
-  '',
-  '"Katıl" dersen bu kuralları kabul etmiş olursun.',
-].join('\n');
+// Okul + branş ilk kez kaydedilirken gösterilen açıklama + kurallar (App Store 1.2). "Kaydet ve katıl" = kuralların kabulü.
+// 2026-12-13 kullanıcı kararı: ayrı "Topluluğa katıl" adımı yok, okulunu seçen öğretmen görünür olur; ders programı ve 7 gün şartı kaldırıldı.
+const KATIL_METNI = [
+  'Kaydettiğinde adın, okulun, ilçen, ilin, branşın ve topluluk fotoğrafın (koyarsan) öbür ÖĞRETMENLERE görünür; zümre gruplarında yazabilir, öğretmenlerle mesajlaşabilirsin. Öğrenciler ve veliler topluluğu hiç göremez.',
+  'Grup mesajını o gruptaki bütün öğretmenler, birebir mesajı yalnız o öğretmen görür. Sana mesaj gönderilmesini ⚙️ Topluluk ayarlarındaki "Mesaj" ile kapatabilir, "Toplulukta görün"ü kapatıp gizlenebilirsin.',
+  'Kurallar: saygılı ve meslektaşça yaz; öğrenci ve veli adı ya da kimliği yazma; hakaret, küfür, ayrımcılık, siyasi propaganda, reklam ve kişisel bilgi paylaşımı yasaktır; bağlantı, resim, dosya paylaşılmaz. Uygunsuz içeriği "Bildir"le bildir, istemediğin kişiyi engelle; kurala uymayan içerik ve hesap kaldırılır. "Kaydet ve katıl" dersen bu kuralları kabul etmiş olursun.',
+].join('\n\n');
 const bransAdi = (id) => (id && branchOf(id) ? branchOf(id).name : id || '');
 
 // Grup sohbetlerinin görünümü: resim rengi ve adı (WhatsApp'taki grup listesi gibi).
@@ -68,7 +54,6 @@ const mesajZamani = (m) => new Date(m.created_at).getTime();
 
 export default function ToplulukScreen({ navigation }) {
   const { colors } = useTheme();
-  const desk = useDesk();
   const auth = useAuth();
   const userId = auth.user ? auth.user.id : null;
   const { branchId } = useRole();
@@ -95,14 +80,6 @@ export default function ToplulukScreen({ navigation }) {
   // Kilitli: 90 günlük deneme süresi doldu, 7 gün kullanım yok → panolar kapalı (aktif ama görünmez).
   const kilitli = !!(benim && benim.aktif && benim.kilitli);
   const aktif = !!(benim && benim.aktif) && !kilitli;
-  // Giriş şartı (kestirme doğrulama): ders programında en az 5 ders + saatler girilmiş.
-  const dersSayisi = Object.keys((desk && desk.lessons) || {}).length;
-  const saatVar = Object.values((desk && desk.schedules) || {}).some((x) => x && Array.isArray(x.periods) && x.periods.some((p) => p && p.start));
-  // Mağaza inceleme hesabı (user_metadata.premium_onizleme — Premium'daki bayrağın aynısı): ders programı şartı aranmaz,
-  // inceleyici topluluğa hemen katılıp bildir / engelle'yi deneyebilsin (program cihazda tutulduğu için demo hesapla gelmez).
-  // Şart yalnız uygulamada; sunucu ders programına bakmaz.
-  const incelemeHesabi = !!(auth.user && auth.user.user_metadata && auth.user.user_metadata.premium_onizleme === true);
-  const programHazir = incelemeHesabi || (dersSayisi >= 5 && saatVar);
   // Okul + branş seçilmişse gruplar OKUNUR (katılmadan da); yazmak / sohbet yalnız katılınca (aktif).
   const tam = !!(benim && !kilitli && benim.okulKodu && benim.brans && benim.il);
   // Grup adı (WhatsApp'taki grup adı gibi).
@@ -218,41 +195,16 @@ export default function ToplulukScreen({ navigation }) {
     []
   );
 
-  // Topluluğa katıl (topluluk ayarlarından): önce ders programı şartı, sonra açıklama penceresi (kurallar; "Bir daha gösterme").
-  const [katilAcik, setKatilAcik] = useState(false);
-  const [ilkBilgi, setIlkBilgi] = useState(false);
+  // Toplulukta yeniden görün (topluluk ayarlarından, gizlenmiş öğretmen için).
   const katil = async () => {
     try {
       await T.toplulukAktifEt(true);
       await benimiYukle();
+      listeyiYukle();
     } catch (e) {
       notify('Olmadı', e.message);
     }
   };
-  const katilBaslat = async () => {
-    if (!programHazir) {
-      notify(
-        'Önce ders programını gir',
-        `Topluluk yalnız öğretmenler için. Katılmak için ders programında en az 5 ders ve ders saatleri girilmiş olmalı (şu an ${dersSayisi} ders${saatVar ? '' : ', saatler girilmemiş'}). Ana sayfadaki ders programından ekleyebilirsin.`
-      );
-      return;
-    }
-    let gizli = false;
-    try {
-      gizli = (await AsyncStorage.getItem(KATIL_ACIKLAMA_GIZLI)) === '1';
-    } catch (e) {}
-    if (gizli) katil();
-    else setKatilAcik(true);
-  };
-  // İlk giriş: katılmamış öğretmene bir kez küçük bilgi penceresi.
-  useEffect(() => {
-    if (!benim || benim.aktif) return;
-    AsyncStorage.getItem(ILK_BILGI)
-      .then((v) => {
-        if (v !== '1') setIlkBilgi(true);
-      })
-      .catch(() => {});
-  }, [benim]);
 
   // ---- Giriş yapılmamış ----
   if (!userId) {
@@ -365,7 +317,7 @@ export default function ToplulukScreen({ navigation }) {
           {tam && !aktif ? (
             <Pressable onPress={() => setProfilAcik(true)} style={[st.uyeSerit, { backgroundColor: colors.card, borderColor: colors.border }]} accessibilityRole="button">
               <Text style={{ color: colors.textMuted, fontSize: font.small, flex: 1 }}>
-                👀 Şu an yalnız okuyorsun; kimse seni görmüyor. Yazmak için ⚙️ Topluluk ayarları → <Text style={{ fontWeight: '800', color: colors.text }}>Topluluğa katıl</Text> ›
+                👀 Gizlisin; kimse seni görmüyor. Yazmak için ⚙️ Topluluk ayarları → <Text style={{ fontWeight: '800', color: colors.text }}>Toplulukta görün</Text> ›
               </Text>
             </Pressable>
           ) : null}
@@ -451,7 +403,7 @@ export default function ToplulukScreen({ navigation }) {
           }}
           yukle={() => grupYukle(grup)}
           yazabilir={aktif}
-          yazamazNotu="👀 Yalnız okuyorsun. Yazmak için ⚙️ Topluluk ayarları → Topluluğa katıl"
+          yazamazNotu="👀 Gizlisin. Yazmak için ⚙️ Topluluk ayarları → Toplulukta görün"
           onYazamazBas={() => {
             grubuKapat();
             setProfilAcik(true);
@@ -488,11 +440,16 @@ export default function ToplulukScreen({ navigation }) {
         <Kurulum
           colors={colors}
           benim={benim}
+          ilk={!tam}
           varsayilanBrans={branchId}
           onKapat={() => setKurulum(false)}
           onKaydet={async (p) => {
             try {
+              const ilk = !tam;
               await T.toplulukProfilKaydet(p);
+              // İlk kez okul + branş seçen öğretmen hemen görünür olur (ayrı "katıl" adımı yok). Gizlenmiş öğretmen okulunu
+              // değiştirince gizli kalır.
+              if (ilk) await T.toplulukAktifEt(true);
               setKurulum(false);
               await benimiYukle();
             } catch (e) {
@@ -501,16 +458,6 @@ export default function ToplulukScreen({ navigation }) {
           }}
         />
       ) : null}
-      {ilkBilgi ? (
-        <Pencere colors={colors} onKapat={() => { setIlkBilgi(false); AsyncStorage.setItem(ILK_BILGI, '1').catch(() => {}); }}>
-          <Text style={{ color: colors.text, fontSize: font.body, fontWeight: '900' }}>👋 Topluluğa hoş geldin</Text>
-          <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: spacing.sm, lineHeight: 20 }}>
-            Şu an topluluğu yalnız okuyabilirsin; öbür öğretmenler seni görmez. Mesaj yazmak ve öğretmenlerle yazışmak için sağ üstteki ⚙️ Topluluk ayarlarından "Topluluğa katıl"ı aç.
-          </Text>
-          <SmallButton title="Anladım" filled onPress={() => { setIlkBilgi(false); AsyncStorage.setItem(ILK_BILGI, '1').catch(() => {}); }} style={{ alignSelf: 'flex-end', marginTop: spacing.md }} />
-        </Pencere>
-      ) : null}
-      {katilAcik ? <KatilPenceresi colors={colors} onKapat={() => setKatilAcik(false)} onKatil={() => { setKatilAcik(false); katil(); }} /> : null}
       {profilAcik ? (
         <ProfilPenceresi
           colors={colors}
@@ -524,7 +471,7 @@ export default function ToplulukScreen({ navigation }) {
           }}
           onKatil={() => {
             setProfilAcik(false);
-            katilBaslat();
+            katil();
           }}
           onKapat={() => setProfilAcik(false)}
           onGizlendi={async () => {
@@ -557,7 +504,7 @@ function Pencere({ colors, onKapat, children, kapatDisari = true }) {
 
 // Kurulum: il → ilçe → okul (MEB listesi, kurum kodu şart) + BRANŞ. Okul bilgilerinden önceden dolar; seçilen okul
 // Okul bilgilerine de yazılır. Branş varsayılan olarak öndeki ders.
-function Kurulum({ colors, benim, varsayilanBrans, onKapat, onKaydet }) {
+function Kurulum({ colors, benim, ilk, varsayilanBrans, onKapat, onKaydet }) {
   const [info, setInfo] = useState(null);
   const [brans, setBrans] = useState((benim && benim.brans) || varsayilanBrans || '');
   const [acIlce, setAcIlce] = useState(0);
@@ -643,10 +590,13 @@ function Kurulum({ colors, benim, varsayilanBrans, onKapat, onKaydet }) {
         ) : (
           <ActivityIndicator color={colors.accent} />
         )}
+        {ilk ? (
+          <Text style={{ color: colors.textMuted, fontSize: font.tiny, lineHeight: 18, marginTop: spacing.md }}>{KATIL_METNI}</Text>
+        ) : null}
         <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: spacing.md }}>
           <SmallButton title="Vazgeç" onPress={onKapat} />
           <SmallButton
-            title="Kaydet"
+            title={ilk ? 'Kaydet ve katıl' : 'Kaydet'}
             filled
             disabled={!hazir}
             onPress={() => {
@@ -803,36 +753,6 @@ function Sohbet({ colors, kisi, onKapat, onProfil, children }) {
   );
 }
 
-// "Topluluğa katıl" açıklama penceresi: neyin kimlere görüneceği + kurallar; "Bir daha gösterme" (cihazda).
-function KatilPenceresi({ colors, onKapat, onKatil }) {
-  const [gosterme, setGosterme] = useState(false);
-  return (
-    <Pencere colors={colors} onKapat={onKapat}>
-      <Text style={{ color: colors.text, fontSize: font.body, fontWeight: '900' }}>Topluluğa katıl</Text>
-      <ScrollView style={{ maxHeight: 380, marginTop: spacing.sm }}>
-        <Text style={{ color: colors.textMuted, fontSize: font.small, lineHeight: 20 }}>{AKTIF_ET_METNI}</Text>
-      </ScrollView>
-      <Pressable onPress={() => setGosterme((x) => !x)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: spacing.md }} accessibilityRole="checkbox" accessibilityState={{ checked: gosterme }}>
-        <View style={{ width: 20, height: 20, borderRadius: 4, borderWidth: 2, borderColor: colors.accent, backgroundColor: gosterme ? colors.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
-          {gosterme ? <Text style={{ color: colors.onAccent || '#fff', fontSize: 12, fontWeight: '900' }}>✓</Text> : null}
-        </View>
-        <Text style={{ color: colors.text, fontSize: font.small }}>Bir daha gösterme</Text>
-      </Pressable>
-      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: spacing.md }}>
-        <SmallButton title="Vazgeç" onPress={onKapat} />
-        <SmallButton
-          title="Katıl"
-          filled
-          onPress={() => {
-            if (gosterme) AsyncStorage.setItem(KATIL_ACIKLAMA_GIZLI, '1').catch(() => {});
-            onKatil();
-          }}
-        />
-      </View>
-    </Pencere>
-  );
-}
-
 // Topluluk profilim: fotoğraf (yalnız öğretmenler görür), okul + branş, mesaja kapalı, engellediklerim.
 function ProfilPenceresi({ colors, userId, avatar, benim, fotoUrl, onKurulum, onKatil, onKapat, onDegisti, onGizlendi }) {
   const [is, setIs] = useState(false);
@@ -840,9 +760,9 @@ function ProfilPenceresi({ colors, userId, avatar, benim, fotoUrl, onKurulum, on
   // Topluluktan ayrıl: profil yeniden gizlenir (veri silinmez).
   const cik = () =>
     confirmAction({
-      title: 'Topluluktan ayrıl',
-      message: 'Profilin yeniden gizlenir: öğretmenler seni üye listesinde göremez, sana mesaj gönderemez; yazdığın mesajlar ve sohbetlerin de onlardan gizlenir (silinmez). Panoları okumaya devam edebilirsin; istediğin zaman yeniden katılabilirsin.',
-      ok: 'Ayrıl',
+      title: 'Gizlen',
+      message: 'Öğretmenler seni üye listesinde göremez, sana mesaj gönderemez; yazdığın mesajlar ve sohbetlerin de onlardan gizlenir (silinmez). Grupları okumaya devam edebilirsin; istediğin zaman yeniden görünebilirsin.',
+      ok: 'Gizlen',
       destructive: true,
       onOk: async () => {
         try {
@@ -909,15 +829,15 @@ function ProfilPenceresi({ colors, userId, avatar, benim, fotoUrl, onKurulum, on
         <Text style={{ color: colors.text, fontSize: font.body, fontWeight: '900' }}>Topluluk ayarları</Text>
         <View style={[st.menuSatir, { borderBottomColor: colors.border, paddingHorizontal: 0, flexDirection: 'row', alignItems: 'center' }]}>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.text, fontSize: font.small, fontWeight: '800' }}>👥 Topluluğa katıl</Text>
+            <Text style={{ color: colors.text, fontSize: font.small, fontWeight: '800' }}>👥 Toplulukta görün</Text>
             <Text style={{ color: colors.textFaint, fontSize: font.tiny, marginTop: 2 }}>
-              {benim && benim.aktif ? 'Katıldın: öğretmenler seni görür, yazabilir ve mesajlaşabilirsin.' : 'Kapalı: panoları yalnız okursun, kimse seni görmez.'}
+              {benim && benim.aktif ? 'Açık: öğretmenler seni görür; yazabilir ve mesajlaşabilirsin.' : 'Kapalı: gizlisin, grupları yalnız okursun.'}
             </Text>
           </View>
           <Switch
             value={!!(benim && benim.aktif)}
             onValueChange={(v) => (v ? onKatil() : cik())}
-            trackColor={{ true: colors.accent }}
+            trackColor={{ true: colors.accent, false: colors.border }}
           />
         </View>
         <View style={{ alignItems: 'center', marginVertical: spacing.md }}>
