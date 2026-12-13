@@ -5,8 +5,7 @@
 // "Bana mesaj gönderilmesin" (mesaja kapalı) topluluk profilinde. Yalnız yazı; bağlantı, resim, video yok.
 // Profil fotoğrafını yalnız öğretmenler görür. App Store 1.2: kurallar, Bildir (pano + sohbet + profil), Engelle.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, ScrollView, Pressable, TextInput, Image, Modal, StyleSheet, ActivityIndicator, Switch, KeyboardAvoidingView, Platform, Animated, PanResponder } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View, Text, ScrollView, Pressable, Modal, StyleSheet, ActivityIndicator, Switch } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { spacing, font, radius } from '../../theme';
 import { useTheme } from '../../context/ThemeContext';
@@ -17,15 +16,13 @@ import { BRANCHES, branchOf } from '../../data/branches';
 import { PLATE_OF } from '../../data/mapFeatures';
 import { ilceleriOf, okullariYukle } from '../../data/ilceler';
 import { loadDocInfo, saveDocInfo } from '../../teacher/docs';
-import { Header, Card, Chip, SmallButton, confirmAction, notify, kopyala } from '../../teacher/ui';
+import { Header, Card, SmallButton, confirmAction, notify } from '../../teacher/ui';
 import ListedenSec from '../../teacher/ListedenSec';
-import OgretmenAvatar from '../../components/OgretmenAvatar';
-import SohbetDeseni from '../../components/SohbetDeseni';
+import SohbetPenceresi, { Yuz, GrupResmi, listeZamani } from '../../teacher/SohbetPenceresi';
 import { useTeacherProfile } from '../../teacher/profile';
 import * as T from '../../teacher/topluluk';
 
 const ILLER = Object.keys(PLATE_OF).sort((a, b) => a.localeCompare(b, 'tr'));
-const MAX = 1000;
 const ILK_BILGI = '@ingapp/topluluk/ilk-bilgi-gosterildi';
 const KATIL_ACIKLAMA_GIZLI = '@ingapp/topluluk/katil-aciklama-gizli';
 
@@ -49,7 +46,7 @@ const AKTIF_ET_METNI = [
   'Katıldığında:',
   '• Adın, okulun, ilçen, ilin, branşın ve topluluk fotoğrafın (koyarsan) öbür ÖĞRETMENLERE görünür. Öğrenciler ve veliler topluluğu hiç göremez.',
   '• Okul, ilçe ve il zümre panolarında ve "Tüm branşlar" panosunda üye listesinde çıkarsın.',
-  '• Öğretmenler sana sohbet mesajı gönderebilir ("Mesaja kapalı" ile kapatabilirsin).',
+  '• Öğretmenler sana sohbet mesajı gönderebilir (Topluluk ayarlarındaki "Mesaj" anahtarıyla kapatabilirsin).',
   '',
   'İki tür mesaj var:',
   '• PANO mesajı: Bir panoya (okul, ilçe, il zümresi ya da Tüm branşlar) yazdığın mesajı o panodaki BÜTÜN öğretmenler görür.',
@@ -64,39 +61,10 @@ const AKTIF_ET_METNI = [
 ].join('\n');
 const bransAdi = (id) => (id && branchOf(id) ? branchOf(id).name : id || '');
 
-const zaman = (ts) => {
-  const d = new Date(ts);
-  const fark = (Date.now() - d.getTime()) / 60000;
-  if (fark < 1) return 'şimdi';
-  if (fark < 60) return `${Math.floor(fark)} dk önce`;
-  if (fark < 60 * 24) return `${Math.floor(fark / 60)} sa önce`;
-  return `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
-};
-const saat = (ts) => {
-  const d = new Date(ts);
-  const bugun = new Date().toDateString() === d.toDateString();
-  const s = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  return bugun ? s : `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, '0')} ${s}`;
-};
-
-// Profil resmi: fotoğraf varsa o (yalnız öğretmenler görür), yoksa çizilmiş avatar.
-function Yuz({ foto, avatar, size = 40, colors }) {
-  if (foto) return <Image source={{ uri: foto }} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.cardSoft }} accessibilityIgnoresInvertColors />;
-  return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cardSoft }}>
-      <OgretmenAvatar value={avatar} size={size} />
-    </View>
-  );
-}
-
-function Rozet({ n, colors }) {
-  if (!n) return null;
-  return (
-    <View style={[st.rozet, { backgroundColor: colors.danger }]}>
-      <Text style={{ color: '#fff', fontSize: 10, fontWeight: '900' }}>{n > 99 ? '99+' : n}</Text>
-    </View>
-  );
-}
+// Grup sohbetlerinin görünümü: resim rengi ve adı (WhatsApp'taki grup listesi gibi).
+const GRUP_RENK = { okul: '#2E8B57', ilce: '#D9822B', il: '#2E86C1', turkiye: '#8E44AD' };
+const GORULDU = (k) => `@ingapp/topluluk/goruldu/${k}`;
+const mesajZamani = (m) => new Date(m.created_at).getTime();
 
 export default function ToplulukScreen({ navigation }) {
   const { colors } = useTheme();
@@ -106,23 +74,22 @@ export default function ToplulukScreen({ navigation }) {
   const { branchId } = useRole();
   const { profile } = useTeacherProfile();
 
-  const [kanal, setKanal] = useState('okul');
   const [benim, setBenim] = useState(null); // { okulKodu, okulAdi, il, ilce, brans, foto, kurallar, mesajKapali }
-  const [mesajlar, setMesajlar] = useState([]);
-  const [uyeler, setUyeler] = useState([]);
-  const [fotolar, setFotolar] = useState({}); // yol → imzalı adres
-  const [yukleniyor, setYukleniyor] = useState(false);
+  const [ozet, setOzet] = useState({}); // kanal → { son, okunmamis, hata }
+  const [sohbetListe, setSohbetListe] = useState([]); // birebir sohbetler
+  const [sohbetFoto, setSohbetFoto] = useState({});
+  const [listeYukleniyor, setListeYukleniyor] = useState(false);
   const [hata, setHata] = useState('');
-  const [metin, setMetin] = useState('');
-  const [gonderiyor, setGonderiyor] = useState(false);
-  const [okunmamis, setOkunmamis] = useState(0);
+  const [benimFoto, setBenimFoto] = useState(null);
+  const goruldu = useRef({}); // kanal → son görülen mesajın zamanı (ms), cihazda
   // Pencereler
-  const [menu, setMenu] = useState(null); // ⋯ menüsü açılan pano mesajı
+  const [grup, setGrup] = useState(null); // açık grup sohbeti (kanal)
+  const [grupAcilis, setGrupAcilis] = useState(null); // açılıştaki "son görülen" (okunmamış çizgisi için)
+  const [grupUyeler, setGrupUyeler] = useState([]);
   const [kurulum, setKurulum] = useState(false);
   const [profilAcik, setProfilAcik] = useState(false);
   const [uyelerAcik, setUyelerAcik] = useState(false);
   const [uye, setUye] = useState(null); // profili açılan öğretmenin kimliği
-  const [sohbetlerAcik, setSohbetlerAcik] = useState(false);
   const [sohbet, setSohbet] = useState(null); // { id, ad, avatar, foto }
 
   // Kilitli: 90 günlük deneme süresi doldu, 7 gün kullanım yok → panolar kapalı (aktif ama görünmez).
@@ -136,17 +103,15 @@ export default function ToplulukScreen({ navigation }) {
   // Şart yalnız uygulamada; sunucu ders programına bakmaz.
   const incelemeHesabi = !!(auth.user && auth.user.user_metadata && auth.user.user_metadata.premium_onizleme === true);
   const programHazir = incelemeHesabi || (dersSayisi >= 5 && saatVar);
-  // Okul + branş seçilmişse panolar OKUNUR (katılmadan da); yazmak / sohbet yalnız katılınca (aktif).
+  // Okul + branş seçilmişse gruplar OKUNUR (katılmadan da); yazmak / sohbet yalnız katılınca (aktif).
   const tam = !!(benim && !kilitli && benim.okulKodu && benim.brans && benim.il);
-  const seviye = T.SEVIYELER.find((s) => s.id === kanal) || T.SEVIYELER[0];
-  const yerAdi = (k) => (k === 'okul' ? (benim && benim.okulAdi) || 'Okulum' : k === 'ilce' ? `${(benim && benim.ilce) || ''} ilçesi` : k === 'il' ? `${(benim && benim.il) || ''} ili` : 'Tüm branşlar');
-
-  const fotolariGetir = async (yollar) => {
-    try {
-      const a = await T.fotoAdresleri(yollar);
-      if (Object.keys(a).length) setFotolar((f) => ({ ...f, ...a }));
-    } catch (e) {}
-  };
+  // Grup adı (WhatsApp'taki grup adı gibi).
+  const grupAdi = (k) =>
+    k === 'okul' ? 'Okul zümresi' : k === 'ilce' ? `${(benim && benim.ilce) || ''} ilçe zümresi` : k === 'il' ? `${(benim && benim.il) || ''} il zümresi` : 'Tüm branşlar';
+  const grupAciklama = (k) =>
+    k === 'turkiye' ? 'Türkiye · bütün branşların öğretmenleri' : `${k === 'okul' ? (benim && benim.okulAdi) || 'Okulun' : k === 'ilce' ? `${(benim && benim.ilce) || ''} ilçesi` : `${(benim && benim.il) || ''} ili`} · ${bransAdi(benim && benim.brans)}`;
+  // Mesajın altındaki "~ ..." bilgisi: okul grubunda yok, ilçe / il grubunda okul, tüm branşlarda branş + il.
+  const altBilgi = (k, m) => (k === 'okul' ? '' : k === 'turkiye' ? [bransAdi(m.brans), m.il].filter(Boolean).join(' · ') : m.okul_adi || '');
 
   const benimiYukle = useCallback(async () => {
     if (!userId) return;
@@ -155,65 +120,103 @@ export default function ToplulukScreen({ navigation }) {
       setBenim(b);
       T.sayacBayragi(b.aktif && !b.dogrulandi);
       if (b.aktif && !b.dogrulandi) T.kullanimiBildir();
-      if (b.foto) fotolariGetir([b.foto]);
+      if (b.foto) T.fotoAdresleri([b.foto]).then((a) => setBenimFoto(a[b.foto] || null)).catch(() => {});
+      else setBenimFoto(null);
     } catch (e) {
-      // Topluluk fonksiyonları sunucuda yoksa (migration yalnız deneme sunucusunda) sonsuz bekleme yerine açıklama.
+      // Topluluk fonksiyonları sunucuda yoksa sonsuz bekleme yerine açıklama.
       const m = String((e && (e.code || '') + ' ' + (e.message || '')) || '');
       setHata(/PGRST202|Could not find the function|404/.test(m) ? 'kurulu-degil' : (e && e.message) || 'Topluluk açılamadı.');
     }
   }, [userId]);
 
-  const akisiYukle = useCallback(async () => {
+  // Sohbet listesi: dört grubun son mesajı + okunmamış sayısı (cihazdaki "son görülen"e göre) ve birebir sohbetler.
+  const listeyiYukle = useCallback(async () => {
     if (!userId || !tam) return;
-    setYukleniyor(true);
-    setHata('');
+    setListeYukleniyor(true);
     try {
-      const [l, u] = await Promise.all([T.toplulukAkis(kanal), T.toplulukUyeler(kanal)]);
-      setMesajlar(l);
-      setUyeler(u);
-      fotolariGetir([...l.map((m) => m.foto), ...u.map((x) => x.foto)]);
-    } catch (e) {
-      if (/dogrulama-bekliyor|aktif-degil/.test(String(e && e.message))) benimiYukle();
-      else if (T.profilYokMu(e)) setKurulum(true);
-      else setHata(e.message);
-      setMesajlar([]);
-    }
-    setYukleniyor(false);
-  }, [userId, kanal, tam]);
-
-  const okunmamisiYukle = useCallback(async () => {
-    if (!userId) return;
-    try {
-      setOkunmamis(await T.sohbetOkunmamis());
+      const kayitli = await AsyncStorage.multiGet(T.SEVIYELER.map((s) => GORULDU(s.id))).catch(() => []);
+      (kayitli || []).forEach(([k, v]) => {
+        const kanal = k.split('/').pop();
+        if (v && !(goruldu.current[kanal] > Number(v))) goruldu.current[kanal] = Number(v);
+      });
     } catch (e) {}
-  }, [userId]);
+    const sonuc = {};
+    await Promise.all(
+      T.SEVIYELER.map(async (s) => {
+        try {
+          const l = await T.toplulukAkis(s.id, null, 50);
+          const g = goruldu.current[s.id] || 0;
+          sonuc[s.id] = { son: l[0] || null, okunmamis: l.filter((m) => !m.benim && !m.silindi && mesajZamani(m) > g).length };
+        } catch (e) {
+          if (T.profilYokMu(e)) setKurulum(true);
+          if (/dogrulama-bekliyor|aktif-degil/.test(String(e && e.message))) benimiYukle();
+          sonuc[s.id] = { son: null, okunmamis: 0, hata: e.message };
+        }
+      })
+    );
+    setOzet(sonuc);
+    if (aktif) {
+      try {
+        const l = await T.sohbetlerim();
+        setSohbetListe(l);
+        const a = await T.fotoAdresleri(l.map((x) => x.foto));
+        setSohbetFoto(a);
+      } catch (e) {
+        setSohbetListe([]);
+      }
+    } else setSohbetListe([]);
+    setListeYukleniyor(false);
+  }, [userId, tam, aktif, benimiYukle]);
 
   useEffect(() => {
     benimiYukle();
-    okunmamisiYukle();
-  }, [benimiYukle, okunmamisiYukle]);
+  }, [benimiYukle]);
   useEffect(() => {
-    akisiYukle();
-  }, [akisiYukle]);
-  // Okunmamış sohbet sayısı: ekran açıkken yarım dakikada bir.
+    listeyiYukle();
+  }, [listeyiYukle]);
+  // Liste açıkken yarım dakikada bir yenilenir (bir sohbet açıkken o kendini yeniler).
   useEffect(() => {
-    const z = setInterval(okunmamisiYukle, 30000);
+    if (grup || sohbet) return undefined;
+    const z = setInterval(listeyiYukle, 30000);
     return () => clearInterval(z);
-  }, [okunmamisiYukle]);
+  }, [listeyiYukle, grup, sohbet]);
 
-  const gonder = async () => {
-    const m = metin.trim();
-    if (!m) return;
-    setGonderiyor(true);
-    try {
-      await T.toplulukYaz(kanal, m);
-      setMetin('');
-      await akisiYukle();
-    } catch (e) {
-      notify('Gönderilemedi', T.profilYokMu(e) ? 'Önce okulunu ve branşını seç.' : e.message);
-    }
-    setGonderiyor(false);
+  // Grubu aç: o anki "son görülen" okunmamış çizgisi için saklanır; üyeler başlık için yüklenir.
+  const grubuAc = (k) => {
+    setGrupAcilis(goruldu.current[k] || null);
+    setGrupUyeler([]);
+    setGrup(k);
+    T.toplulukUyeler(k)
+      .then((u) => setGrupUyeler(u))
+      .catch(() => {});
   };
+  const grubuKapat = () => {
+    setGrup(null);
+    setUyelerAcik(false);
+    setUye(null);
+    listeyiYukle();
+  };
+  const sohbetiKapat = () => {
+    setSohbet(null);
+    setUye(null);
+    listeyiYukle();
+  };
+  const grupGoruldu = useCallback((k, ts) => {
+    const t = new Date(ts).getTime();
+    if (!(t > (goruldu.current[k] || 0))) return;
+    goruldu.current[k] = t;
+    AsyncStorage.setItem(GORULDU(k), String(t)).catch(() => {});
+  }, []);
+  const grupYukle = useCallback(
+    async (k) => {
+      const l = (await T.toplulukAkis(k, null, 100)).slice().reverse();
+      const a = await T.fotoAdresleri(l.map((m) => m.foto)).catch(() => ({}));
+      return l.map((m) => ({ ...m, foto: m.foto ? a[m.foto] : null, alt: altBilgi(k, m) }));
+    },
+    // altBilgi yalnız sabit yardımcıları kullanır
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
 
   // Topluluğa katıl (topluluk ayarlarından): önce ders programı şartı, sonra açıklama penceresi (kurallar; "Bir daha gösterme").
   const [katilAcik, setKatilAcik] = useState(false);
@@ -222,7 +225,6 @@ export default function ToplulukScreen({ navigation }) {
     try {
       await T.toplulukAktifEt(true);
       await benimiYukle();
-      okunmamisiYukle();
     } catch (e) {
       notify('Olmadı', e.message);
     }
@@ -270,188 +272,16 @@ export default function ToplulukScreen({ navigation }) {
     );
   }
 
-  const fotoUrl = benim && benim.foto ? fotolar[benim.foto] : null;
+  const fotoUrl = benimFoto;
 
-  return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <Header
-        title="Öğretmen topluluğu"
-        subtitle={tam ? `${bransAdi(benim.brans)} · ${benim.okulAdi || ''}` : kilitli ? 'Erişim askıda' : 'Zümreni belirle'}
-        onBack={() => navigation.goBack()}
-        right={
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            {aktif ? (
-              <Pressable onPress={() => setSohbetlerAcik(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Sohbetlerim${okunmamis ? `, ${okunmamis} okunmamış` : ''}`}>
-                <Text style={{ fontSize: 24 }}>✉️</Text>
-                <Rozet n={okunmamis} colors={colors} />
-              </Pressable>
-            ) : null}
-            <Pressable onPress={() => setProfilAcik(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Topluluk ayarları">
-              <Text style={{ fontSize: 24 }}>⚙️</Text>
-            </Pressable>
-          </View>
-        }
-      />
-      <ScrollView contentContainerStyle={{ padding: spacing.md, paddingBottom: spacing.xxl }} keyboardShouldPersistTaps="handled">
-        {!benim && !hata ? <ActivityIndicator color={colors.accent} style={{ marginVertical: spacing.lg }} /> : null}
-        {!benim && hata ? (
-          <Card>
-            <Text style={{ color: colors.text, fontSize: font.body, fontWeight: '800' }}>
-              {hata === 'kurulu-degil' ? 'Topluluk bu sunucuda henüz açık değil' : 'Topluluk açılamadı'}
-            </Text>
-            <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 6 }}>
-              {hata === 'kurulu-degil' ? 'Topluluk şimdilik yalnız deneme sunucusunda çalışıyor.' : hata}
-            </Text>
-            <SmallButton title="↻ Yeniden dene" onPress={() => { setHata(''); benimiYukle(); }} style={{ marginTop: spacing.md, alignSelf: 'flex-start' }} />
-          </Card>
-        ) : null}
-
-        {/* Profil gizli: aktif et (App Store 1.2: kurallar penceresinde, kabul edilmeden yazılamaz) */}
-        {kilitli ? (
-          <Card>
-            <Text style={{ color: colors.text, fontSize: font.body, fontWeight: '900' }}>⏸️ Topluluk erişimin askıda</Text>
-            <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 6 }}>
-              Topluluk yalnız öğretmenler için. Topluluğa katıldığın ilk 3 ayda uygulamayı (ders programı, plan, sınıf, evrak…) {benim.gerekenGun} farklı günde kullanman gerekiyordu; şu ana kadar {benim.kullanimGun} gün oldu. Uygulamayı kullanmaya devam et: {Math.max(1, benim.gerekenGun - benim.kullanimGun)} gün daha kullandığında erişimin kendiliğinden açılır.
-            </Text>
-          </Card>
-        ) : null}
-        {aktif && !benim.dogrulandi && benim.denemeKalanGun != null ? (
-          <Text style={{ color: colors.textFaint, fontSize: font.tiny, marginBottom: spacing.sm }}>
-            ⓘ Öğretmen doğrulaması: uygulamayı {benim.denemeKalanGun} gün içinde {benim.gerekenGun} farklı günde kullan ({benim.kullanimGun}/{benim.gerekenGun}). Sayaç doğrulanınca silinir.
-          </Text>
-        ) : null}
-        {/* Kurulum: okul + branş */}
-        {benim && !kilitli && !tam ? (
-          <Card>
-            <Text style={{ color: colors.text, fontSize: font.body, fontWeight: '900' }}>Zümreni belirle</Text>
-            <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 4 }}>
-              Okulunu ve branşını seç. Okulundaki, ilçendeki ve ilindeki aynı branş öğretmenleriyle zümre panolarında buluşursun.
-            </Text>
-            <SmallButton title="Okulumu ve branşımı seç" filled onPress={() => setKurulum(true)} style={{ marginTop: spacing.md, alignSelf: 'flex-start' }} />
-          </Card>
-        ) : null}
-
-        {tam ? (
-          <>
-            {/* Pano seçimi: okul / ilçe / il zümresi / tüm branşlar */}
-            <View style={st.satir}>
-              {T.SEVIYELER.map((s) => (
-                <Chip key={s.id} label={`${s.simge} ${s.ad}`} active={kanal === s.id} onPress={() => setKanal(s.id)} />
-              ))}
-            </View>
-            <Pressable onPress={() => setUyelerAcik(true)} style={[st.uyeSerit, { backgroundColor: colors.card, borderColor: colors.border }]} accessibilityRole="button">
-              <View style={{ flexDirection: 'row' }}>
-                {uyeler.slice(0, 5).map((u, i) => (
-                  <View key={u.user_id} style={{ marginLeft: i ? -10 : 0, borderRadius: 16, borderWidth: 2, borderColor: colors.card }}>
-                    <Yuz foto={u.foto ? fotolar[u.foto] : null} avatar={u.avatar} size={28} colors={colors} />
-                  </View>
-                ))}
-              </View>
-              <View style={{ flex: 1, marginLeft: 10 }}>
-                <Text style={{ color: colors.text, fontWeight: '800', fontSize: font.small }} numberOfLines={1}>
-                  {kanal === 'turkiye' ? 'Bütün branşların öğretmenleri' : `${yerAdi(kanal)} ${bransAdi(benim.brans)} zümresi`}
-                </Text>
-                <Text style={{ color: colors.textMuted, fontSize: font.tiny }}>
-                  {uyeler.length >= 300 ? '300+' : uyeler.length} öğretmen · kimler var? ›
-                </Text>
-              </View>
-            </Pressable>
-
-            {/* Yazma kutusu: yalnız topluluğa katılınca; katılmamışsa ayarlara götüren kısa not */}
-            {!aktif ? (
-              <Pressable onPress={() => setProfilAcik(true)} style={[st.uyeSerit, { backgroundColor: colors.card, borderColor: colors.border }]} accessibilityRole="button">
-                <Text style={{ color: colors.textMuted, fontSize: font.small, flex: 1 }}>
-                  👀 Şu an yalnız okuyorsun; kimse seni görmüyor. Yazmak için ⚙️ Topluluk ayarları → <Text style={{ fontWeight: '800', color: colors.text }}>Topluluğa katıl</Text> ›
-                </Text>
-              </Pressable>
-            ) : (
-            <Card>
-              <TextInput
-                value={metin}
-                onChangeText={(v) => setMetin(v.slice(0, MAX))}
-                placeholder={kanal === 'turkiye' ? 'Bütün branşların öğretmenlerine yaz…' : `${seviye.ad} zümrene yaz…`}
-                placeholderTextColor={colors.textFaint}
-                multiline
-                style={[st.kutu, { color: colors.text, borderColor: colors.border, backgroundColor: colors.bgDolu || colors.bg }]}
-              />
-              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: spacing.xs }}>
-                <Text style={{ color: colors.textFaint, fontSize: font.tiny, flex: 1 }}>Öğrenci adı yazma · bağlantı ve resim paylaşılmaz · {metin.length}/{MAX}</Text>
-                <SmallButton title={gonderiyor ? '…' : 'Gönder'} filled disabled={gonderiyor || !metin.trim()} onPress={gonder} />
-              </View>
-            </Card>
-            )}
-
-            {hata ? <Text style={{ color: colors.danger, fontSize: font.small, marginVertical: spacing.sm }}>{hata}</Text> : null}
-            {yukleniyor ? <ActivityIndicator color={colors.accent} style={{ marginVertical: spacing.lg }} /> : null}
-            {!yukleniyor && !hata && !mesajlar.length ? (
-              <Text style={{ color: colors.textMuted, fontSize: font.small, textAlign: 'center', marginVertical: spacing.lg }}>{aktif ? 'Henüz mesaj yok. İlk mesajı sen yaz.' : 'Bu panoda henüz mesaj yok.'}</Text>
-            ) : null}
-
-            {mesajlar.map((m) => (
-              <Card key={m.id}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                  <Pressable onPress={() => setUye(m.user_id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }} accessibilityRole="button" accessibilityLabel={`${m.ad || 'Öğretmen'} profili`}>
-                    <Yuz foto={m.foto ? fotolar[m.foto] : null} avatar={m.avatar} size={40} colors={colors} />
-                    <View style={{ flex: 1 }}>
-                      <Text style={{ color: colors.text, fontWeight: '800', fontSize: font.small }} numberOfLines={1}>
-                        {m.ad || 'Öğretmen'}
-                        {m.benim ? <Text style={{ color: colors.textFaint, fontWeight: '600' }}> (sen)</Text> : null}
-                      </Text>
-                      <Text style={{ color: colors.textFaint, fontSize: font.tiny }} numberOfLines={1}>
-                        {kanal !== 'okul' && m.okul_adi ? `${m.okul_adi} · ` : ''}
-                        {kanal === 'turkiye' && m.brans ? `${bransAdi(m.brans)} · ` : ''}
-                        {kanal === 'turkiye' && m.il ? `${m.il} · ` : ''}
-                        {zaman(m.created_at)}
-                      </Text>
-                    </View>
-                  </Pressable>
-                  <Pressable onPress={() => setMenu(m)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Mesaj seçenekleri" style={{ paddingHorizontal: 6 }}>
-                    <Text style={{ color: colors.textMuted, fontSize: 18, fontWeight: '900' }}>⋯</Text>
-                  </Pressable>
-                </View>
-                <Text style={{ color: colors.text, fontSize: font.body, marginTop: spacing.sm, lineHeight: 22 }} selectable>{m.metin}</Text>
-              </Card>
-            ))}
-            {mesajlar.length ? <SmallButton title="↻ Yenile" onPress={akisiYukle} style={{ alignSelf: 'center', marginTop: spacing.sm }} /> : null}
-          </>
-        ) : null}
-      </ScrollView>
-
-      {menu ? (
-        <MesajMenusu
-          m={menu}
-          colors={colors}
-          onKapat={() => setMenu(null)}
-          onProfil={() => {
-            setMenu(null);
-            setUye(menu.user_id);
-          }}
-          onBitti={akisiYukle}
-        />
-      ) : null}
-      {kurulum ? (
-        <Kurulum
-          colors={colors}
-          benim={benim}
-          varsayilanBrans={branchId}
-          onKapat={() => setKurulum(false)}
-          onKaydet={async (p) => {
-            try {
-              await T.toplulukProfilKaydet(p);
-              setKurulum(false);
-              await benimiYukle();
-            } catch (e) {
-              notify('Kaydedilemedi', e.message);
-            }
-          }}
-        />
-      ) : null}
-      {uyelerAcik ? (
+  // Profil ve üye listesi pencereleri: sohbet açıksa onun İÇİNDE açılır (pencere üstüne pencere), değilse ekranda.
+  const ekPencereler = (
+    <>
+      {uyelerAcik && grup ? (
         <Uyeler
           colors={colors}
-          baslik={kanal === 'turkiye' ? 'Tüm branşlar · bütün öğretmenler' : `${yerAdi(kanal)} · ${bransAdi(benim.brans)} zümresi`}
-          uyeler={uyeler}
-          fotolar={fotolar}
+          baslik={`${grupAdi(grup)} · ${grupAciklama(grup)}`}
+          uyeler={grupUyeler}
           onSec={(u) => {
             setUyelerAcik(false);
             setUye(u.user_id);
@@ -469,36 +299,205 @@ export default function ToplulukScreen({ navigation }) {
           onKapat={() => setUye(null)}
           onMesaj={(o) => {
             setUye(null);
+            if (sohbet && sohbet.id === o.id) return;
+            setGrup(null);
+            setUyelerAcik(false);
             setSohbet(o);
           }}
-          onDegisti={akisiYukle}
+          onDegisti={listeyiYukle}
         />
       ) : null}
-      {sohbetlerAcik ? (
-        <Sohbetlerim
+    </>
+  );
+
+  const satirSon = (k) => {
+    const o = ozet[k];
+    if (!o) return listeYukleniyor ? 'Yükleniyor…' : '';
+    if (o.hata) return o.hata;
+    if (!o.son) return 'Henüz mesaj yok';
+    const kim = o.son.benim ? 'Sen' : (o.son.ad || 'Öğretmen').split(' ')[0];
+    return `${kim}: ${o.son.silindi ? '🚫 Bu mesaj silindi' : o.son.metin}`;
+  };
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <Header
+        title="Öğretmen topluluğu"
+        subtitle={tam ? `${bransAdi(benim.brans)} · ${benim.okulAdi || ''}` : kilitli ? 'Erişim askıda' : 'Zümreni belirle'}
+        onBack={() => navigation.goBack()}
+        right={
+          <Pressable onPress={() => setProfilAcik(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Topluluk ayarları">
+            <Text style={{ fontSize: 24 }}>⚙️</Text>
+          </Pressable>
+        }
+      />
+      <ScrollView contentContainerStyle={{ paddingBottom: spacing.xxl }} keyboardShouldPersistTaps="handled">
+        <View style={{ paddingHorizontal: spacing.md, paddingTop: spacing.sm }}>
+          {!benim && !hata ? <ActivityIndicator color={colors.accent} style={{ marginVertical: spacing.lg }} /> : null}
+          {!benim && hata ? (
+            <Card>
+              <Text style={{ color: colors.text, fontSize: font.body, fontWeight: '800' }}>
+                {hata === 'kurulu-degil' ? 'Topluluk bu sunucuda henüz açık değil' : 'Topluluk açılamadı'}
+              </Text>
+              <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 6 }}>
+                {hata === 'kurulu-degil' ? 'Topluluk şimdilik yalnız deneme sunucusunda çalışıyor.' : hata}
+              </Text>
+              <SmallButton title="↻ Yeniden dene" onPress={() => { setHata(''); benimiYukle(); }} style={{ marginTop: spacing.md, alignSelf: 'flex-start' }} />
+            </Card>
+          ) : null}
+          {kilitli ? (
+            <Card>
+              <Text style={{ color: colors.text, fontSize: font.body, fontWeight: '900' }}>⏸️ Topluluk erişimin askıda</Text>
+              <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 6 }}>
+                Topluluk yalnız öğretmenler için. Topluluğa katıldığın ilk 3 ayda uygulamayı (ders programı, plan, sınıf, evrak…) {benim.gerekenGun} farklı günde kullanman gerekiyordu; şu ana kadar {benim.kullanimGun} gün oldu. Uygulamayı kullanmaya devam et: {Math.max(1, benim.gerekenGun - benim.kullanimGun)} gün daha kullandığında erişimin kendiliğinden açılır.
+              </Text>
+            </Card>
+          ) : null}
+          {benim && !kilitli && !tam ? (
+            <Card>
+              <Text style={{ color: colors.text, fontSize: font.body, fontWeight: '900' }}>Zümreni belirle</Text>
+              <Text style={{ color: colors.textMuted, fontSize: font.small, marginTop: 4 }}>
+                Okulunu ve branşını seç. Okulundaki, ilçendeki ve ilindeki aynı branş öğretmenleriyle zümre gruplarında buluşursun.
+              </Text>
+              <SmallButton title="Okulumu ve branşımı seç" filled onPress={() => setKurulum(true)} style={{ marginTop: spacing.md, alignSelf: 'flex-start' }} />
+            </Card>
+          ) : null}
+          {tam && !aktif ? (
+            <Pressable onPress={() => setProfilAcik(true)} style={[st.uyeSerit, { backgroundColor: colors.card, borderColor: colors.border }]} accessibilityRole="button">
+              <Text style={{ color: colors.textMuted, fontSize: font.small, flex: 1 }}>
+                👀 Şu an yalnız okuyorsun; kimse seni görmüyor. Yazmak için ⚙️ Topluluk ayarları → <Text style={{ fontWeight: '800', color: colors.text }}>Topluluğa katıl</Text> ›
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
+
+        {tam ? (
+          <View style={[st.liste, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            {/* Gruplar (WhatsApp'taki grup satırları gibi) */}
+            {T.SEVIYELER.map((s, i) => {
+              const o = ozet[s.id] || {};
+              return (
+                <Pressable key={s.id} onPress={() => grubuAc(s.id)} style={({ pressed }) => [st.sohbetSatir, pressed ? { backgroundColor: colors.cardSoft } : null]} accessibilityRole="button" accessibilityLabel={`${grupAdi(s.id)} grubu${o.okunmamis ? `, ${o.okunmamis} okunmamış` : ''}`}>
+                  <GrupResmi tur={s.id} simge={s.simge} renk={GRUP_RENK[s.id]} size={50} />
+                  <View style={[st.sohbetOrta, i ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border } : null]}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                      <Text style={{ color: colors.text, fontSize: 16, fontWeight: '800', flex: 1 }} numberOfLines={1}>{grupAdi(s.id)}</Text>
+                      <Text style={{ color: o.okunmamis ? colors.accent : colors.textFaint, fontSize: 12, fontWeight: o.okunmamis ? '800' : '400' }}>{o.son ? listeZamani(o.son.created_at) : ''}</Text>
+                    </View>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 2 }}>
+                      <Text style={{ color: colors.textMuted, fontSize: 14, flex: 1 }} numberOfLines={1}>{satirSon(s.id)}</Text>
+                      {o.okunmamis ? (
+                        <View style={[st.rozetSabit, { backgroundColor: colors.accent }]}>
+                          <Text style={{ color: colors.onAccent || '#fff', fontSize: 11, fontWeight: '900' }}>{o.okunmamis > 99 ? '99+' : o.okunmamis}</Text>
+                        </View>
+                      ) : null}
+                    </View>
+                  </View>
+                </Pressable>
+              );
+            })}
+            {/* Birebir sohbetler */}
+            {aktif && sohbetListe.length ? (
+              <>
+                <Text style={[st.bolum, { color: colors.textFaint, borderTopColor: colors.border }]}>SOHBETLER</Text>
+                {sohbetListe.map((s, i) => (
+                  <Pressable
+                    key={s.diger}
+                    onPress={() => setSohbet({ id: s.diger, ad: s.ad, avatar: s.avatar, foto: s.foto ? sohbetFoto[s.foto] : null })}
+                    style={({ pressed }) => [st.sohbetSatir, pressed ? { backgroundColor: colors.cardSoft } : null]}
+                    accessibilityRole="button"
+                  >
+                    <Yuz foto={s.foto ? sohbetFoto[s.foto] : null} avatar={s.avatar} size={50} colors={colors} />
+                    <View style={[st.sohbetOrta, i ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border } : null]}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text style={{ color: colors.text, fontSize: 16, fontWeight: '800', flex: 1 }} numberOfLines={1}>{s.ad || 'Öğretmen'}</Text>
+                        <Text style={{ color: s.okunmamis ? colors.accent : colors.textFaint, fontSize: 12, fontWeight: s.okunmamis ? '800' : '400' }}>{listeZamani(s.son_at)}</Text>
+                      </View>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 2 }}>
+                        <Text style={{ color: colors.textMuted, fontSize: 14, flex: 1 }} numberOfLines={1}>
+                          {s.son_benim ? 'Sen: ' : ''}
+                          {s.son_metin === '-' ? '🚫 Bu mesaj silindi' : s.son_metin}
+                        </Text>
+                        {s.okunmamis ? (
+                          <View style={[st.rozetSabit, { backgroundColor: colors.accent }]}>
+                            <Text style={{ color: colors.onAccent || '#fff', fontSize: 11, fontWeight: '900' }}>{s.okunmamis}</Text>
+                          </View>
+                        ) : null}
+                      </View>
+                    </View>
+                  </Pressable>
+                ))}
+              </>
+            ) : null}
+          </View>
+        ) : null}
+      </ScrollView>
+
+      {grup ? (
+        <SohbetPenceresi
           colors={colors}
-          onKapat={() => {
-            setSohbetlerAcik(false);
-            okunmamisiYukle();
+          grup
+          baslik={{
+            ad: grupAdi(grup),
+            alt: grupUyeler.length
+              ? grupUyeler.length > 12
+                ? `${grupUyeler.length >= 300 ? '300+' : grupUyeler.length} öğretmen · grup bilgisi için dokun`
+                : grupUyeler.map((u) => (u.benim ? 'Sen' : (u.ad || 'Öğretmen').split(' ')[0])).join(', ')
+              : grupAciklama(grup),
+            tur: grup,
+            simge: (T.SEVIYELER.find((s) => s.id === grup) || {}).simge,
+            renk: GRUP_RENK[grup],
+            onPress: () => setUyelerAcik(true),
           }}
-          onSec={(o) => {
-            setSohbetlerAcik(false);
-            setSohbet(o);
+          yukle={() => grupYukle(grup)}
+          yazabilir={aktif}
+          yazamazNotu="👀 Yalnız okuyorsun. Yazmak için ⚙️ Topluluk ayarları → Topluluğa katıl"
+          onYazamazBas={() => {
+            grubuKapat();
+            setProfilAcik(true);
           }}
-        />
-      ) : null}
-      {sohbet ? (
-        <Sohbet
+          islev={() => ({ yanit: T.panoIslevVar && aktif, duzenle: T.panoIslevVar && aktif, bendenSil: T.panoIslevVar, herkestenSil: true, bildir: true, ozel: aktif })}
+          bildirMetni={BILDIR_METNI}
+          onGonder={(m, y) => T.toplulukYaz(grup, m, y)}
+          onDuzenle={(id, m) => T.toplulukDuzenle(id, m)}
+          onSil={(m, herkesten) => T.toplulukSil(m.id, herkesten)}
+          onBildir={async (m) => {
+            await T.toplulukBildir(m.id);
+            setTimeout(() => bildirildi('pano mesajı', m.id), 300);
+          }}
+          onProfil={(id) => setUye(id)}
+          onOzel={(m) => {
+            setGrup(null);
+            setSohbet({ id: m.user_id, ad: m.ad, avatar: m.avatar, foto: m.foto });
+          }}
+          sonGoruldu={grupAcilis}
+          onGoruldu={(ts) => grupGoruldu(grup, ts)}
+          bosMetin={aktif ? (grup === 'turkiye' ? 'Bu grupta bütün branşların öğretmenleri var. İlk mesajı sen yaz.' : 'Bu grupta zümrendeki öğretmenler var. İlk mesajı sen yaz.') : 'Bu grupta henüz mesaj yok.'}
+          onKapat={grubuKapat}
+        >
+          {ekPencereler}
+        </SohbetPenceresi>
+      ) : sohbet ? (
+        <Sohbet colors={colors} kisi={sohbet} onKapat={sohbetiKapat} onProfil={() => setUye(sohbet.id)}>
+          {ekPencereler}
+        </Sohbet>
+      ) : (
+        ekPencereler
+      )}
+      {kurulum ? (
+        <Kurulum
           colors={colors}
-          kisi={sohbet}
-          onKapat={() => {
-            setSohbet(null);
-            okunmamisiYukle();
-          }}
-          onProfil={() => {
-            const id = sohbet.id;
-            setSohbet(null);
-            setUye(id);
+          benim={benim}
+          varsayilanBrans={branchId}
+          onKapat={() => setKurulum(false)}
+          onKaydet={async (p) => {
+            try {
+              await T.toplulukProfilKaydet(p);
+              setKurulum(false);
+              await benimiYukle();
+            } catch (e) {
+              notify('Kaydedilemedi', e.message);
+            }
           }}
         />
       ) : null}
@@ -530,13 +529,12 @@ export default function ToplulukScreen({ navigation }) {
           onKapat={() => setProfilAcik(false)}
           onGizlendi={async () => {
             setProfilAcik(false);
-            setOkunmamis(0);
             await benimiYukle();
-            akisiYukle();
+            listeyiYukle();
           }}
           onDegisti={async () => {
             await benimiYukle();
-            akisiYukle();
+            listeyiYukle();
           }}
         />
       ) : null}
@@ -554,47 +552,6 @@ function Pencere({ colors, onKapat, children, kapatDisari = true }) {
         </Pressable>
       </Pressable>
     </Modal>
-  );
-}
-
-// ⋯ menüsü: Profili gör; kendi mesajında Sil; başkasınınkinde Bildir, Profili bildir, Engelle.
-function MesajMenusu({ m, colors, onKapat, onProfil, onBitti }) {
-  const isle = (baslik, mesaj, ok, fn) =>
-    confirmAction({
-      title: baslik,
-      message: mesaj,
-      ok,
-      destructive: true,
-      onOk: async () => {
-        onKapat();
-        try {
-          await fn();
-          await onBitti();
-        } catch (e) {
-          notify('Olmadı', e.message);
-        }
-      },
-    });
-  const secenekler = [
-    { ad: '👤 Profili gör', fn: onProfil },
-    ...(m.benim
-      ? [{ ad: '🗑 Mesajımı sil', fn: () => isle('Mesajı sil', 'Mesajın topluluktan kalkar.', 'Sil', () => T.toplulukSil(m.id)) }]
-      : [
-          { ad: '🚩 Mesajı bildir', fn: () => isle('Mesajı bildir', BILDIR_METNI, 'Bildir', async () => { await T.toplulukBildir(m.id); setTimeout(() => bildirildi('pano mesajı', m.id), 300); }) },
-          { ad: `⛔ ${m.ad || 'Bu öğretmeni'} engelle`, fn: () => isle('Engelle', 'Bu öğretmenin mesajlarını artık görmezsin, o da seninkileri görmez; birbirinize mesaj gönderemezsiniz. Topluluk profilinden geri açabilirsin.', 'Engelle', () => T.toplulukEngelle(m.user_id)) },
-        ]),
-  ];
-  return (
-    <Pencere colors={colors} onKapat={onKapat}>
-      {secenekler.map((s) => (
-        <Pressable key={s.ad} onPress={s.fn} style={[st.menuSatir, { borderBottomColor: colors.border }]} accessibilityRole="button">
-          <Text style={{ color: colors.text, fontSize: font.body, fontWeight: '700' }}>{s.ad}</Text>
-        </Pressable>
-      ))}
-      <Pressable onPress={onKapat} style={st.menuSatir} accessibilityRole="button">
-        <Text style={{ color: colors.textMuted, fontSize: font.body }}>Vazgeç</Text>
-      </Pressable>
-    </Pencere>
   );
 }
 
@@ -704,7 +661,11 @@ function Kurulum({ colors, benim, varsayilanBrans, onKapat, onKaydet }) {
 }
 
 // Zümredeki öğretmenler.
-function Uyeler({ colors, baslik, uyeler, fotolar, onSec, onKapat }) {
+function Uyeler({ colors, baslik, uyeler, onSec, onKapat }) {
+  const [fotolar, setFotolar] = useState({});
+  useEffect(() => {
+    T.fotoAdresleri(uyeler.map((u) => u.foto)).then(setFotolar).catch(() => {});
+  }, [uyeler]);
   return (
     <Pencere colors={colors} onKapat={onKapat}>
       <Text style={{ color: colors.text, fontSize: font.body, fontWeight: '900', padding: spacing.md, paddingBottom: spacing.xs }}>{baslik}</Text>
@@ -812,334 +773,33 @@ function UyeProfili({ colors, userId, benimId, katildi, fotoAdresi, onKapat, onM
   );
 }
 
-// Sohbetlerim: karşı taraf başına son mesaj + okunmamış sayısı.
-function Sohbetlerim({ colors, onKapat, onSec }) {
-  const [liste, setListe] = useState(null);
-  const [fotolar, setFotolar] = useState({});
-  useEffect(() => {
-    (async () => {
-      try {
-        const l = await T.sohbetlerim();
-        setListe(l);
-        const a = await T.fotoAdresleri(l.map((x) => x.foto));
-        setFotolar(a);
-      } catch (e) {
-        setListe([]);
-        notify('Sohbetler açılamadı', e.message);
-      }
-    })();
-  }, []);
-  return (
-    <Pencere colors={colors} onKapat={onKapat}>
-      <Text style={{ color: colors.text, fontSize: font.body, fontWeight: '900', padding: spacing.md }}>✉️ Sohbetlerim</Text>
-      <ScrollView style={{ maxHeight: 460 }}>
-        {!liste ? <ActivityIndicator color={colors.accent} style={{ margin: spacing.md }} /> : null}
-        {liste && !liste.length ? (
-          <Text style={{ color: colors.textMuted, fontSize: font.small, paddingHorizontal: spacing.md, paddingBottom: spacing.md }}>
-            Henüz sohbetin yok. Bir öğretmenin adına dokun, profilinden "Mesaj gönder" de.
-          </Text>
-        ) : null}
-        {(liste || []).map((s) => (
-          <Pressable key={s.diger} onPress={() => onSec({ id: s.diger, ad: s.ad, avatar: s.avatar, foto: s.foto ? fotolar[s.foto] : null })} style={[st.uyeSatir, { borderTopColor: colors.border }]} accessibilityRole="button">
-            <Yuz foto={s.foto ? fotolar[s.foto] : null} avatar={s.avatar} size={40} colors={colors} />
-            <View style={{ flex: 1, marginLeft: 10 }}>
-              <Text style={{ color: colors.text, fontWeight: s.okunmamis ? '900' : '700', fontSize: font.small }} numberOfLines={1}>{s.ad || 'Öğretmen'}</Text>
-              <Text style={{ color: s.okunmamis ? colors.text : colors.textFaint, fontSize: font.tiny }} numberOfLines={1}>
-                {s.son_benim ? 'Sen: ' : ''}
-                {s.son_metin}
-              </Text>
-            </View>
-            <View style={{ alignItems: 'flex-end', gap: 4 }}>
-              <Text style={{ color: colors.textFaint, fontSize: 10 }}>{zaman(s.son_at)}</Text>
-              {s.okunmamis ? (
-                <View style={[st.rozetSabit, { backgroundColor: colors.danger }]}>
-                  <Text style={{ color: '#fff', fontSize: 10, fontWeight: '900' }}>{s.okunmamis}</Text>
-                </View>
-              ) : null}
-            </View>
-          </Pressable>
-        ))}
-      </ScrollView>
-      <SmallButton title="Kapat" onPress={onKapat} style={{ alignSelf: 'flex-end', margin: spacing.md }} />
-    </Pencere>
+// Birebir sohbet: WhatsApp gibi ortak pencere (SohbetPenceresi). Başlığa dokununca profil (sohbetin içinde açılır).
+function Sohbet({ colors, kisi, onKapat, onProfil, children }) {
+  const yukle = useCallback(
+    async () => (await T.sohbetMesajlari(kisi.id)).map((m) => ({ ...m, user_id: m.benim ? 'ben' : kisi.id, ad: m.benim ? 'Sen' : kisi.ad, yanit_ad: m.yanit_benim ? 'Sen' : kisi.ad })),
+    [kisi.id, kisi.ad]
   );
-}
-
-// Birebir sohbet penceresi (tam ekran, WhatsApp gibi): mesajı SAĞA KAYDIR → yanıtla; BASILI TUT → menü
-// (Yanıtla, Kopyala, Düzenle (kendi mesajı, ilk 15 dk), Benden sil, Herkesten sil (kendi mesajı), Bildir (gelen)).
-// Alıntıya dokununca o mesaja kayar. Açıkken 8 sn'de bir yenilenir (anlık bağlantı yok — basit tutuldu).
-const DUZENLEME_DK = 15;
-
-// Sağa kaydırılabilen mesaj satırı: 60 px'i geçince bırakınca yanıtla.
-function KaydirSatir({ children, onYanitla, colors }) {
-  const x = useRef(new Animated.Value(0)).current;
-  const pan = useMemo(
-    () =>
-      PanResponder.create({
-        onMoveShouldSetPanResponder: (_, g) => g.dx > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
-        onMoveShouldSetPanResponderCapture: (_, g) => g.dx > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
-        onPanResponderTerminationRequest: () => false,
-        onPanResponderMove: (_, g) => x.setValue(Math.max(0, Math.min(g.dx, 90))),
-        onPanResponderRelease: (_, g) => {
-          if (g.dx > 60) onYanitla();
-          Animated.spring(x, { toValue: 0, useNativeDriver: false, bounciness: 6 }).start();
-        },
-        onPanResponderTerminate: () => Animated.spring(x, { toValue: 0, useNativeDriver: false }).start(),
-      }),
-    [onYanitla, x]
-  );
-  const ok = x.interpolate({ inputRange: [0, 60], outputRange: [0, 1], extrapolate: 'clamp' });
   return (
-    <View {...pan.panHandlers}>
-      <Animated.Text style={{ position: 'absolute', left: 4, top: '35%', fontSize: 18, color: colors.textMuted, opacity: ok }}>↩</Animated.Text>
-      <Animated.View style={{ transform: [{ translateX: x }] }}>{children}</Animated.View>
-    </View>
-  );
-}
-
-function Sohbet({ colors, kisi, onKapat, onProfil }) {
-  const insets = useSafeAreaInsets();
-  const [mesajlar, setMesajlar] = useState(null);
-  const [metin, setMetin] = useState('');
-  const [gonderiyor, setGonderiyor] = useState(false);
-  const [hata, setHata] = useState('');
-  const [yanit, setYanit] = useState(null); // yanıtlanan mesaj
-  const [duzenle, setDuzenle] = useState(null); // düzenlenen mesaj
-  const [menu, setMenu] = useState(null); // basılı tutulan mesaj
-  const [vurgu, setVurgu] = useState(null);
-  const kaydir = useRef(null);
-  const kutu = useRef(null);
-  const konum = useRef({});
-  const sonaKay = useRef(true);
-  const yukle = useCallback(async () => {
-    try {
-      setMesajlar(await T.sohbetMesajlari(kisi.id));
-      setHata('');
-    } catch (e) {
-      setHata(e.message);
-      setMesajlar((m) => m || []);
-    }
-  }, [kisi.id]);
-  useEffect(() => {
-    yukle();
-    const z = setInterval(yukle, 8000);
-    return () => clearInterval(z);
-  }, [yukle]);
-  const odakla = () => setTimeout(() => kutu.current && kutu.current.focus(), 50);
-  const yanitla = useCallback((m) => {
-    if (m.silindi) return;
-    setDuzenle(null);
-    setYanit(m);
-    odakla();
-  }, []);
-  const gonder = async () => {
-    const m = metin.trim();
-    if (!m) return;
-    setGonderiyor(true);
-    try {
-      if (duzenle) await T.sohbetDuzenle(duzenle.id, m);
-      else await T.sohbetGonder(kisi.id, m, yanit && yanit.id);
-      setMetin('');
-      setYanit(null);
-      setDuzenle(null);
-      sonaKay.current = true;
-      await yukle();
-    } catch (e) {
-      notify(duzenle ? 'Düzenlenemedi' : 'Gönderilemedi', e.message);
-    }
-    setGonderiyor(false);
-  };
-  const islem = async (f) => {
-    setMenu(null);
-    try {
-      await f();
-      sonaKay.current = false;
-      await yukle();
-    } catch (e) {
-      notify('Olmadı', e.message);
-    }
-  };
-  const bildir = (m) =>
-    confirmAction({
-      title: 'Mesajı bildir',
-      message: BILDIR_METNI,
-      ok: 'Bildir',
-      destructive: true,
-      onOk: async () => {
-        setMenu(null);
-        try {
-          await T.sohbetBildir(m.id);
-          onKapat(); // bildirince karşılıklı engel: sohbet kapanır
-          setTimeout(() => bildirildi('sohbet mesajı', m.id), 300);
-        } catch (e) {
-          notify('Olmadı', e.message);
-        }
-      },
-    });
-  const herkestenSil = (m) =>
-    confirmAction({
-      title: 'Herkesten silinsin mi?',
-      message: 'Mesaj iki taraftan da silinir; yerinde "Bu mesaj silindi" yazar.',
-      ok: 'Herkesten sil',
-      destructive: true,
-      onOk: () => islem(() => T.sohbetSil(m.id, true)),
-    });
-  const bendenSil = (m) =>
-    confirmAction({
-      title: 'Benden silinsin mi?',
-      message: 'Mesaj yalnız senin ekranından kalkar; karşı taraf görmeye devam eder.',
-      ok: 'Benden sil',
-      destructive: true,
-      onOk: () => islem(() => T.sohbetSil(m.id, false)),
-    });
-  const duzenlenir = (m) => m && m.benim && !m.silindi && Date.now() - new Date(m.created_at).getTime() < DUZENLEME_DK * 60000;
-  const alintiyaGit = (id) => {
-    const y = konum.current[id];
-    if (y == null || !kaydir.current) return;
-    kaydir.current.scrollTo({ y: Math.max(0, y - 80), animated: true });
-    setVurgu(id);
-    setTimeout(() => setVurgu(null), 1500);
-  };
-
-  const balon = (m) => {
-    const ben = m.benim;
-    const yazi = ben ? colors.onAccent : colors.text;
-    const soluk = ben ? colors.onAccent : colors.textFaint;
-    return (
-      <View key={m.id} onLayout={(e) => (konum.current[m.id] = e.nativeEvent.layout.y)} style={{ alignItems: ben ? 'flex-end' : 'flex-start' }}>
-        <KaydirSatir colors={colors} onYanitla={() => yanitla(m)}>
-          <Pressable
-            onLongPress={() => setMenu(m)}
-            delayLongPress={350}
-            style={[
-              st.balon,
-              { maxWidth: 300 },
-              ben ? { backgroundColor: colors.accent } : { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 },
-              vurgu === m.id ? { borderWidth: 2, borderColor: colors.warning || '#F2B705' } : null,
-            ]}
-            accessibilityHint="Seçenekler için basılı tut, yanıtlamak için sağa kaydır"
-          >
-            {m.yanit_metin ? (
-              <Pressable onPress={() => alintiyaGit(m.yanit_id)} style={[st.alinti, { borderLeftColor: ben ? colors.onAccent : colors.accent, backgroundColor: ben ? 'rgba(255,255,255,0.18)' : colors.cardSoft || colors.bg }]}>
-                <Text style={{ color: ben ? colors.onAccent : colors.accent, fontSize: 11, fontWeight: '800' }}>{m.yanit_benim ? 'Sen' : kisi.ad || 'Öğretmen'}</Text>
-                <Text style={{ color: yazi, fontSize: font.small, opacity: 0.85 }} numberOfLines={2}>{m.yanit_metin}</Text>
-              </Pressable>
-            ) : null}
-            {m.silindi ? (
-              <Text style={{ color: soluk, fontSize: font.body, fontStyle: 'italic', opacity: 0.8 }}>🚫 Bu mesaj silindi</Text>
-            ) : (
-              <Text style={{ color: yazi, fontSize: font.body }}>{m.metin}</Text>
-            )}
-            <Text style={{ color: soluk, opacity: 0.8, fontSize: 10, marginTop: 2, alignSelf: 'flex-end' }}>
-              {m.duzenlendi && !m.silindi ? 'düzenlendi · ' : ''}
-              {saat(m.created_at)}
-              {ben && !m.silindi ? (m.okundu ? '  ✓✓' : '  ✓') : ''}
-            </Text>
-          </Pressable>
-        </KaydirSatir>
-      </View>
-    );
-  };
-
-  return (
-    <Modal animationType="slide" visible onRequestClose={onKapat}>
-      <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bgDolu || colors.bg, paddingTop: insets.top, paddingBottom: insets.bottom }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View style={[st.sohbetBas, { borderBottomColor: colors.border, backgroundColor: colors.card }]}>
-          <Pressable onPress={onKapat} hitSlop={10} accessibilityRole="button" accessibilityLabel="Geri" style={{ paddingHorizontal: 6 }}>
-            <Text style={{ color: colors.accent, fontSize: 22, fontWeight: '900' }}>‹</Text>
-          </Pressable>
-          <Pressable onPress={onProfil} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }} accessibilityRole="button" accessibilityLabel={`${kisi.ad || 'Öğretmen'} profili`}>
-            <Yuz foto={kisi.foto} avatar={kisi.avatar} size={36} colors={colors} />
-            <Text style={{ color: colors.text, fontWeight: '900', fontSize: font.body, flex: 1 }} numberOfLines={1}>{kisi.ad || 'Öğretmen'}</Text>
-          </Pressable>
-        </View>
-        <View style={{ flex: 1 }}>
-        <SohbetDeseni zemin={colors.bgDolu || colors.bg} renk={colors.text} vurgu={colors.accent} />
-        <ScrollView
-          ref={kaydir}
-          style={{ flex: 1 }}
-          contentContainerStyle={{ padding: spacing.md, gap: 6 }}
-          onContentSizeChange={() => {
-            if (sonaKay.current && kaydir.current) kaydir.current.scrollToEnd({ animated: false });
-          }}
-          keyboardShouldPersistTaps="handled"
-        >
-          {!mesajlar ? <ActivityIndicator color={colors.accent} /> : null}
-          {mesajlar && !mesajlar.length ? <Text style={{ color: colors.textMuted, fontSize: font.small, textAlign: 'center', marginTop: spacing.lg }}>İlk mesajı yaz. Bu sohbeti yalnız ikiniz görürsünüz.</Text> : null}
-          {(mesajlar || []).map(balon)}
-          {hata ? <Text style={{ color: colors.danger, fontSize: font.small }}>{hata}</Text> : null}
-        </ScrollView>
-        </View>
-        {yanit || duzenle ? (
-          <View style={[st.yanitCubuk, { backgroundColor: colors.card, borderTopColor: colors.border }]}>
-            <View style={[st.alinti, { flex: 1, borderLeftColor: colors.accent, backgroundColor: colors.cardSoft || colors.bg, marginBottom: 0 }]}>
-              <Text style={{ color: colors.accent, fontSize: 11, fontWeight: '800' }}>{duzenle ? '✏️ Mesajı düzenliyorsun' : `↩ ${yanit.benim ? 'Kendine' : kisi.ad || 'Öğretmen'} yanıt`}</Text>
-              <Text style={{ color: colors.textMuted, fontSize: font.small }} numberOfLines={2}>{(duzenle || yanit).metin}</Text>
-            </View>
-            <Pressable
-              onPress={() => {
-                if (duzenle) setMetin('');
-                setYanit(null);
-                setDuzenle(null);
-              }}
-              hitSlop={10}
-              accessibilityRole="button"
-              accessibilityLabel="Vazgeç"
-              style={{ padding: 8 }}
-            >
-              <Text style={{ color: colors.textMuted, fontSize: 18, fontWeight: '900' }}>✕</Text>
-            </Pressable>
-          </View>
-        ) : null}
-        <View style={[st.sohbetAlt, { borderTopColor: colors.border, backgroundColor: colors.card }]}>
-          <TextInput
-            ref={kutu}
-            value={metin}
-            onChangeText={(v) => setMetin(v.slice(0, MAX))}
-            placeholder="Mesaj yaz…"
-            placeholderTextColor={colors.textFaint}
-            multiline
-            style={[st.sohbetKutu, { color: colors.text, borderColor: colors.border, backgroundColor: colors.bgDolu || colors.bg }]}
-          />
-          <SmallButton title={gonderiyor ? '…' : duzenle ? 'Kaydet' : 'Gönder'} filled disabled={gonderiyor || !metin.trim()} onPress={gonder} />
-        </View>
-      </KeyboardAvoidingView>
-
-      {/* Basılı tutunca açılan menü */}
-      <Modal transparent visible={!!menu} animationType="fade" onRequestClose={() => setMenu(null)}>
-        <Pressable style={st.menuArka} onPress={() => setMenu(null)}>
-          {menu ? (
-            <Pressable style={[st.menuKutu, { backgroundColor: colors.card, borderColor: colors.border }]} onPress={() => {}}>
-              <Text style={{ color: colors.textMuted, fontSize: font.small, marginBottom: spacing.sm }} numberOfLines={3}>
-                {menu.silindi ? 'Bu mesaj silindi' : menu.metin}
-              </Text>
-              {[
-                !menu.silindi && { t: '↩  Yanıtla', f: () => { const m = menu; setMenu(null); yanitla(m); } },
-                !menu.silindi && {
-                  t: '📋  Kopyala',
-                  f: async () => {
-                    const m = menu;
-                    setMenu(null);
-                    const ok = await kopyala(m.metin);
-                    if (!ok) notify('Kopyalanamadı', 'Metni elle seçip kopyalayabilirsin.');
-                  },
-                },
-                duzenlenir(menu) && { t: '✏️  Düzenle', f: () => { const m = menu; setMenu(null); setYanit(null); setDuzenle(m); setMetin(m.metin); odakla(); } },
-                { t: '🗑️  Benden sil', f: () => { const m = menu; setMenu(null); bendenSil(m); }, kirmizi: true },
-                menu.benim && !menu.silindi && { t: '🗑️  Herkesten sil', f: () => { const m = menu; setMenu(null); herkestenSil(m); }, kirmizi: true },
-                !menu.benim && !menu.silindi && { t: '🚩  Bildir', f: () => { const m = menu; setMenu(null); bildir(m); }, kirmizi: true },
-              ]
-                .filter(Boolean)
-                .map((s) => (
-                  <Pressable key={s.t} onPress={s.f} style={[st.menuSatir, { paddingHorizontal: 0, borderBottomColor: colors.border }]} accessibilityRole="button">
-                    <Text style={{ color: s.kirmizi ? colors.danger || '#C0392B' : colors.text, fontSize: font.body, fontWeight: '700' }}>{s.t}</Text>
-                  </Pressable>
-                ))}
-            </Pressable>
-          ) : null}
-        </Pressable>
-      </Modal>
-    </Modal>
+    <SohbetPenceresi
+      colors={colors}
+      baslik={{ ad: kisi.ad || 'Öğretmen', alt: 'profil için dokun', avatar: kisi.avatar, foto: kisi.foto, onPress: onProfil }}
+      yukle={yukle}
+      islev={{ yanit: true, duzenle: true, bendenSil: true, herkestenSil: true, bildir: true }}
+      bildirMetni={BILDIR_METNI}
+      onGonder={(m, y) => T.sohbetGonder(kisi.id, m, y)}
+      onDuzenle={(id, m) => T.sohbetDuzenle(id, m)}
+      onSil={(m, herkesten) => T.sohbetSil(m.id, herkesten)}
+      onBildir={async (m) => {
+        await T.sohbetBildir(m.id);
+        onKapat(); // bildirince karşılıklı engel: sohbet kapanır
+        setTimeout(() => bildirildi('sohbet mesajı', m.id), 300);
+      }}
+      onProfil={onProfil}
+      bosMetin="Mesajı yaz. Bu sohbeti yalnız ikiniz görürsünüz."
+      onKapat={onKapat}
+    >
+      {children}
+    </SohbetPenceresi>
   );
 }
 
@@ -1279,10 +939,13 @@ function ProfilPenceresi({ colors, userId, avatar, benim, fotoUrl, onKurulum, on
         </Pressable>
         <View style={[st.menuSatir, { borderBottomColor: colors.border, paddingHorizontal: 0, flexDirection: 'row', alignItems: 'center' }]}>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.text, fontSize: font.small, fontWeight: '700' }}>🔕 Mesaja kapalı</Text>
-            <Text style={{ color: colors.textFaint, fontSize: font.tiny, marginTop: 2 }}>Açıksa kimse sana yeni sohbet mesajı gönderemez.</Text>
+            <Text style={{ color: colors.text, fontSize: font.small, fontWeight: '700' }}>💬 Mesaj</Text>
+            <Text style={{ color: kapali ? colors.danger || '#C0392B' : colors.textFaint, fontSize: font.tiny, marginTop: 2 }}>
+              {kapali ? 'Kapalı: kimse sana yeni birebir mesaj gönderemez.' : 'Açık: öğretmenler sana birebir mesaj gönderebilir.'}
+            </Text>
           </View>
-          <Switch value={kapali} onValueChange={kapaliDegis} trackColor={{ true: colors.accent }} />
+          {/* Olumlu soru: anahtar AÇIK = mesaj alınır ("Mesaja kapalı" + açık anahtar ters okunuyordu, 2026-12-13). Sunucuda yine mesaj_kapali. */}
+          <Switch value={!kapali} onValueChange={(v) => kapaliDegis(!v)} trackColor={{ true: colors.accent, false: colors.border }} />
         </View>
         <Pressable
           onPress={async () => {
@@ -1327,21 +990,15 @@ function ProfilPenceresi({ colors, userId, avatar, benim, fotoUrl, onKurulum, on
 }
 
 const st = StyleSheet.create({
-  satir: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: spacing.sm },
-  kutu: { minHeight: 70, borderWidth: 1, borderRadius: radius.sm, padding: spacing.sm, fontSize: font.body, textAlignVertical: 'top' },
   ort: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center', padding: spacing.md },
   pencere: { width: '100%', maxWidth: 440, borderRadius: radius.md, borderWidth: 1, overflow: 'hidden' },
   menuSatir: { paddingVertical: 14, paddingHorizontal: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth },
   uyeSerit: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: radius.md, padding: spacing.sm, marginBottom: spacing.sm },
   uyeSatir: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, paddingHorizontal: spacing.md, borderTopWidth: StyleSheet.hairlineWidth },
-  rozet: { position: 'absolute', top: -4, right: -8, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center' },
-  rozetSabit: { minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center' },
-  balon: { maxWidth: '80%', borderRadius: 14, paddingVertical: 8, paddingHorizontal: 12 },
-  alinti: { borderLeftWidth: 3, borderRadius: 6, paddingVertical: 4, paddingHorizontal: 8, marginBottom: 4 },
-  yanitCubuk: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.sm, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth },
-  menuArka: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'center', alignItems: 'center', padding: spacing.lg },
-  menuKutu: { width: '100%', maxWidth: 360, borderRadius: radius.md || 14, borderWidth: 1, padding: spacing.md },
-  sohbetBas: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth },
-  sohbetAlt: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, padding: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth },
-  sohbetKutu: { flex: 1, maxHeight: 120, minHeight: 40, borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 8, fontSize: font.body },
+  rozetSabit: { minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center', marginLeft: 8 },
+  // Sohbet listesi (WhatsApp gibi): resim + ad / son mesaj, sağda saat ve okunmamış sayısı
+  liste: { marginHorizontal: spacing.md, marginTop: spacing.xs, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md, overflow: 'hidden' },
+  sohbetSatir: { flexDirection: 'row', alignItems: 'center', paddingLeft: spacing.md },
+  sohbetOrta: { flex: 1, marginLeft: 12, paddingVertical: 12, paddingRight: spacing.md },
+  bolum: { fontSize: 12, fontWeight: '800', letterSpacing: 0.5, paddingHorizontal: spacing.md, paddingTop: spacing.md, paddingBottom: 6, borderTopWidth: StyleSheet.hairlineWidth },
 });

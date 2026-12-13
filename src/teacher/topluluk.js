@@ -53,9 +53,27 @@ export const toplulukKurallariKabul = () => rpc('topluluk_kurallari_kabul');
 // Aktif et (kuralların kabulü de sayılır) / topluluktan çık (profil, mesajlar, sohbetler gizlenir, silinmez).
 export const toplulukAktifEt = (aktif) => rpc('topluluk_aktif_et', { p_aktif: !!aktif });
 export const aktifDegilMi = (e) => /aktif-degil/.test(String((e && e.message) || e || ''));
-export const toplulukAkis = async (kanal, once = null) => (await rpc('topluluk_akis', { p_kanal: kanal, p_once: once, p_limit: 50 })) || [];
-export const toplulukYaz = (kanal, metin) => rpc('topluluk_yaz', { p_kanal: kanal, p_metin: metin });
-export const toplulukSil = (id) => rpc('topluluk_sil', { p_id: id });
+// Grup (pano) mesajları WhatsApp gibi: yanıt, düzenle, benden / herkesten sil (migration 20261213000000).
+// Sunucuda yeni işlevler yoksa (PGRST202) eski akışa düşülür; o zaman bu üç seçenek görünmez (panoIslevVar = false).
+const fonksiyonYok = (e) => /PGRST202|Could not find the function/.test(String((e && (e.code || '') + ' ' + (e.message || '')) || ''));
+export let panoIslevVar = true;
+export const toplulukAkis = async (kanal, once = null, limit = 50) => {
+  if (panoIslevVar) {
+    try {
+      return (await rpc('topluluk_akis2', { p_kanal: kanal, p_once: once, p_limit: limit })) || [];
+    } catch (e) {
+      if (!fonksiyonYok(e)) throw e;
+      panoIslevVar = false;
+    }
+  }
+  return (await rpc('topluluk_akis', { p_kanal: kanal, p_once: once, p_limit: limit })) || [];
+};
+export const toplulukYaz = (kanal, metin, yanit = null) =>
+  panoIslevVar ? rpc('topluluk_yaz2', { p_kanal: kanal, p_metin: metin, p_yanit: yanit || null }) : rpc('topluluk_yaz', { p_kanal: kanal, p_metin: metin });
+// Herkesten sil: yeni sunucuda yerinde "Bu mesaj silindi" kalır; eskide mesaj kalkar.
+export const toplulukSil = (id, herkesten = true) =>
+  panoIslevVar ? rpc('topluluk_pano_sil', { p_id: id, p_herkesten: !!herkesten }) : rpc('topluluk_sil', { p_id: id });
+export const toplulukDuzenle = (id, metin) => rpc('topluluk_pano_duzenle', { p_id: id, p_metin: metin });
 export const toplulukUyeler = async (kanal) => (await rpc('topluluk_uyeler', { p_kanal: kanal })) || [];
 export const toplulukUye = async (userId) => tek(await rpc('topluluk_uye', { p_user: userId })) || null;
 export const toplulukBildir = (mesajId, neden) => rpc('topluluk_bildir', { p_mesaj: mesajId, p_neden: neden || null });
