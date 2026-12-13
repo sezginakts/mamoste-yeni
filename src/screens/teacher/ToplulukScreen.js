@@ -71,6 +71,8 @@ export default function ToplulukScreen({ navigation }) {
   const [grup, setGrup] = useState(null); // açık grup sohbeti (kanal)
   const [grupAcilis, setGrupAcilis] = useState(null); // açılıştaki "son görülen" (okunmamış çizgisi için)
   const [grupUyeler, setGrupUyeler] = useState([]);
+  const [grupIsimsiz, setGrupIsimsiz] = useState([]); // [{ il, brans, sayi }] — yalnız il zümresi ve Tüm branşlar
+  const isimsizSayi = grupIsimsiz.reduce((t, x) => t + (x.sayi || 0), 0);
   const [kurulum, setKurulum] = useState(false);
   const [profilAcik, setProfilAcik] = useState(false);
   const [uyelerAcik, setUyelerAcik] = useState(false);
@@ -162,10 +164,12 @@ export default function ToplulukScreen({ navigation }) {
   const grubuAc = (k) => {
     setGrupAcilis(goruldu.current[k] || null);
     setGrupUyeler([]);
+    setGrupIsimsiz([]);
     setGrup(k);
     T.toplulukUyeler(k)
       .then((u) => setGrupUyeler(u))
       .catch(() => {});
+    T.isimsizler(k).then(setGrupIsimsiz);
   };
   const grubuKapat = () => {
     setGrup(null);
@@ -234,6 +238,7 @@ export default function ToplulukScreen({ navigation }) {
           colors={colors}
           baslik={`${grupAdi(grup)} · ${grupAciklama(grup)}`}
           uyeler={grupUyeler}
+          isimsiz={grupIsimsiz}
           onSec={(u) => {
             setUyelerAcik(false);
             setUye(u.user_id);
@@ -392,10 +397,13 @@ export default function ToplulukScreen({ navigation }) {
           baslik={{
             ad: grupAdi(grup),
             alt: grupUyeler.length
-              ? grupUyeler.length > 12
-                ? `${grupUyeler.length >= 300 ? '300+' : grupUyeler.length} öğretmen · grup bilgisi için dokun`
-                : grupUyeler.map((u) => (u.benim ? 'Sen' : (u.ad || 'Öğretmen').split(' ')[0])).join(', ')
-              : grupAciklama(grup),
+              ? (grupUyeler.length > 12
+                  ? `${grupUyeler.length >= 300 ? '300+' : grupUyeler.length} öğretmen · grup bilgisi için dokun`
+                  : grupUyeler.map((u) => (u.benim ? 'Sen' : (u.ad || 'Öğretmen').split(' ')[0])).join(', ')) +
+                (isimsizSayi ? ` +${isimsizSayi} öğretmen` : '')
+              : isimsizSayi
+                ? `${isimsizSayi} öğretmen · grup bilgisi için dokun`
+                : grupAciklama(grup),
             tur: grup,
             simge: (T.SEVIYELER.find((s) => s.id === grup) || {}).simge,
             renk: GRUP_RENK[grup],
@@ -611,7 +619,10 @@ function Kurulum({ colors, benim, ilk, varsayilanBrans, onKapat, onKaydet }) {
 }
 
 // Zümredeki öğretmenler.
-function Uyeler({ colors, baslik, uyeler, onSec, onKapat }) {
+// isimsiz: topluluğa henüz girmemiş, uygulamayı kullanan öğretmenler — ad / okul / fotoğraf yok, dokunulmaz (il zümresi ve Tüm branşlar).
+function Uyeler({ colors, baslik, uyeler, isimsiz = [], onSec, onKapat }) {
+  const isimsizToplam = isimsiz.reduce((t, x) => t + (x.sayi || 0), 0);
+  const isimsizSatirlar = isimsiz.flatMap((x) => Array.from({ length: Math.min(x.sayi || 0, 50) }, (_, i) => ({ k: `${x.il}|${x.brans}|${i}`, il: x.il, brans: x.brans })));
   const [fotolar, setFotolar] = useState({});
   useEffect(() => {
     T.fotoAdresleri(uyeler.map((u) => u.foto)).then(setFotolar).catch(() => {});
@@ -619,7 +630,7 @@ function Uyeler({ colors, baslik, uyeler, onSec, onKapat }) {
   return (
     <Pencere colors={colors} onKapat={onKapat}>
       <Text style={{ color: colors.text, fontSize: font.body, fontWeight: '900', padding: spacing.md, paddingBottom: spacing.xs }}>{baslik}</Text>
-      <Text style={{ color: colors.textMuted, fontSize: font.tiny, paddingHorizontal: spacing.md, marginBottom: spacing.xs }}>{uyeler.length} öğretmen · dokun, profilini gör</Text>
+      <Text style={{ color: colors.textMuted, fontSize: font.tiny, paddingHorizontal: spacing.md, marginBottom: spacing.xs }}>{uyeler.length + isimsizToplam} öğretmen · dokun, profilini gör</Text>
       <ScrollView style={{ maxHeight: 460 }}>
         {uyeler.map((u) => (
           <Pressable key={u.user_id} onPress={() => onSec(u)} style={[st.uyeSatir, { borderTopColor: colors.border }]} accessibilityRole="button">
@@ -634,7 +645,20 @@ function Uyeler({ colors, baslik, uyeler, onSec, onKapat }) {
             <Text style={{ color: colors.textFaint }}>›</Text>
           </Pressable>
         ))}
-        {!uyeler.length ? <Text style={{ color: colors.textMuted, fontSize: font.small, padding: spacing.md }}>Bu zümrede henüz kimse yok.</Text> : null}
+        {isimsizSatirlar.length ? (
+          <Text style={[st.bolum, { color: colors.textFaint, borderTopColor: colors.border }]}>UYGULAMAYI KULLANAN, HENÜZ KATILMAMIŞ ({isimsizToplam})</Text>
+        ) : null}
+        {isimsizSatirlar.map((x) => (
+          <View key={x.k} style={[st.uyeSatir, { borderTopColor: colors.border }]}>
+            <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.border, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: colors.textFaint, fontSize: 18 }}>👤</Text>
+            </View>
+            <Text style={{ color: colors.textMuted, fontSize: font.small, fontWeight: '700', flex: 1, marginLeft: 10 }} numberOfLines={1}>
+              {[x.il, (branchOf(x.brans) && branchOf(x.brans).short) || bransAdi(x.brans)].filter(Boolean).join(' · ')} öğretmeni
+            </Text>
+          </View>
+        ))}
+        {!uyeler.length && !isimsizToplam ? <Text style={{ color: colors.textMuted, fontSize: font.small, padding: spacing.md }}>Bu zümrede henüz kimse yok.</Text> : null}
       </ScrollView>
       <SmallButton title="Kapat" onPress={onKapat} style={{ alignSelf: 'flex-end', margin: spacing.md }} />
     </Pencere>

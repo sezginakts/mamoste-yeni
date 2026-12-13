@@ -277,12 +277,11 @@ function RootNavigator() {
       ref={navRef}
       theme={navTheme}
       onStateChange={() => {
-        // Topluluk doğrulaması: topluluk DIŞINDA bir ekran açılınca günde bir kez "bugün kullandı" (yalnız tarih).
-        const r = navRef.getCurrentRoute();
-        if (isTeacher && r && r.name !== 'Topluluk') kullanimiBildir();
+        // Topluluk isimsiz üye: il + öndeki ders günde bir kez sunucuya (topluluk.kullanimiBildir).
+        if (isTeacher) kullanimiBildir(branch && branch.id);
       }}
       onReady={() => {
-        if (isTeacher) kullanimiBildir();
+        if (isTeacher) kullanimiBildir(branch && branch.id);
         if (pendingOpen.current) {
           const p = pendingOpen.current;
           pendingOpen.current = null;

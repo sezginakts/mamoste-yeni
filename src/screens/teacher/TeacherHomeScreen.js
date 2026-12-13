@@ -26,7 +26,8 @@ import StatusBarCover from '../../components/StatusBarCover';
 import Collapsible from '../../components/Collapsible';
 import LineIcon from '../../components/LineIcon';
 import { studentTotals } from '../../teacher/analytics';
-import { Card, SectionTitle, Field, SmallButton, formatJoinCode, sinifAdiBicim, SINIF_ALANI } from '../../teacher/ui';
+import { Card, SectionTitle, Field, SmallButton, formatJoinCode, sinifAdiBicim, SINIF_ALANI, confirmAction } from '../../teacher/ui';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTeacherProfile } from '../../teacher/profile';
 import HomeTimetable from '../../teacher/HomeTimetable';
 import { yatayKilitle, dikeyKilitle } from '../../utils/orientation';
@@ -210,6 +211,29 @@ function AnaSayfa({ navigation }) {
   usePlanSurumu(); // plan inince / inemeyince kart yeniden çizilsin
   const mebDurum = planDurumu(branchId); // 'var' | 'iniyor' | 'hata' | 'yok'
   const desk = useDesk();
+  // İlk açılış (2026-12-13, kullanıcı isteği): ders programı boşsa ana sayfa ekrana gelince BİR KEZ bilgi penceresi.
+  const programBos = desk.loaded && !Object.keys(desk.lessons || {}).length;
+  useEffect(() => {
+    if (!ekranda || !programBos) return;
+    const ANAHTAR = '@ingapp/teacher/program-bilgi-gosterildi';
+    let iptal = false;
+    AsyncStorage.getItem(ANAHTAR)
+      .then((v) => {
+        if (iptal || v === '1') return;
+        AsyncStorage.setItem(ANAHTAR, '1').catch(() => {});
+        confirmAction({
+          title: '📅 Ders programını gir',
+          message: 'Dersin kazanımını (öğrenme çıktısını) ana sayfada otomatik görebilmek için ders programını gir.',
+          ok: 'Ders programını gir',
+          onOk: () => navigation.navigate('Timetable'),
+        });
+      })
+      .catch(() => {});
+    return () => {
+      iptal = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ekranda, programBos]);
   // Silinmiş sınıfın ders programında kalmasını engelle (hayalet 5-C kartı).
   usePruneStaleLessons();
   const now = new Date();

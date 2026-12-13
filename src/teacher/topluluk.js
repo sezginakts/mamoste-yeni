@@ -178,7 +178,6 @@ export const bildirimEpostasi = (tur, kod) => ({
 // Uygulama topluluk DIŞINDA bir ekran açıldığında günde bir kez sunucuya "bugün kullandı" der (yalnız tarih; ne yaptığı gitmez).
 // Yalnız topluluğu aktif etmiş ve henüz doğrulanmamış öğretmende (bayrak ToplulukScreen'de yazılır); doğrulanınca bayrak silinir.
 const BAYRAK = '@ingapp/topluluk/dogrulama-sayaci';
-const SON_GUN = '@ingapp/topluluk/kullanim-gun';
 const bugun = () => {
   const d = new Date();
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -189,19 +188,41 @@ export async function sayacBayragi(acik) {
     else await AsyncStorage.removeItem(BAYRAK);
   } catch (e) {}
 }
+// İsimsiz üye (2026-12-13, kullanıcı kararı): topluluğa hiç girmemiş öğretmen il zümresinde ve "Tüm branşlar"da
+// "Diyarbakır · TVT öğretmeni" diye durur. Uygulama açılınca / ekran değişince günde bir kez (il, branş değişince hemen)
+// evrak "Okul bilgileri"ndeki İL + öndeki ders sunucuya gider (topluluk_isimsiz_bildir). Başka bilgi gitmez.
+// Topluluğa katılmış ya da gizlenmiş öğretmende sunucu kaydı siler. (Eski 7 gün sayacının yerine; o sunucuda kapalı.)
+const ISIMSIZ_SON = '@ingapp/topluluk/isimsiz-son';
+const EVRAK_BILGI = '@ingapp/teacher/v1/evrak-bilgi';
 let bildiriliyor = false;
-export async function kullanimiBildir() {
-  if (bildiriliyor) return;
+export async function kullanimiBildir(brans) {
+  if (bildiriliyor || !brans) return;
   bildiriliyor = true;
   try {
-    if ((await AsyncStorage.getItem(BAYRAK)) !== '1') return;
-    const g = bugun();
-    if ((await AsyncStorage.getItem(SON_GUN)) === g) return;
-    await rpc('topluluk_kullandim');
-    await AsyncStorage.setItem(SON_GUN, g);
+    const { data } = await supabase.auth.getSession();
+    if (!data || !data.session) return;
+    let il = '';
+    try {
+      il = (JSON.parse((await AsyncStorage.getItem(EVRAK_BILGI)) || '{}') || {}).il || '';
+    } catch (e) {}
+    il = String(il).trim();
+    if (!il) return;
+    const imza = `${il}|${brans}|${bugun()}`;
+    if ((await AsyncStorage.getItem(ISIMSIZ_SON)) === imza) return;
+    await rpc('topluluk_isimsiz_bildir', { p_il: il, p_brans: brans });
+    await AsyncStorage.setItem(ISIMSIZ_SON, imza);
   } catch (e) {
-    // sunucuda yoksa ya da çevrimdışıysa sessiz; ertesi açılışta yeniden dener
+    // sunucuda yoksa ya da çevrimdışıysa sessiz; sonra yeniden dener
   } finally {
     bildiriliyor = false;
   }
 }
+// İsimsiz üyeler: [{ il, brans, sayi }] — yalnız 'il' ve 'turkiye' kanalında; sunucuda yoksa boş.
+export const isimsizler = async (kanal) => {
+  if (kanal !== 'il' && kanal !== 'turkiye') return [];
+  try {
+    return (await rpc('topluluk_isimsizler', { p_kanal: kanal })) || [];
+  } catch (e) {
+    return [];
+  }
+};
